@@ -1,0 +1,723 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>Windows XP goal · sample preview</title><style>html,body{margin:0;padding:0;width:100%;height:100%;background:transparent;overflow:hidden}/* ============================================================
+   WINDOWS XP KIT — GOAL BARS (StreamElements) — css.txt
+   Kit: windows-xp · hero: sku-legacy-02-windowsxp
+
+   The XP file-copy dialog as a goal bar: compact Luna window
+   (blue glass title bar, beige body), segmented chunky green
+   block progress bar, Tahoma caption, flying-paper increment
+   animation, title-bar flash + "Goal complete!" state.
+   Luna Blue / Olive Green / Silver via body.theme-* classes.
+   No Microsoft assets — chrome is hand-built CSS gradients,
+   icons are original pixel SVG art.
+   ============================================================ */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  --font-size:  var(--xp-fontSize-px);
+  --text-color: var(--xp-textColor);
+  --panel-bg:   var(--xp-panelBg);
+  --track:      var(--xp-trackColor);
+  --bar:        var(--xp-barColor);
+  --custom-font: var(--xp-fontName);
+
+  /* Luna Blue chrome defaults — body.theme-* variants override */
+  --title-a:      #245edb;
+  --title-b:      #3f8cf3;   /* glass band at 9%, hero formula */
+  --frame:        #00138C;
+  --title-text:   #ffffff;
+  --title-shadow: 1px 1px 1px rgba(0, 0, 0, 0.5);
+
+  background: transparent;
+  font-family: Tahoma, 'Segoe UI', Geneva, Verdana, sans-serif;
+  color: var(--text-color);
+  font-size: var(--font-size);
+  -webkit-font-smoothing: antialiased;
+}
+
+.wf-active body { font-family: var(--custom-font), Tahoma, 'Segoe UI', Geneva, Verdana, sans-serif; }
+
+/* === Luna palette variants (chrome only — body/track/bar stay pickers) === */
+body.theme-olive {
+  --title-a: #8a9e6a;
+  --title-b: #b3c48f;
+  --frame:   #3f4a2c;
+}
+
+body.theme-silver {
+  --title-a: #b6b6c9;
+  --title-b: #eeeef5;
+  --frame:   #75758f;
+  --title-text: #1e2430;
+  --title-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.goal-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+
+/* === Luna dialog window === */
+.goal-panel {
+  width: 100%;
+  max-width: 640px;
+  background: var(--panel-bg);
+  border: 1px solid var(--frame);
+  border-radius: 8px 8px 0 0;
+  box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.25);
+  padding: 3px;
+}
+
+.goal-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 28px;
+  padding: 4px 5px;
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(180deg, var(--title-a) 0%, var(--title-b) 9%, var(--title-a) 18%, var(--title-a) 100%);
+  color: var(--title-text);
+  overflow: hidden;
+}
+
+.goal-titlebar-text {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-family: 'Trebuchet MS', Tahoma, sans-serif;
+  font-weight: bold;
+  font-size: 13px;
+  text-shadow: var(--title-shadow);
+  white-space: nowrap;
+}
+
+.goal-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.goal-app-icon {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="%23FFFFFF" d="M1 2h7v10H1z"/><path fill="%237F9DB9" d="M1 2h7v1H1zM1 11h7v1H1zM1 2h1v10H1zM7 2h1v10H7z"/><path fill="%23FFFFFF" d="M6 4h9v10H6z"/><path fill="%23245EDB" d="M6 4h9v1H6zM6 13h9v1H6zM6 4h1v10H6zM14 4h1v10h-1z"/><path fill="%23A8C4E8" d="M8 7h5v1H8zM8 9h4v1H8zM8 11h5v1H8z"/></svg>') no-repeat center;
+}
+
+.goal-btn {
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #ffffff;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #ff8e81 0%, #e8462f 100%);
+  box-shadow: inset 0 0 2px rgba(255, 255, 255, 0.8);
+  color: #ffffff;
+  font-family: sans-serif;
+  font-weight: bold;
+  font-size: 14px;
+  line-height: 1;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+  cursor: default;
+}
+
+/* === Dialog body === */
+.goal-body {
+  position: relative;
+  padding: 9px 11px 10px 11px;
+}
+
+.goal-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 7px;
+}
+
+.goal-folder {
+  display: inline-block;
+  width: 26px;
+  height: 20px;
+  min-width: 26px;
+  background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 20"><path fill="%23B98A1D" d="M1 3h9l2 3h13v14H1z"/><path fill="%23F0C24E" d="M2 4h8l2 3h12v12H2z"/><path fill="%23FFE9A8" d="M2 7h22v2H2z"/></svg>') no-repeat center / contain;
+}
+
+.goal-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.goal-counts {
+  flex-shrink: 0;
+  font-size: calc(var(--font-size) - 1px);
+  opacity: 0.65;
+}
+
+/* === Segmented XP progress bar === */
+.goal-bar {
+  height: calc(var(--font-size) + 10px);
+  padding: 3px;
+  background: var(--track);
+  border: 1px solid #7F9DB9;
+  border-radius: 3px;
+  box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+}
+
+.goal-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 1px;
+  background-color: var(--bar);
+  /* top layer slices the fill into 9px blocks with 3px track gaps;
+     middle layer is the Luna plastic sheen over any user color */
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0px, transparent 9px, var(--track) 9px, var(--track) 12px),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0.15) 45%, rgba(0, 0, 0, 0.05) 52%, rgba(0, 0, 0, 0.18) 100%);
+  transition: width 0.45s ease-out;
+}
+
+/* === Footer: latest supporter + decorative XP push button === */
+.goal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.goal-latest {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 1.2em;
+  font-size: calc(var(--font-size) - 2px);
+  opacity: 0.8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.goal-cancel {
+  flex-shrink: 0;
+  min-width: 68px;
+  padding: 3px 12px 4px 12px;
+  text-align: center;
+  font-size: calc(var(--font-size) - 2px);
+  color: #1a1a1a;
+  background: linear-gradient(180deg, #ffffff 0%, #ece9d8 55%, #d8d0bf 100%);
+  border: 1px solid #003C74;
+  border-radius: 3px;
+  box-shadow: inset -1px -1px 1px rgba(0, 0, 0, 0.08);
+  cursor: default;
+}
+
+.goal-cancel::after { content: 'Cancel'; }
+
+/* === Flying paper (one flight per increment, endpoints set by JS) === */
+.goal-paper {
+  --fly-x0: 14px;
+  --fly-y0: 8px;
+  --fly-x1: 80px;
+  --fly-y1: 40px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 14px;
+  height: 17px;
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+  background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 14"><path fill="%23FFFFFF" d="M1 0h7l4 4v10H1z"/><path fill="%23C9D8EC" d="M8 0l4 4H8z"/><path fill="%237F9DB9" d="M1 0v14h11V4h-1v9H2V1h6V0z"/><path fill="%23245EDB" d="M3 6h6v1H3zM3 8h5v1H3zM3 10h6v1H3z"/></svg>') no-repeat center / contain;
+  transform: translate(var(--fly-x0), var(--fly-y0));
+}
+
+.goal-paper.goal-paper-fly {
+  animation: xpPaperFly 0.85s cubic-bezier(0.32, 0.08, 0.6, 1) forwards;
+}
+
+@keyframes xpPaperFly {
+  0% {
+    opacity: 0;
+    transform: translate(var(--fly-x0), var(--fly-y0)) rotate(-10deg);
+  }
+  12% { opacity: 1; }
+  55% {
+    opacity: 1;
+    transform: translate(calc((var(--fly-x0) + var(--fly-x1)) / 2), calc(var(--fly-y0) - 15px)) rotate(4deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--fly-x1), var(--fly-y1)) rotate(9deg);
+  }
+}
+
+/* === Goal reached: title bar flashes, caption swaps (JS), button says Done === */
+.goal-panel.goal-complete .goal-titlebar {
+  animation: xpTitleFlash 0.5s linear 6;
+}
+
+.goal-panel.goal-complete .goal-label { font-weight: bold; }
+.goal-panel.goal-complete .goal-cancel::after { content: 'Done'; }
+
+@keyframes xpTitleFlash {
+  0%, 49.9% { filter: saturate(0.35) brightness(1.22); }
+  50%, 100% { filter: none; }
+}
+
+/* === Reduced motion === */
+.reduced-motion .goal-fill { transition: none !important; }
+.reduced-motion .goal-paper { animation: none !important; opacity: 0 !important; }
+.reduced-motion .goal-titlebar { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .goal-fill { transition: none !important; }
+  .goal-paper { animation: none !important; opacity: 0 !important; }
+  .goal-titlebar { animation: none !important; }
+}
+</style><style>html[data-paused=true] *,html[data-paused=true] *::before,html[data-paused=true] *::after{animation-play-state:paused!important}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.001ms!important;animation-iteration-count:1!important;transition-duration:0.001ms!important}}</style><script>
+(() => {
+  const nativeSet=window.setTimeout.bind(window),nativeClear=window.clearTimeout.bind(window);
+  const timers=new Map();let serial=0,paused=false;
+  const realNow=performance.now.bind(performance),realDate=Date.now.bind(Date);let pausedAt=0,pausedTime=0;
+  const offset=()=>pausedTime+(paused?realNow()-pausedAt:0);
+  Date.now=()=>realDate()-offset();
+  Object.defineProperty(performance,'now',{value:()=>realNow()-offset()});
+  function schedule(timer){timer.due=performance.now()+timer.remaining;timer.native=nativeSet(()=>{
+    if(!timers.has(timer.id))return;
+    if(!timer.interval)timers.delete(timer.id);
+    try{if(typeof timer.fn==='function')timer.fn(...timer.args);}finally{
+      if(timer.interval&&timers.has(timer.id)){timer.remaining=timer.delay;if(!paused)schedule(timer);}
+    }
+  },timer.remaining);}
+  function add(fn,delay,args,interval){const timer={id:++serial,fn,delay:Math.max(1,Number(delay)||0),remaining:Math.max(1,Number(delay)||0),args,interval};timers.set(timer.id,timer);if(!paused)schedule(timer);return timer.id;}
+  window.setTimeout=(fn,delay,...args)=>add(fn,delay,args,false);
+  window.setInterval=(fn,delay,...args)=>add(fn,delay,args,true);
+  window.clearTimeout=window.clearInterval=id=>{const timer=timers.get(id);if(timer){nativeClear(timer.native);timers.delete(id);}};
+  window.__senergyClock={
+    later:nativeSet,cancel:nativeClear,
+    clearPending(){timers.forEach(timer=>nativeClear(timer.native));timers.clear();},
+    pause(){if(paused)return;pausedAt=realNow();paused=true;timers.forEach(timer=>{nativeClear(timer.native);timer.remaining=Math.max(1,timer.due-performance.now());});document.documentElement.dataset.paused='true';document.getAnimations().forEach(a=>a.pause());},
+    resume(){if(!paused)return;pausedTime+=realNow()-pausedAt;paused=false;document.documentElement.dataset.paused='false';timers.forEach(schedule);document.getAnimations().forEach(a=>a.play());}
+  };
+  // Offline harness: account APIs and font loaders never contact a service.
+  window.WebFont={load(){}};
+  window.fetch=async()=>({ok:true,status:200,json:async()=>({}),text:async()=>''});
+  window.SE_API={store:{get:async()=>null,set:async()=>null}};
+})();</script></head><body>
+
+<!-- WINDOWS XP KIT — GOAL BARS: the XP file-copy dialog as a goal bar.
+     One goal per widget instance (buyers add a second copy for another
+     goal type). Compact Luna window (blue glass title bar, beige body),
+     segmented green block progress bar, flying-paper increment animation.
+     All chrome is hand-built CSS; all icons original pixel SVG art. -->
+<div class="goal-stage">
+  <div class="goal-panel">
+    <div class="goal-titlebar">
+      <span class="goal-titlebar-text"><span class="goal-app-icon"></span><span class="goal-title"></span></span>
+      <span class="goal-btn" aria-label="Close">&times;</span>
+    </div>
+    <div class="goal-body">
+      <div class="goal-head">
+        <span class="goal-folder"></span>
+        <span class="goal-label"></span>
+        <span class="goal-counts"></span>
+      </div>
+      <div class="goal-bar"><div class="goal-fill"></div></div>
+      <div class="goal-foot">
+        <span class="goal-latest"></span>
+        <span class="goal-cancel"></span>
+      </div>
+      <div class="goal-paper"></div>
+    </div>
+  </div>
+</div>
+<script>// ============================================================
+// WINDOWS XP KIT — GOAL BARS (StreamElements) — js.txt
+// Kit: windows-xp · hero: sku-legacy-02-windowsxp
+//
+// The XP file-copy dialog as a goal bar. One goal per widget
+// instance (buyers add a second copy for another goal type).
+// Progress comes from SE session data at load, then live events
+// increment it. No polling, no remote calls.
+//
+// Family vocabulary (per goal type):
+//   follower   → "Copying followers…"       (title: Copying followers to Goal…)
+//   subscriber → "Installing subscribers…"  (title: Installing subscribers to Goal…)
+//   tip        → "Downloading support…"     (counts: $current of $target)
+//   cheer      → "Collecting bits…"         (counts: current of target bits)
+// Completion: title bar flashes (CSS), caption swaps to "Goal
+// complete!", Cancel button becomes Done, soft ORIGINAL WebAudio
+// ding (no sampled Microsoft audio).
+//
+// Long-run disciplines (kept from goal_core_se): bounded work per
+// event, no timers except the CSS transition + one bounded flight
+// animation, dedup guard, reduced-motion support. Class names
+// .goal-stage / .goal-panel / .goal-bar / .goal-fill / .goal-label /
+// .goal-counts / .goal-latest are load-bearing (goal_preview.py).
+// ============================================================
+
+function escapeHtml(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+var seFields = {
+  goalType:     'follower',      // follower | subscriber | tip | cheer
+  goalTarget:   100,
+  startCount:   0,               // used when session data is unavailable
+  useSession:   'on',            // read starting count from SE session data
+  goalLabel:    '',              // empty = XP file-copy vocabulary for the type
+  goalTitle:    '',              // empty = auto title-bar text for the type
+  xpTheme:      'luna',          // luna | olive | silver (dialog chrome)
+  showLatest:   'on',
+  latestPrefix: 'From:',
+  soundEnabled: 'on',            // completion ding (original synth)
+  soundVolume:  0.5,
+  fontName:     ''
+};
+
+var goalCurrent = 0;
+var goalDone = false;
+var goalCurrency = '$';
+var sessionDriven = false;
+
+// XP file-copy vocabulary per goal type: [caption, title-bar text]
+var VOCAB = {
+  follower:   ['Copying followers…',      'Copying followers to Goal…'],
+  subscriber: ['Installing subscribers…', 'Installing subscribers to Goal…'],
+  tip:        ['Downloading support…',    'Downloading support to Goal…'],
+  cheer:      ['Collecting bits…',        'Collecting bits to Goal…']
+};
+
+// Session keys per goal type: [sessionKey, valueField]
+var SESSION_MAP = {
+  follower:   ['follower-total', 'count'],
+  subscriber: ['subscriber-total', 'count'],
+  tip:        ['tip-total', 'amount'],
+  cheer:      ['cheer-total', 'amount']
+};
+
+// Event listeners that feed each goal type
+var EVENT_MAP = {
+  follower:   'follower-latest',
+  subscriber: 'subscriber-latest',
+  tip:        'tip-latest',
+  cheer:      'cheer-latest'
+};
+
+function setText(sel, value) {
+  var el = document.querySelector(sel);
+  if (el) el.textContent = value == null ? '' : String(value);
+}
+
+function vocabFor(type) {
+  return VOCAB[type] || VOCAB.follower;
+}
+
+function goalCaption() {
+  var v = String(seFields.goalLabel || '').trim();
+  return v || vocabFor(seFields.goalType)[0];
+}
+
+// Counts read like the copy dialog's byte counter, voiced per type.
+function formatCounts(current, target) {
+  var cur = Math.floor(current);
+  if (seFields.goalType === 'tip') return goalCurrency + current.toFixed(2) + ' of ' + goalCurrency + target.toFixed(2);
+  if (seFields.goalType === 'cheer') return cur + ' of ' + target + ' bits';
+  return cur + ' of ' + target;
+}
+
+// === Completion ding — ORIGINAL soft two-tone synth (no MS audio) ===
+
+var audioCtx = null;
+
+function playCompleteDing() {
+  if (seFields.soundEnabled !== 'on') return;
+  var vol = Math.max(0, Math.min(1, Number(seFields.soundVolume) || 0));
+  if (vol === 0) return;
+  try {
+    if (!audioCtx) {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      audioCtx = new Ctx();
+    }
+    var ctx = audioCtx;
+    function schedule() {
+      var now = ctx.currentTime + 0.02;
+      [[659, 0, 0.22], [988, 0.16, 0.42]].forEach(function(step) {
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(step[0], now + step[1]);
+        gain.gain.setValueAtTime(0.0001, now + step[1]);
+        gain.gain.exponentialRampToValueAtTime(vol * 0.24, now + step[1] + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + step[1] + step[2]);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + step[1]);
+        osc.stop(now + step[1] + step[2] + 0.05);
+      });
+    }
+    if (ctx.state === 'running') { schedule(); return; }
+    ctx.resume().then(schedule).catch(function() {});
+  } catch (e) { /* sound is optional garnish */ }
+}
+
+// === Flying paper: folder icon → end of the fill, one bounded flight ===
+
+function flyPaper() {
+  var paper = document.querySelector('.goal-paper');
+  var body = document.querySelector('.goal-body');
+  var folder = document.querySelector('.goal-folder');
+  var bar = document.querySelector('.goal-bar');
+  var fill = document.querySelector('.goal-fill');
+  if (!paper || !body || !folder || !bar || !fill) return;
+  if (document.documentElement.classList.contains('reduced-motion')) return;
+
+  var b = body.getBoundingClientRect();
+  var f = folder.getBoundingClientRect();
+  var barBox = bar.getBoundingClientRect();
+  var fillBox = fill.getBoundingClientRect();
+
+  var x0 = (f.left - b.left) + f.width * 0.3;
+  var y0 = (f.top - b.top);
+  var x1 = (barBox.left - b.left) + Math.max(fillBox.width - 8, 6);
+  var y1 = (barBox.top - b.top) + 1;
+
+  paper.style.setProperty('--fly-x0', x0 + 'px');
+  paper.style.setProperty('--fly-y0', y0 + 'px');
+  paper.style.setProperty('--fly-x1', x1 + 'px');
+  paper.style.setProperty('--fly-y1', y1 + 'px');
+
+  paper.classList.remove('goal-paper-fly');
+  void paper.offsetWidth; // restart the animation
+  paper.classList.add('goal-paper-fly');
+}
+
+function renderGoal() {
+  var target = Math.max(1, Number(seFields.goalTarget) || 1);
+  var pct = Math.max(0, Math.min(100, (goalCurrent / target) * 100));
+  var fill = document.querySelector('.goal-fill');
+  if (fill) fill.style.width = pct + '%';
+  setText('.goal-counts', formatCounts(goalCurrent, target));
+
+  var panel = document.querySelector('.goal-panel');
+  var complete = goalCurrent >= target;
+  if (panel) panel.classList.toggle('goal-complete', complete);
+
+  if (complete) {
+    setText('.goal-label', 'Goal complete!');
+    if (!goalDone) playCompleteDing();
+    goalDone = true;
+  } else if (!complete) {
+    goalDone = false;
+    setText('.goal-label', goalCaption());
+  }
+}
+
+function setLatest(name) {
+  var el = document.querySelector('.goal-latest');
+  if (!el) return;
+  if (seFields.showLatest !== 'on' || !name) { el.textContent = ''; return; }
+  el.textContent = seFields.latestPrefix + ' ' + name;
+}
+
+// === Duplicate-event guard (same discipline as alert_core_se) ===
+var recentEvents = [];
+var DEDUP_MS = 4000;
+
+function isDuplicateEvent(listener, data) {
+  data = data || {};
+  var id = data.activityId || data._id || data.id || '';
+  var key = listener + '|' + (id || ((data.displayName || data.name || '') + '|' + (data.amount || '')));
+  var now = Date.now();
+  while (recentEvents.length && now - recentEvents[0].t > DEDUP_MS) recentEvents.shift();
+  for (var i = 0; i < recentEvents.length; i++) {
+    if (recentEvents[i].k === key) return true;
+  }
+  recentEvents.push({ k: key, t: now });
+  if (recentEvents.length > 40) recentEvents.shift();
+  return false;
+}
+
+function eventValue(listener, data) {
+  data = data || {};
+  if (seFields.goalType === 'follower') return 1;
+  if (seFields.goalType === 'subscriber') {
+    if (data.bulkGifted && Number(data.amount) > 1) return Number(data.amount);
+    return 1;
+  }
+  // tip / cheer: add the amount
+  return Number(data.amount) || 0;
+}
+
+// Field styles are applied directly; SE CSS interpolation is optional.
+var XP_STYLE_FIELDS = {"fontSize-px": {"key": "fontSize", "value": 14, "unit": "px", "quoted": false, "min": 11, "max": 26}, "textColor": {"key": "textColor", "value": "#1A1A1A", "unit": "", "quoted": false}, "panelBg": {"key": "panelBg", "value": "#ECE9D8", "unit": "", "quoted": false}, "trackColor": {"key": "trackColor", "value": "#FFFFFF", "unit": "", "quoted": false}, "barColor": {"key": "barColor", "value": "#3CB54A", "unit": "", "quoted": false}, "fontName": {"key": "fontName", "value": "", "unit": "", "quoted": true}};
+function applyFieldStyles(fields) {
+  fields = fields || {};
+  Object.keys(XP_STYLE_FIELDS).forEach(function(name) {
+    var spec = XP_STYLE_FIELDS[name];
+    var value = fields[spec.key] !== undefined ? fields[spec.key] : spec.value;
+    if (spec.min !== undefined) {
+      value = Number(value);
+      if (!Number.isFinite(value)) value = Number(spec.value);
+      value = Math.max(spec.min, Math.min(spec.max, value));
+    }
+    if (spec.options && spec.options.indexOf(String(value)) === -1) value = spec.value;
+    document.body.style.setProperty('--xp-' + name, spec.quoted ? JSON.stringify(String(value)) : String(value) + spec.unit);
+  });
+  (document.querySelector('.scene-stage') || document.body).style.setProperty('--xp-background', fields.bgMode === 'transparent' ? 'var(--bg-transparent)' : 'var(--bg-solid)');
+  document.body.style.setProperty('--xp-effects', fields.bgMode === 'transparent' ? '0' : '1');
+  document.documentElement.classList.toggle('wf-active', !!fields.fontName);
+}
+
+window.addEventListener('onWidgetLoad', function(obj) {
+  applyFieldStyles((obj.detail && obj.detail.fieldData) || {});
+  var detail = obj.detail || {};
+  sessionDriven = false;
+  goalCurrency = (detail.currency && detail.currency.symbol) || '$';
+  var f = detail.fieldData || {};
+  Object.keys(seFields).forEach(function(key) {
+    if (f[key] !== undefined) seFields[key] = f[key];
+  });
+
+  recentEvents.length = 0;
+  goalDone = false;
+  document.body.classList.remove('theme-olive', 'theme-silver');
+
+  // Luna dialog chrome variant (Luna Blue default; Olive / Silver)
+  if (seFields.xpTheme === 'olive' || seFields.xpTheme === 'silver') {
+    document.body.classList.add('theme-' + seFields.xpTheme);
+  }
+
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('reduced-motion');
+  }
+
+  setText('.goal-title', String(seFields.goalTitle || '').trim() || vocabFor(seFields.goalType)[1]);
+  setText('.goal-label', goalCaption());
+
+  // Starting count: SE session data when available, manual field otherwise.
+  goalCurrent = Math.max(0, Number(seFields.startCount) || 0);
+  if (seFields.useSession === 'on') {
+    try {
+      var map = SESSION_MAP[seFields.goalType] || SESSION_MAP.follower;
+      var entry = detail.session && detail.session.data && detail.session.data[map[0]];
+      var val = entry && Number(entry[map[1]]);
+      if (entry && entry[map[1]] != null && Number.isFinite(val) && val >= 0) goalCurrent = val;
+    } catch (e) { /* keep manual start */ }
+  }
+  renderGoal();
+  setLatest('');
+
+  if (seFields.fontName && typeof WebFont !== 'undefined') {
+    WebFont.load({
+      google: { families: [seFields.fontName + ':300,400,500,600,700,800,900'] },
+      active: function() { document.documentElement.classList.add('wf-active'); }
+    });
+  }
+});
+
+window.addEventListener('onEventReceived', function(obj) {
+  if (!obj.detail) return;
+  var listener = obj.detail.listener;
+  if (listener !== EVENT_MAP[seFields.goalType]) return;
+  var data = obj.detail.event || {};
+  // The aggregate already includes these community-gift recipients.
+  if (listener === 'subscriber-latest' && data.isCommunityGift && !data.bulkGifted) return;
+  var increment = eventValue(listener, data);
+  if (!Number.isFinite(increment) || increment <= 0) return;
+  if (isDuplicateEvent(listener, data)) return;
+
+  // Once authoritative session updates arrive, only those totals drive the
+  // bar. The activity event still updates the supporter line. This also works
+  // when the session update arrives before its matching activity event.
+  if (!sessionDriven) goalCurrent = Math.round((goalCurrent + increment) * 100) / 100;
+  renderGoal();
+  flyPaper();
+  var name = data.displayName || data.name || data.sender || data.username || '';
+  if (name) setLatest(name);
+});
+
+window.addEventListener('onSessionUpdate', function(obj) {
+  if (seFields.useSession !== 'on') return;
+  var session = obj.detail && obj.detail.session;
+  var map = SESSION_MAP[seFields.goalType] || SESSION_MAP.follower;
+  var entry = session && session[map[0]];
+  var value = entry && entry[map[1]];
+  if (value == null || !Number.isFinite(Number(value)) || Number(value) < 0) return;
+  sessionDriven = true;
+  goalCurrent = Number(value);
+  renderGoal();
+});
+
+// Test hook for tools/goal_preview.py and manual debugging
+window.__senergyTestFire = function(listener, data) {
+  window.dispatchEvent(new CustomEvent('onEventReceived', {
+    detail: { listener: listener || EVENT_MAP[seFields.goalType], event: data || { name: 'PixelPal_98', amount: 1 } }
+  }));
+};
+</script><script>
+(() => {
+  const fields={"goalType":"follower","goalTarget":50,"useSession":"off","startCount":42,"goalLabel":"","goalTitle":"","showLatest":"on","latestPrefix":"From:","xpTheme":"luna","soundEnabled":"off","soundVolume":0.5,"panelBg":"#ECE9D8","trackColor":"#FFFFFF","barColor":"#3CB54A","textColor":"#1A1A1A","fontName":"","fontSize":14,"enable7tv":"off","enableBttv":"off","enableFfz":"off","pronouns":"off","autoFade":"off","showClock":"off","showSheen":"off","followSoundUrl":"","subSoundUrl":"","tipSoundUrl":"","cheerSoundUrl":"","raidSoundUrl":""},part="goal",clock=window.__senergyClock;
+  let playing=false,tick=null,settle=null,counter=0,chatIndex=0;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const lines=[['PixelPal','hey everyone!'],['CozyCrew','this layout feels so good'],['NightOwl','one more round?'],['ByteBuddy','one more is always the plan'],['RetroFan','just got here — hi chat!'],['PixelPal','welcome in, we saved you a seat'],['CozyCrew','that was such a close finish'],['NightOwl','I brought snacks for the whole chat'],['ByteBuddy','the corner camera is perfect here'],['RetroFan','ggs! ✨']];
+  function dispatch(listener,event){window.dispatchEvent(new CustomEvent('onEventReceived',{detail:{listener,event}}));}
+  function init(){
+    if(typeof window.loadFontsViaLink==='function')window.loadFontsViaLink=()=>{};
+    window.dispatchEvent(new CustomEvent('onWidgetLoad',{detail:{fieldData:fields,channel:{username:'senergy_demo',id:'local-demo',providerId:'local-demo'},session:{data:{'follower-total':{count:42},'subscriber-total':{count:42}}}}}));
+  }
+  function chat(){const [who,text]=lines[chatIndex++%lines.length];dispatch('message',{data:{displayName:who,nick:who,userId:'demo-'+who,msgId:'canvas-'+(++counter),text,sanitized:'',badges:[],emotes:[]}});}
+  function alert(){dispatch(counter%3===2?'subscriber-latest':'follower-latest',{name:lines[counter%lines.length][0],displayName:lines[counter%lines.length][0],activityId:'canvas-alert-'+(++counter),amount:1});}
+  function goal(){if(typeof window.goalCurrent==='number'&&window.goalCurrent>=50)init();dispatch('follower-latest',{name:lines[counter%lines.length][0],displayName:lines[counter%lines.length][0],activityId:'canvas-goal-'+(++counter)});}
+  function freeze(){
+    // Offscreen iframes can defer their first paint. Settle entry animations so
+    // a paused style picker never presents an apparently empty chat/window.
+    document.getAnimations().forEach(animation=>{const name=animation.animationName||'';if(name&&!/out|blink|cursor/i.test(name)&&Number.isFinite(animation.effect?.getComputedTiming().endTime)){try{animation.finish();}catch{}}});
+    clock.pause();
+  }
+  function pause(){playing=false;clock.cancel(tick);clock.cancel(settle);tick=null;freeze();}
+  function step(){if(part==='chat')chat();else if(part==='alerts')alert();else if(part==='goal')goal();}
+  function queue(){clock.cancel(tick);if(!playing)return;tick=clock.later(()=>{if(!playing)return;step();queue();},part==='alerts'?6800:part==='goal'?2600:2100);}
+  function play(){playing=true;clock.cancel(settle);clock.resume();queue();}
+  function one(action){clock.cancel(settle);clock.resume();if(action==='chat'&&part==='chat')chat();if(action==='alert'&&part==='alerts'){
+    // A paused seed card must not hold new test events behind its frozen timer.
+    clock.clearPending();if(typeof window.resetAlerts==='function')window.resetAlerts();else{window.alertQueue=[];window.isShowing=false;const stage=document.querySelector('.alert-stage');if(stage)stage.replaceChildren();}alert();
+  }if(action==='goal'&&part==='goal')goal();if(!playing)settle=clock.later(freeze,reduced.matches?80:650);}
+  window.addEventListener('message',event=>{
+    if(event.source!==parent||event.data?.type!=='senergy-demo')return;
+    const action=event.data.action;
+    if(action==='play')play();else if(action==='pause')pause();else if(action==='reset')location.reload();else if(['chat','alert','goal'].includes(action))one(action);
+  });
+  reduced.addEventListener('change',pause);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+  init();
+  if(part==='chat')for(let i=0;i<9;i++)chat();
+  else if(part==='alerts')alert();
+  settle=clock.later(()=>{if(!playing)freeze();document.documentElement.dataset.demoReady='true';parent.postMessage({type:'senergy-demo-ready'},'*');},650);
+})();
+</script></body></html>

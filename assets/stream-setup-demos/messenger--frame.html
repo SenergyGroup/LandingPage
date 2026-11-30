@@ -1,0 +1,333 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>Retro Messenger frame · sample preview</title><style>html,body{margin:0;padding:0;width:100%;height:100%;background:transparent;overflow:hidden}/* ============================================================
+   RETRO MESSENGER GAME WINDOW FRAME — css.txt
+   Kit: retro-messenger (hero: sku-legacy-17-retro-messenger)
+
+   The frame is built from gray strips AROUND a transparent hole
+   (a child cannot punch through a parent's background - so the
+   parent stays transparent and only the chrome strips paint).
+   Chrome values match the hero chat widget.
+   ============================================================ */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  --tb:       1.5;
+  --win-bg:   #C0C0C0;
+  --accent:   #000080;
+  --title-fg: #FFFFFF;
+  --custom-font: '';
+
+  background: transparent;
+
+  font-family: var(--custom-font), "MS Sans Serif", Tahoma, Arial, sans-serif;
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: grayscale;
+  font-smooth: never;
+  text-rendering: crispEdges;
+}
+
+.gf-frame {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+}
+
+/* Top strip: raised outer bevel on top/left/right, navy titlebar inside */
+.gf-top {
+  flex: 0 0 auto;
+  background: var(--win-bg);
+  padding: calc(4px * var(--tb)) calc(4px * var(--tb)) calc(3px * var(--tb));
+  border-top: 2px solid #dfdfdf;
+  border-left: 2px solid #dfdfdf;
+  border-right: 2px solid #000000;
+}
+
+.gf-titlebar {
+  height: calc(22px * var(--tb));
+  display: flex;
+  align-items: center;
+  gap: calc(5px * var(--tb));
+  padding: 0 calc(4px * var(--tb));
+  background: var(--accent);
+}
+
+.gf-title-icon { display: inline-flex; align-items: center; }
+.gf-title-icon svg {
+  width: calc(14px * var(--tb));
+  height: calc(14px * var(--tb));
+}
+
+.gf-title {
+  flex: 1 1 auto;
+  color: var(--title-fg);
+  font-size: calc(12px * var(--tb));
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.gf-win-btns { display: inline-flex; gap: calc(2px * var(--tb)); }
+.gf-win-btn {
+  width: calc(18px * var(--tb));
+  height: calc(16px * var(--tb));
+  background: var(--win-bg);
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid #ffffff;
+  border-right: 1px solid #000000;
+  border-bottom: 1px solid #000000;
+  box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.gf-win-btn svg {
+  width: calc(9px * var(--tb));
+  height: calc(9px * var(--tb));
+}
+
+/* Middle: gray side strips + the transparent hole */
+.gf-mid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+}
+
+.gf-edge {
+  flex: 0 0 auto;
+  width: calc(6px * var(--tb));
+  background: var(--win-bg);
+}
+.gf-edge-left  { border-left: 2px solid #dfdfdf; }
+.gf-edge-right { border-right: 2px solid #000000; }
+
+.gf-hole {
+  flex: 1 1 auto;
+  background: transparent;
+  /* sunken edge around the game area */
+  border-top: 1px solid #808080;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
+}
+
+/* Bottom strip: status bar (or a thin base when hidden) */
+.gf-bottom {
+  flex: 0 0 auto;
+  background: var(--win-bg);
+  padding: calc(3px * var(--tb)) calc(4px * var(--tb)) calc(4px * var(--tb));
+  border-left: 2px solid #dfdfdf;
+  border-right: 2px solid #000000;
+  border-bottom: 2px solid #000000;
+}
+.gf-bottom.no-status { padding: calc(3px * var(--tb)); }
+.gf-bottom.no-status .gf-statusbar { display: none; }
+
+.gf-statusbar {
+  display: flex;
+  gap: calc(4px * var(--tb));
+  height: calc(20px * var(--tb));
+}
+
+.gf-status-cell {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 calc(8px * var(--tb));
+  font-size: calc(11px * var(--tb));
+  color: #000;
+  border-top: 1px solid #808080;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
+}
+.gf-status-text { flex: 1 1 auto; overflow: hidden; white-space: nowrap; }
+.gf-status-clock { flex: 0 0 auto; }
+.gf-status-clock:empty { display: none; }
+</style><style>html[data-paused=true] *,html[data-paused=true] *::before,html[data-paused=true] *::after{animation-play-state:paused!important}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.001ms!important;animation-iteration-count:1!important;transition-duration:0.001ms!important}}</style><script>
+(() => {
+  const nativeSet=window.setTimeout.bind(window),nativeClear=window.clearTimeout.bind(window);
+  const timers=new Map();let serial=0,paused=false;
+  const realNow=performance.now.bind(performance),realDate=Date.now.bind(Date);let pausedAt=0,pausedTime=0;
+  const offset=()=>pausedTime+(paused?realNow()-pausedAt:0);
+  Date.now=()=>realDate()-offset();
+  Object.defineProperty(performance,'now',{value:()=>realNow()-offset()});
+  function schedule(timer){timer.due=performance.now()+timer.remaining;timer.native=nativeSet(()=>{
+    if(!timers.has(timer.id))return;
+    if(!timer.interval)timers.delete(timer.id);
+    try{if(typeof timer.fn==='function')timer.fn(...timer.args);}finally{
+      if(timer.interval&&timers.has(timer.id)){timer.remaining=timer.delay;if(!paused)schedule(timer);}
+    }
+  },timer.remaining);}
+  function add(fn,delay,args,interval){const timer={id:++serial,fn,delay:Math.max(1,Number(delay)||0),remaining:Math.max(1,Number(delay)||0),args,interval};timers.set(timer.id,timer);if(!paused)schedule(timer);return timer.id;}
+  window.setTimeout=(fn,delay,...args)=>add(fn,delay,args,false);
+  window.setInterval=(fn,delay,...args)=>add(fn,delay,args,true);
+  window.clearTimeout=window.clearInterval=id=>{const timer=timers.get(id);if(timer){nativeClear(timer.native);timers.delete(id);}};
+  window.__senergyClock={
+    later:nativeSet,cancel:nativeClear,
+    clearPending(){timers.forEach(timer=>nativeClear(timer.native));timers.clear();},
+    pause(){if(paused)return;pausedAt=realNow();paused=true;timers.forEach(timer=>{nativeClear(timer.native);timer.remaining=Math.max(1,timer.due-performance.now());});document.documentElement.dataset.paused='true';document.getAnimations().forEach(a=>a.pause());},
+    resume(){if(!paused)return;pausedTime+=realNow()-pausedAt;paused=false;document.documentElement.dataset.paused='false';timers.forEach(schedule);document.getAnimations().forEach(a=>a.play());}
+  };
+  // Offline harness: account APIs and font loaders never contact a service.
+  window.WebFont={load(){}};
+  window.fetch=async()=>({ok:true,status:200,json:async()=>({}),text:async()=>''});
+  window.SE_API={store:{get:async()=>null,set:async()=>null}};
+})();</script></head><body>
+
+<!-- RETRO MESSENGER GAME WINDOW FRAME — overlay widget.
+     A Win9x application window whose content area is a TRANSPARENT HOLE:
+     size this layer over your game/webcam capture and it looks like the
+     game is running in a classic desktop window. Frame hugs the layer
+     edges (no auto-fit) - the layer IS the window. -->
+<div class="gf-frame">
+  <div class="gf-top">
+    <div class="gf-titlebar">
+      <span class="gf-title-icon">
+        <svg viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <rect x="1" y="2" width="14" height="10" fill="#c0c0c0" stroke="#000" stroke-width="1"/>
+          <rect x="3" y="4" width="10" height="6" fill="#000080"/>
+          <rect x="6" y="13" width="4" height="2" fill="#c0c0c0" stroke="#000" stroke-width="1"/>
+        </svg>
+      </span>
+      <span class="gf-title"></span>
+      <span class="gf-win-btns">
+        <span class="gf-win-btn"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><rect x="1" y="5" width="5" height="2" fill="#000"/></svg></span>
+        <span class="gf-win-btn"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><rect x="1" y="1" width="6" height="6" fill="none" stroke="#000" stroke-width="1"/><rect x="1" y="1" width="6" height="2" fill="#000"/></svg></span>
+        <span class="gf-win-btn"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path d="M0,0 L2,0 L4,2 L6,0 L8,0 L8,1 L5,4 L8,7 L8,8 L6,8 L4,6 L2,8 L0,8 L0,7 L3,4 L0,1 Z" fill="#000"/></svg></span>
+      </span>
+    </div>
+  </div>
+  <div class="gf-mid">
+    <div class="gf-edge gf-edge-left"></div>
+    <div class="gf-hole"></div>
+    <div class="gf-edge gf-edge-right"></div>
+  </div>
+  <div class="gf-bottom">
+    <div class="gf-statusbar">
+      <span class="gf-status-cell gf-status-text"></span>
+      <span class="gf-status-cell gf-status-clock"></span>
+    </div>
+  </div>
+</div>
+<script>// ============================================================
+// RETRO MESSENGER GAME WINDOW FRAME — js.txt (SE overlay widget)
+// Kit: retro-messenger (hero: sku-legacy-17-retro-messenger)
+//
+// Ambient overlay: no events. JS fills the title/status text and
+// ticks the optional clock. Timers bounded and cleared — frames
+// run for hours over a game capture.
+// ============================================================
+
+var seFields = {
+  windowTitle:   'MyGame.exe',
+  statusText:    'Running...',
+  showStatusBar: 'on',
+  showClock:     'on',
+  clock24h:      'off',
+  fontName:      ''
+};
+
+var clockTimer = null;
+
+function setText(sel, value) {
+  var el = document.querySelector(sel);
+  if (el) el.textContent = value == null ? '' : String(value);
+}
+
+function startClock() {
+  var el = document.querySelector('.gf-status-clock');
+  if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
+  if (!el) return;
+  if (seFields.showClock !== 'on' || seFields.showStatusBar !== 'on') {
+    el.textContent = '';
+    return;
+  }
+  function tick() {
+    var d = new Date();
+    var h = d.getHours();
+    var m = ('0' + d.getMinutes()).slice(-2);
+    if (seFields.clock24h === 'on') {
+      el.textContent = ('0' + h).slice(-2) + ':' + m;
+    } else {
+      var ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      el.textContent = h + ':' + m + ' ' + ampm;
+    }
+  }
+  tick();
+  clockTimer = setInterval(tick, 15000);
+}
+
+window.addEventListener('onWidgetLoad', function(obj) {
+  var f = (obj.detail && obj.detail.fieldData) || {};
+  Object.keys(seFields).forEach(function(key) {
+    if (f[key] !== undefined) seFields[key] = f[key];
+  });
+
+  setText('.gf-title', seFields.windowTitle);
+  setText('.gf-status-text', seFields.statusText);
+
+  var bottom = document.querySelector('.gf-bottom');
+  if (bottom && seFields.showStatusBar !== 'on') bottom.classList.add('no-status');
+
+  startClock();
+
+  if (seFields.fontName && typeof WebFont !== 'undefined') {
+    WebFont.load({
+      google: { families: [seFields.fontName + ':300,400,500,600,700,800,900'] },
+      active: function() { document.documentElement.classList.add('wf-active'); }
+    });
+  }
+});
+</script><script>
+(() => {
+  const fields={"windowTitle":"Live.exe","statusText":"Live preview","showStatusBar":"on","showClock":"off","clock24h":"off","titlebarScale":1.5,"winColor":"#C0C0C0","accentColor":"#000080","titleTextColor":"#FFFFFF","fontName":"","enable7tv":"off","enableBttv":"off","enableFfz":"off","pronouns":"off","autoFade":"off","soundEnabled":"off","showSheen":"off","followSoundUrl":"","subSoundUrl":"","tipSoundUrl":"","cheerSoundUrl":"","raidSoundUrl":""},part="frame",clock=window.__senergyClock;
+  let playing=false,tick=null,settle=null,counter=0,chatIndex=0;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const lines=[['PixelPal','hey everyone!'],['CozyCrew','this layout feels so good'],['NightOwl','one more round?'],['ByteBuddy','one more is always the plan'],['RetroFan','just got here — hi chat!'],['PixelPal','welcome in, we saved you a seat'],['CozyCrew','that was such a close finish'],['NightOwl','I brought snacks for the whole chat'],['ByteBuddy','the corner camera is perfect here'],['RetroFan','ggs! ✨']];
+  function dispatch(listener,event){window.dispatchEvent(new CustomEvent('onEventReceived',{detail:{listener,event}}));}
+  function init(){
+    if(typeof window.loadFontsViaLink==='function')window.loadFontsViaLink=()=>{};
+    window.dispatchEvent(new CustomEvent('onWidgetLoad',{detail:{fieldData:fields,channel:{username:'senergy_demo',id:'local-demo',providerId:'local-demo'},session:{data:{'follower-total':{count:42},'subscriber-total':{count:42}}}}}));
+  }
+  function chat(){const [who,text]=lines[chatIndex++%lines.length];dispatch('message',{data:{displayName:who,nick:who,userId:'demo-'+who,msgId:'canvas-'+(++counter),text,sanitized:'',badges:[],emotes:[]}});}
+  function alert(){dispatch(counter%3===2?'subscriber-latest':'follower-latest',{name:lines[counter%lines.length][0],displayName:lines[counter%lines.length][0],activityId:'canvas-alert-'+(++counter),amount:1});}
+  function goal(){if(typeof window.goalCurrent==='number'&&window.goalCurrent>=50)init();dispatch('follower-latest',{name:lines[counter%lines.length][0],displayName:lines[counter%lines.length][0],activityId:'canvas-goal-'+(++counter)});}
+  function freeze(){
+    // Offscreen iframes can defer their first paint. Settle entry animations so
+    // a paused style picker never presents an apparently empty chat/window.
+    document.getAnimations().forEach(animation=>{const name=animation.animationName||'';if(name&&!/out|blink|cursor/i.test(name)&&Number.isFinite(animation.effect?.getComputedTiming().endTime)){try{animation.finish();}catch{}}});
+    clock.pause();
+  }
+  function pause(){playing=false;clock.cancel(tick);clock.cancel(settle);tick=null;freeze();}
+  function step(){if(part==='chat')chat();else if(part==='alerts')alert();else if(part==='goal')goal();}
+  function queue(){clock.cancel(tick);if(!playing)return;tick=clock.later(()=>{if(!playing)return;step();queue();},part==='alerts'?6800:part==='goal'?2600:2100);}
+  function play(){playing=true;clock.cancel(settle);clock.resume();queue();}
+  function one(action){clock.cancel(settle);clock.resume();if(action==='chat'&&part==='chat')chat();if(action==='alert'&&part==='alerts'){
+    // A paused seed card must not hold new test events behind its frozen timer.
+    clock.clearPending();if(typeof window.resetAlerts==='function')window.resetAlerts();else{window.alertQueue=[];window.isShowing=false;const stage=document.querySelector('.alert-stage');if(stage)stage.replaceChildren();}alert();
+  }if(action==='goal'&&part==='goal')goal();if(!playing)settle=clock.later(freeze,reduced.matches?80:650);}
+  window.addEventListener('message',event=>{
+    if(event.source!==parent||event.data?.type!=='senergy-demo')return;
+    const action=event.data.action;
+    if(action==='play')play();else if(action==='pause')pause();else if(action==='reset')location.reload();else if(['chat','alert','goal'].includes(action))one(action);
+  });
+  reduced.addEventListener('change',pause);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+  init();
+  if(part==='chat')for(let i=0;i<9;i++)chat();
+  else if(part==='alerts')alert();
+  settle=clock.later(()=>{if(!playing)freeze();document.documentElement.dataset.demoReady='true';parent.postMessage({type:'senergy-demo-ready'},'*');},650);
+})();
+</script></body></html>

@@ -1,0 +1,149 @@
+{
+  "checked": [
+    {
+      "family": "messenger",
+      "part": "chat",
+      "viewport": [
+        320,
+        240
+      ],
+      "pass": true
+    },
+    {
+      "family": "messenger",
+      "part": "alerts",
+      "viewport": [
+        440,
+        160
+      ],
+      "pass": true
+    },
+    {
+      "family": "messenger",
+      "part": "goal",
+      "viewport": [
+        400,
+        144
+      ],
+      "pass": true
+    },
+    {
+      "family": "messenger",
+      "part": "frame",
+      "viewport": [
+        320,
+        180
+      ],
+      "pass": true
+    },
+    {
+      "family": "win95",
+      "part": "chat",
+      "viewport": [
+        320,
+        240
+      ],
+      "pass": true
+    },
+    {
+      "family": "win95",
+      "part": "alerts",
+      "viewport": [
+        440,
+        160
+      ],
+      "pass": true
+    },
+    {
+      "family": "win95",
+      "part": "goal",
+      "viewport": [
+        400,
+        144
+      ],
+      "pass": true
+    },
+    {
+      "family": "win95",
+      "part": "frame",
+      "viewport": [
+        320,
+        180
+      ],
+      "pass": true
+    },
+    {
+      "family": "xp",
+      "part": "chat",
+      "viewport": [
+        320,
+        260
+      ],
+      "pass": true
+    },
+    {
+      "family": "xp",
+      "part": "alerts",
+      "viewport": [
+        480,
+        260
+      ],
+      "pass": true
+    },
+    {
+      "family": "xp",
+      "part": "goal",
+      "viewport": [
+        480,
+        180
+      ],
+      "pass": true
+    },
+    {
+      "family": "xp",
+      "part": "frame",
+      "viewport": [
+        400,
+        225
+      ],
+      "pass": true
+    },
+    {
+      "family": "irc",
+      "part": "chat",
+      "viewport": [
+        320,
+        240
+      ],
+      "pass": true
+    },
+    {
+      "family": "irc",
+      "part": "alerts",
+      "viewport": [
+        560,
+        220
+      ],
+      "pass": true
+    },
+    {
+      "family": "irc",
+      "part": "goal",
+      "viewport": [
+        480,
+        180
+      ],
+      "pass": true
+    },
+    {
+      "family": "irc",
+      "part": "frame",
+      "viewport": [
+        480,
+        270
+      ],
+      "pass": true
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,16 @@
+{
+  "testedObs": "33.0.3",
+  "device": "OBS Virtual Camera",
+  "resolution": "1280x720",
+  "position": {
+    "x": 48,
+    "y": 807
+  },
+  "bounds": {
+    "x": 400,
+    "y": 225
+  },
+  "boundsType": 3,
+  "cropToBounds": true,
+  "verification": "Selected native device and supported resolution in Properties; saved transform retained. No physical webcam or live camera feed was available."
+}

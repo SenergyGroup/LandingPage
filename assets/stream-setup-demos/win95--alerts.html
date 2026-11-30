@@ -1,0 +1,666 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>Windows 95 alerts · sample preview</title><style>html,body{margin:0;padding:0;width:100%;height:100%;background:transparent;overflow:hidden}/* ============================================================
+   RETRO MESSENGER ALERT POPUPS — css.txt
+   Kit: retro-messenger (hero: sku-legacy-17-retro-messenger)
+
+   IM popup window: Win9x gray chrome, beveled edges, per-event
+   titlebar color via --event-accent, sunken white message field.
+   Chrome values match the hero chat widget (sku-legacy-17).
+   ============================================================ */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  /* === Layout fields === */
+  --ui-scale:   1;
+  --font-size:  18px;
+
+  /* === Colors === */
+  --win-bg:     #C0C0C0;
+  --msg-bg:     #FFFFFF;
+  --text-color: #000000;
+  --title-fg:   #FFFFFF;
+
+  --custom-font: '';
+
+  background: transparent;
+  font-size: var(--font-size);
+
+  /* Authentic chunky pixel type — same treatment as the hero chat widget */
+  font-family: var(--custom-font), "MS Sans Serif", Tahoma, Arial, sans-serif;
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: grayscale;
+  font-smooth: never;
+  text-rendering: crispEdges;
+}
+
+/* === Stage — popup parks in a corner/edge of the browser source === */
+.alert-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 12px;
+  overflow: hidden;
+}
+
+/* === IM Popup Window === */
+.event-row {
+  flex: 0 0 auto;
+  transform: scale(var(--ui-scale));
+  transform-origin: center;
+}
+
+/* Outer window: classic Win98 raised border */
+.event-card {
+  min-width: 280px;
+  max-width: 400px;
+  background: var(--win-bg);
+  border-top: 1px solid #dfdfdf;
+  border-left: 1px solid #dfdfdf;
+  border-right: 1px solid #000000;
+  border-bottom: 1px solid #000000;
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #808080,
+              2px 2px 0 rgba(0, 0, 0, 0.25);
+  padding: 2px;
+  overflow: hidden;
+}
+
+/* Titlebar: per-event accent color, white bold label, window buttons */
+.event-titlebar {
+  height: 18px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 3px;
+  background: var(--event-accent, #000080);
+}
+
+.event-title-icon {
+  display: inline-flex;
+  align-items: center;
+}
+.event-title-icon svg { width: 13px; height: 13px; }
+
+.event-title {
+  flex: 1 1 auto;
+  color: var(--title-fg);
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.event-win-btns {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.event-win-btn {
+  width: 14px;
+  height: 12px;
+  background: var(--win-bg);
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid #ffffff;
+  border-right: 1px solid #000000;
+  border-bottom: 1px solid #000000;
+  box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Body: sunken white message field (Win9x inset), icon + notice text */
+.event-body {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 3px 2px 2px;
+  padding: 8px 9px;
+  background: var(--msg-bg);
+  border-top: 1px solid #808080;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
+  box-shadow: inset 1px 1px 0 #000000, inset -1px -1px 0 #dfdfdf;
+}
+
+.event-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.event-icon svg {
+  width: calc(var(--font-size) + 10px);
+  height: calc(var(--font-size) + 10px);
+}
+
+.event-text {
+  flex: 1 1 auto;
+  color: var(--text-color);
+  font-size: var(--font-size);
+  line-height: 1.35;
+  word-wrap: break-word;
+}
+
+.event-text b { color: var(--event-accent, #000080); font-weight: bold; }
+.event-text .event-detail { color: #404040; }
+
+/* === Entrance Animations === */
+.event-card.anim-popup     { animation: msgrPop 0.18s ease-out; }
+.event-card.anim-slideup   { animation: msgrSlideUp 0.25s ease-out; }
+.event-card.anim-slideSide { animation: msgrSlideSide 0.25s ease-out; }
+.event-card.anim-fadein    { animation: msgrFadeIn 0.3s linear; }
+
+/* === Exit === */
+.event-row.removing .event-card {
+  animation: msgrFadeOut 0.4s ease forwards;
+  pointer-events: none;
+}
+
+@keyframes msgrPop {
+  from { opacity: 0; transform: scale(0.85); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes msgrSlideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes msgrSlideSide {
+  from { opacity: 0; transform: translateX(-20px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes msgrFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes msgrFadeOut {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .event-card { animation: none !important; }
+}
+</style><style>html[data-paused=true] *,html[data-paused=true] *::before,html[data-paused=true] *::after{animation-play-state:paused!important}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.001ms!important;animation-iteration-count:1!important;transition-duration:0.001ms!important}}</style><script>
+(() => {
+  const nativeSet=window.setTimeout.bind(window),nativeClear=window.clearTimeout.bind(window);
+  const timers=new Map();let serial=0,paused=false;
+  const realNow=performance.now.bind(performance),realDate=Date.now.bind(Date);let pausedAt=0,pausedTime=0;
+  const offset=()=>pausedTime+(paused?realNow()-pausedAt:0);
+  Date.now=()=>realDate()-offset();
+  Object.defineProperty(performance,'now',{value:()=>realNow()-offset()});
+  function schedule(timer){timer.due=performance.now()+timer.remaining;timer.native=nativeSet(()=>{
+    if(!timers.has(timer.id))return;
+    if(!timer.interval)timers.delete(timer.id);
+    try{if(typeof timer.fn==='function')timer.fn(...timer.args);}finally{
+      if(timer.interval&&timers.has(timer.id)){timer.remaining=timer.delay;if(!paused)schedule(timer);}
+    }
+  },timer.remaining);}
+  function add(fn,delay,args,interval){const timer={id:++serial,fn,delay:Math.max(1,Number(delay)||0),remaining:Math.max(1,Number(delay)||0),args,interval};timers.set(timer.id,timer);if(!paused)schedule(timer);return timer.id;}
+  window.setTimeout=(fn,delay,...args)=>add(fn,delay,args,false);
+  window.setInterval=(fn,delay,...args)=>add(fn,delay,args,true);
+  window.clearTimeout=window.clearInterval=id=>{const timer=timers.get(id);if(timer){nativeClear(timer.native);timers.delete(id);}};
+  window.__senergyClock={
+    later:nativeSet,cancel:nativeClear,
+    clearPending(){timers.forEach(timer=>nativeClear(timer.native));timers.clear();},
+    pause(){if(paused)return;pausedAt=realNow();paused=true;timers.forEach(timer=>{nativeClear(timer.native);timer.remaining=Math.max(1,timer.due-performance.now());});document.documentElement.dataset.paused='true';document.getAnimations().forEach(a=>a.pause());},
+    resume(){if(!paused)return;pausedTime+=realNow()-pausedAt;paused=false;document.documentElement.dataset.paused='false';timers.forEach(schedule);document.getAnimations().forEach(a=>a.play());}
+  };
+  // Offline harness: account APIs and font loaders never contact a service.
+  window.WebFont={load(){}};
+  window.fetch=async()=>({ok:true,status:200,json:async()=>({}),text:async()=>''});
+  window.SE_API={store:{get:async()=>null,set:async()=>null}};
+})();</script></head><body>
+
+<!-- RETRO MESSENGER ALERT POPUPS — IM popup windows are built entirely
+     in js.txt (buildEventCard): Win9x chrome, per-event titlebar accent,
+     sunken message field. -->
+<div class="alert-stage"></div>
+<script>// ============================================================
+// RETRO MESSENGER ALERT POPUPS — js.txt (SE standalone alert widget)
+// Kit: retro-messenger (hero: sku-legacy-17-retro-messenger)
+//
+// One widget, all events, themed as classic IM popup windows:
+//   follow = buddy sign-on   sub/resub/gift = instant message
+//   tip = file transfer      cheer = buzz    raid/host = chat invitation
+//
+// Built on templates/alert_core_se: bounded queue, one-at-a-time pacing,
+// WebAudio synth chimes (original compositions — NO trademarked audio),
+// reduced-motion support, zero remote dependencies.
+// ============================================================
+
+// === Helpers ===
+
+function escapeHtml(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function tierLabel(tier) {
+  var map = { '1000': '1', '2000': '2', '3000': '3', 'prime': 'Prime' };
+  return map[tier] || '1';
+}
+
+function formatAmount(data) {
+  if (data.formattedAmount) return data.formattedAmount;
+  var amt = (data.amount != null) ? data.amount : '';
+  var cur = data.currency || '';
+  if (cur) return amt + ' ' + cur;
+  return '$' + amt;
+}
+
+// === Field Store ===
+
+var seFields = {
+  anim:          'popup',
+  holdSeconds:   6,
+  gapSeconds:    1,
+  maxQueue:      12,
+  fontName:      '',
+  // Events (REQUIRED — keep these wired)
+  alertsEnabled: 'on',
+  showFollows:   'on',
+  showSubs:      'on',
+  showTips:      'on',
+  showCheers:    'on',
+  showRaids:     'on',
+  showHosts:     'off',
+  minCheer:      0,
+  minRaid:       0,
+  followColor:   '#000080',
+  subColor:      '#008080',
+  tipColor:      '#008000',
+  cheerColor:    '#E68A00',
+  raidColor:     '#C51D1D',
+  // Sound
+  soundEnabled:  'on',
+  soundVolume:   0.6,
+  followSoundUrl: '',
+  subSoundUrl:    '',
+  tipSoundUrl:    '',
+  cheerSoundUrl:  '',
+  raidSoundUrl:   ''
+};
+
+// === Pixel Icons (original 16x16 crispEdges SVGs, drawn for this widget) ===
+
+var PIX = {
+  // Sign-on: open door with entry arrow
+  signOn: '<svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges">' +
+    '<rect x="8" y="1" width="7" height="14" fill="#ffffcc" stroke="#000" stroke-width="1"/>' +
+    '<rect x="12" y="7" width="2" height="2" fill="#000080"/>' +
+    '<line x1="1" y1="8" x2="7" y2="8" stroke="#000080" stroke-width="2"/>' +
+    '<polygon points="5,5 8,8 5,11" fill="#000080"/></svg>',
+  // Instant message: yellow note with fold
+  im: '<svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges">' +
+    '<rect x="1" y="2" width="14" height="11" fill="#ffff99" stroke="#000" stroke-width="1"/>' +
+    '<line x1="3" y1="5" x2="13" y2="5" stroke="#000" stroke-width="1"/>' +
+    '<line x1="3" y1="8" x2="10" y2="8" stroke="#000" stroke-width="1"/>' +
+    '<polygon points="4,13 4,15 7,13" fill="#ffff99" stroke="#000" stroke-width="1"/></svg>',
+  // File transfer: page with progress chunk
+  transfer: '<svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges">' +
+    '<rect x="2" y="1" width="10" height="12" fill="#ffffff" stroke="#000" stroke-width="1"/>' +
+    '<line x1="4" y1="4" x2="10" y2="4" stroke="#808080" stroke-width="1"/>' +
+    '<line x1="4" y1="6" x2="10" y2="6" stroke="#808080" stroke-width="1"/>' +
+    '<rect x="1" y="11" width="14" height="4" fill="#c0c0c0" stroke="#000" stroke-width="1"/>' +
+    '<rect x="2" y="12" width="8" height="2" fill="#008000"/></svg>',
+  // Buzz: ringing bell with shake marks
+  buzz: '<svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges">' +
+    '<rect x="6" y="2" width="4" height="2" fill="#E68A00" stroke="#000" stroke-width="1"/>' +
+    '<rect x="4" y="4" width="8" height="6" fill="#E68A00" stroke="#000" stroke-width="1"/>' +
+    '<rect x="3" y="10" width="10" height="2" fill="#E68A00" stroke="#000" stroke-width="1"/>' +
+    '<rect x="7" y="13" width="2" height="2" fill="#000"/>' +
+    '<line x1="1" y1="5" x2="2" y2="4" stroke="#000" stroke-width="1"/>' +
+    '<line x1="15" y1="5" x2="14" y2="4" stroke="#000" stroke-width="1"/></svg>',
+  // Invitation: two buddy heads
+  invite: '<svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges">' +
+    '<rect x="2" y="3" width="5" height="5" fill="#ffcc99" stroke="#000" stroke-width="1"/>' +
+    '<rect x="1" y="9" width="7" height="5" fill="#C51D1D" stroke="#000" stroke-width="1"/>' +
+    '<rect x="9" y="3" width="5" height="5" fill="#ffcc99" stroke="#000" stroke-width="1"/>' +
+    '<rect x="8" y="9" width="7" height="5" fill="#000080" stroke="#000" stroke-width="1"/></svg>'
+};
+
+var WIN_BTNS =
+  '<span class="event-win-btn"><svg width="8" height="8" viewBox="0 0 8 8" shape-rendering="crispEdges">' +
+  '<rect x="1" y="5" width="5" height="2" fill="#000"/></svg></span>' +
+  '<span class="event-win-btn"><svg width="8" height="8" viewBox="0 0 8 8" shape-rendering="crispEdges">' +
+  '<path d="M0,0 L2,0 L4,2 L6,0 L8,0 L8,1 L5,4 L8,7 L8,8 L6,8 L4,6 L2,8 L0,8 L0,7 L3,4 L0,1 Z" fill="#000"/></svg></span>';
+
+// === Sound (original WebAudio compositions — square-wave, era feel) ===
+
+var audioCtx = null;
+
+function getAudioCtx() {
+  if (!audioCtx) {
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx) audioCtx = new Ctx();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(function() {});
+  }
+  return audioCtx;
+}
+
+// Each pattern: array of [frequencyHz, startOffsetSec, durationSec]
+var CHIME_PATTERNS = {
+  follow: [[392, 0, 0.09], [523, 0.10, 0.09], [784, 0.20, 0.24]],   // door-open rise
+  sub:    [[659, 0, 0.07], [659, 0.09, 0.07], [988, 0.18, 0.22]],   // IM double-blip
+  tip:    [[523, 0, 0.08], [784, 0.09, 0.08], [1047, 0.18, 0.22]],  // transfer complete
+  cheer:  [[220, 0, 0.12], [220, 0.14, 0.12], [330, 0.28, 0.16]],   // low buzz-buzz
+  raid:   [[523, 0, 0.09], [659, 0.10, 0.09], [784, 0.20, 0.09], [1047, 0.30, 0.28]] // invite fanfare
+};
+
+function playChime(kind) {
+  var ctx = getAudioCtx();
+  if (!ctx) return;
+  var pattern = CHIME_PATTERNS[kind] || CHIME_PATTERNS.follow;
+  var vol = Math.max(0, Math.min(1, Number(seFields.soundVolume) || 0));
+  if (vol === 0) return;
+
+  function schedule() {
+    var now = ctx.currentTime + 0.02;
+    pattern.forEach(function(step) {
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.value = step[0];
+      gain.gain.setValueAtTime(0.0001, now + step[1]);
+      gain.gain.exponentialRampToValueAtTime(vol * 0.28, now + step[1] + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + step[1] + step[2]);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + step[1]);
+      osc.stop(now + step[1] + step[2] + 0.05);
+    });
+  }
+
+  // OBS cold-start / just-unlocked contexts: wait for the context to actually
+  // run before scheduling, otherwise the whole pattern lands in the past and
+  // plays as silence. If no gesture has unlocked the context yet (SE editor),
+  // resume() never resolves and the chime is skipped - visuals are unaffected.
+  if (ctx.state === 'running') { schedule(); return; }
+  ctx.resume().then(schedule).catch(function() {});
+}
+
+function playAlertSound(soundKey) {
+  if (seFields.soundEnabled !== 'on') return;
+  var customUrl = seFields[soundKey + 'SoundUrl'];
+  if (customUrl) {
+    try {
+      var audio = new Audio(customUrl);
+      audio.volume = Math.max(0, Math.min(1, Number(seFields.soundVolume) || 0));
+      audio.play().catch(function() {});
+      return;
+    } catch (e) { /* fall through to synth */ }
+  }
+  playChime(soundKey);
+}
+
+// One-time gesture unlock for browser autoplay policies. The SE editor keeps
+// the widget iframe's AudioContext suspended until the iframe itself receives
+// a gesture, so Emulate previews can be silent - OBS browser sources allow
+// autoplay, so chimes play live without any interaction.
+function unlockAudio() {
+  var ctx = getAudioCtx();
+  if (ctx && ctx.state === 'suspended') ctx.resume().catch(function() {});
+}
+window.addEventListener('pointerdown', unlockAudio);
+window.addEventListener('keydown', unlockAudio);
+
+// === Event Description — Messenger vocabulary ===
+// follower-latest / subscriber-latest / tip-latest / cheer-latest /
+// raid-latest / host-latest all route here.
+
+function describeEvent(listener, data) {
+  data = data || {};
+  var name = escapeHtml(data.displayName || data.name || data.from || data.username || 'A buddy');
+  var sender = escapeHtml(data.sender || '');
+
+  switch (listener) {
+    case 'follower-latest':
+      if (seFields.showFollows === 'off') return null;
+      return { accent: seFields.followColor, icon: PIX.signOn, title: 'Buddy Alert',
+               text: '<b>' + name + '</b> has signed on.', soundKey: 'follow' };
+
+    case 'subscriber-latest': {
+      if (seFields.showSubs === 'off') return null;
+      var amount = Number(data.amount) || 1;
+      var tier = tierLabel(data.tier);
+      if (data.bulkGifted && amount > 1) {
+        return { accent: seFields.subColor, icon: PIX.im, title: 'Instant Message',
+                 text: '<b>' + (sender || name) + '</b> gifted <span class="event-detail">' + amount + ' subs</span> to the room!', soundKey: 'sub' };
+      }
+      if (data.gifted) {
+        return { accent: seFields.subColor, icon: PIX.im, title: 'Instant Message',
+                 text: '<b>' + (sender || 'Someone') + '</b> gifted a sub to <b>' + name + '</b>!', soundKey: 'sub' };
+      }
+      if (amount > 1) {
+        return { accent: seFields.subColor, icon: PIX.im, title: 'Instant Message',
+                 text: '<b>' + name + '</b> resubscribed <span class="event-detail">(' + amount + ' months · Tier ' + tier + ')</span>', soundKey: 'sub' };
+      }
+      return { accent: seFields.subColor, icon: PIX.im, title: 'Instant Message',
+               text: '<b>' + name + '</b> subscribed <span class="event-detail">(Tier ' + tier + ')</span>', soundKey: 'sub' };
+    }
+
+    case 'tip-latest':
+      if (seFields.showTips === 'off') return null;
+      return { accent: seFields.tipColor, icon: PIX.transfer, title: 'File Transfer',
+               text: '<b>' + name + '</b> sent <span class="event-detail">' + escapeHtml(formatAmount(data)) + '</span> — transfer complete.', soundKey: 'tip' };
+
+    case 'cheer-latest': {
+      if (seFields.showCheers === 'off') return null;
+      var bits = Number(data.amount) || 0;
+      if (bits < (parseInt(seFields.minCheer, 10) || 0)) return null;
+      return { accent: seFields.cheerColor, icon: PIX.buzz, title: 'Buzz!',
+               text: '<b>' + name + '</b> buzzed with <span class="event-detail">' + bits + ' bits</span>!', soundKey: 'cheer' };
+    }
+
+    case 'raid-latest': {
+      if (seFields.showRaids === 'off') return null;
+      var raiders = Number(data.amount || data.raiders) || 0;
+      if (raiders < (parseInt(seFields.minRaid, 10) || 0)) return null;
+      return { accent: seFields.raidColor, icon: PIX.invite, title: 'Chat Invitation',
+               text: '<b>' + name + '</b> invited <span class="event-detail">' + raiders + ' buddies</span> to the chat!', soundKey: 'raid' };
+    }
+
+    case 'host-latest': {
+      if (seFields.showHosts === 'off') return null;
+      var viewers = Number(data.amount || data.viewers) || 0;
+      return { accent: seFields.raidColor, icon: PIX.invite, title: 'Chat Invitation',
+               text: '<b>' + name + '</b> is watching with <span class="event-detail">' + viewers + ' viewers</span>.', soundKey: 'raid' };
+    }
+
+    default:
+      return null;
+  }
+}
+
+// === Card Builder — IM popup window ===
+
+function buildEventCard(listener, data) {
+  var info = describeEvent(listener, data);
+  if (!info) return null;
+
+  var row = document.createElement('div');
+  row.className = 'event-row';
+  row.setAttribute('data-event', listener);
+
+  row.innerHTML = [
+    '<div class="event-card anim-' + seFields.anim + '" style="--event-accent: ' + info.accent + '">',
+      '<div class="event-titlebar">',
+        '<span class="event-title-icon">' + info.icon + '</span>',
+        '<span class="event-title">' + info.title + '</span>',
+        '<span class="event-win-btns">' + WIN_BTNS + '</span>',
+      '</div>',
+      '<div class="event-body">',
+        '<span class="event-icon">' + info.icon + '</span>',
+        '<span class="event-text">' + info.text + '</span>',
+      '</div>',
+    '</div>'
+  ].join('');
+
+  row._soundKey = info.soundKey;
+  return row;
+}
+
+// === Duplicate-Event Guard ===
+// The SE editor emulator (and occasionally the live socket) can deliver the
+// same event through more than one dispatch, which made single alerts play
+// twice back-to-back. Remember recent event keys and skip repeats inside the
+// window. Bounded and pruned - no unbounded growth on long streams.
+var recentEvents = [];
+var DEDUP_MS = 4000;
+
+function isDuplicateEvent(listener, data) {
+  data = data || {};
+  var id = data.activityId || data._id || data.id || '';
+  var key = listener + '|' + (id || ((data.displayName || data.name || '') + '|' + (data.amount || '') + '|' + (data.tier || '')));
+  var now = Date.now();
+  while (recentEvents.length && now - recentEvents[0].t > DEDUP_MS) recentEvents.shift();
+  for (var i = 0; i < recentEvents.length; i++) {
+    if (recentEvents[i].k === key) return true;
+  }
+  recentEvents.push({ k: key, t: now });
+  if (recentEvents.length > 40) recentEvents.shift();
+  return false;
+}
+
+// === Bounded Alert Queue — one popup at a time, oldest dropped on surges ===
+
+var alertQueue = [];
+var isShowing = false;
+var EXIT_MS = 400;
+
+function enqueueAlert(listener, data) {
+  if (seFields.alertsEnabled === 'off') return;
+  if (!describeEvent(listener, data)) return;
+  if (isDuplicateEvent(listener, data)) return;
+  alertQueue.push({ listener: listener, data: data });
+  var max = Math.max(1, parseInt(seFields.maxQueue, 10) || 12);
+  while (alertQueue.length > max) alertQueue.shift();
+  processAlertQueue();
+}
+
+function processAlertQueue() {
+  if (isShowing || alertQueue.length === 0) return;
+  var item = alertQueue.shift();
+  var row = buildEventCard(item.listener, item.data);
+  if (!row) { processAlertQueue(); return; }
+
+  var stage = document.querySelector('.alert-stage');
+  if (!stage) return;
+
+  isShowing = true;
+  stage.appendChild(row);
+  playAlertSound(row._soundKey);
+
+  var holdMs = Math.max(1, Number(seFields.holdSeconds) || 6) * 1000;
+  var gapMs = Math.max(0, Number(seFields.gapSeconds) || 0) * 1000;
+
+  setTimeout(function() {
+    row.classList.add('removing');
+    setTimeout(function() {
+      if (row.parentNode) row.parentNode.removeChild(row);
+      setTimeout(function() {
+        isShowing = false;
+        processAlertQueue();
+      }, gapMs);
+    }, EXIT_MS);
+  }, holdMs);
+}
+
+// === Test hook (used by tools/alert_preview.py and manual debugging) ===
+
+window.__senergyTestFire = function(listener, data) {
+  enqueueAlert(listener, data || { name: 'PixelPal_98', amount: 5, tier: '1000' });
+};
+
+// === onWidgetLoad ===
+
+window.addEventListener('onWidgetLoad', function(obj) {
+  var f = (obj.detail && obj.detail.fieldData) || {};
+
+  Object.keys(seFields).forEach(function(key) {
+    if (f[key] !== undefined) seFields[key] = f[key];
+  });
+
+  if (seFields.fontName) {
+    if (typeof WebFont !== 'undefined') {
+      WebFont.load({
+        google: { families: [seFields.fontName + ':300,400,500,600,700,800,900'] },
+        active: function() { document.documentElement.classList.add('wf-active'); }
+      });
+    }
+  }
+
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    seFields.anim = 'fadein';
+  }
+});
+
+// === onEventReceived ===
+
+window.addEventListener('onEventReceived', function(obj) {
+  if (!obj.detail) return;
+  var listener = obj.detail.listener;
+  if (typeof listener === 'string' && listener.indexOf('latest') !== -1) {
+    enqueueAlert(listener, obj.detail.event);
+  }
+});
+</script><script>
+(() => {
+  const fields={"alertsEnabled":"on","holdSeconds":4.2,"gapSeconds":0.5,"maxQueue":3,"anim":"popup","posH":"center","posV":"center","uiScale":1,"showFollows":"on","showSubs":"on","showTips":"on","showCheers":"on","showRaids":"on","showHosts":"off","minCheer":0,"minRaid":0,"followColor":"#000080","subColor":"#008080","tipColor":"#008000","cheerColor":"#E68A00","raidColor":"#C51D1D","soundEnabled":"off","soundVolume":0.6,"followSoundUrl":"","subSoundUrl":"","tipSoundUrl":"","cheerSoundUrl":"","raidSoundUrl":"","cardBgColor":"#C0C0C0","msgAreaColor":"#FFFFFF","textColor":"#000000","titleTextColor":"#FFFFFF","fontName":"","fontSize":18,"enable7tv":"off","enableBttv":"off","enableFfz":"off","pronouns":"off","autoFade":"off","showClock":"off","showSheen":"off"},part="alerts",clock=window.__senergyClock;
+  let playing=false,tick=null,settle=null,counter=0,chatIndex=0;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const lines=[['PixelPal','hey everyone!'],['CozyCrew','this layout feels so good'],['NightOwl','one more round?'],['ByteBuddy','one more is always the plan'],['RetroFan','just got here — hi chat!'],['PixelPal','welcome in, we saved you a seat'],['CozyCrew','that was such a close finish'],['NightOwl','I brought snacks for the whole chat'],['ByteBuddy','the corner camera is perfect here'],['RetroFan','ggs! ✨']];
+  function dispatch(listener,event){window.dispatchEvent(new CustomEvent('onEventReceived',{detail:{listener,event}}));}
+  function init(){
+    if(typeof window.loadFontsViaLink==='function')window.loadFontsViaLink=()=>{};
+    window.dispatchEvent(new CustomEvent('onWidgetLoad',{detail:{fieldData:fields,channel:{username:'senergy_demo',id:'local-demo',providerId:'local-demo'},session:{data:{'follower-total':{count:42},'subscriber-total':{count:42}}}}}));
+  }
+  function chat(){const [who,text]=lines[chatIndex++%lines.length];dispatch('message',{data:{displayName:who,nick:who,userId:'demo-'+who,msgId:'canvas-'+(++counter),text,sanitized:'',badges:[],emotes:[]}});}
+  function alert(){dispatch(counter%3===2?'subscriber-latest':'follower-latest',{name:lines[counter%lines.length][0],displayName:lines[counter%lines.length][0],activityId:'canvas-alert-'+(++counter),amount:1});}
+  function goal(){if(typeof window.goalCurrent==='number'&&window.goalCurrent>=50)init();dispatch('follower-latest',{name:lines[counter%lines.length][0],displayName:lines[counter%lines.length][0],activityId:'canvas-goal-'+(++counter)});}
+  function freeze(){
+    // Offscreen iframes can defer their first paint. Settle entry animations so
+    // a paused style picker never presents an apparently empty chat/window.
+    document.getAnimations().forEach(animation=>{const name=animation.animationName||'';if(name&&!/out|blink|cursor/i.test(name)&&Number.isFinite(animation.effect?.getComputedTiming().endTime)){try{animation.finish();}catch{}}});
+    clock.pause();
+  }
+  function pause(){playing=false;clock.cancel(tick);clock.cancel(settle);tick=null;freeze();}
+  function step(){if(part==='chat')chat();else if(part==='alerts')alert();else if(part==='goal')goal();}
+  function queue(){clock.cancel(tick);if(!playing)return;tick=clock.later(()=>{if(!playing)return;step();queue();},part==='alerts'?6800:part==='goal'?2600:2100);}
+  function play(){playing=true;clock.cancel(settle);clock.resume();queue();}
+  function one(action){clock.cancel(settle);clock.resume();if(action==='chat'&&part==='chat')chat();if(action==='alert'&&part==='alerts'){
+    // A paused seed card must not hold new test events behind its frozen timer.
+    clock.clearPending();if(typeof window.resetAlerts==='function')window.resetAlerts();else{window.alertQueue=[];window.isShowing=false;const stage=document.querySelector('.alert-stage');if(stage)stage.replaceChildren();}alert();
+  }if(action==='goal'&&part==='goal')goal();if(!playing)settle=clock.later(freeze,reduced.matches?80:650);}
+  window.addEventListener('message',event=>{
+    if(event.source!==parent||event.data?.type!=='senergy-demo')return;
+    const action=event.data.action;
+    if(action==='play')play();else if(action==='pause')pause();else if(action==='reset')location.reload();else if(['chat','alert','goal'].includes(action))one(action);
+  });
+  reduced.addEventListener('change',pause);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+  init();
+  if(part==='chat')for(let i=0;i<9;i++)chat();
+  else if(part==='alerts')alert();
+  settle=clock.later(()=>{if(!playing)freeze();document.documentElement.dataset.demoReady='true';parent.postMessage({type:'senergy-demo-ready'},'*');},650);
+})();
+</script></body></html>

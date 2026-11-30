@@ -1,0 +1,77 @@
+{
+  "errors": [],
+  "externalRequests": [],
+  "canvas": {
+    "width": 720,
+    "height": 540,
+    "displayWidth": 720,
+    "displayHeight": 540,
+    "context": "retro"
+  },
+  "edgePixels": [
+    {
+      "x": 0,
+      "y": 0,
+      "rgba": [
+        169,
+        201,
+        205,
+        255
+      ]
+    },
+    {
+      "x": 719,
+      "y": 0,
+      "rgba": [
+        174,
+        204,
+        204,
+        255
+      ]
+    },
+    {
+      "x": 0,
+      "y": 539,
+      "rgba": [
+        54,
+        109,
+        131,
+        255
+      ]
+    },
+    {
+      "x": 719,
+      "y": 539,
+      "rgba": [
+        54,
+        109,
+        131,
+        255
+      ]
+    },
+    {
+      "x": 0,
+      "y": 270,
+      "rgba": [
+        161,
+        191,
+        179,
+        255
+      ]
+    },
+    {
+      "x": 719,
+      "y": 270,
+      "rgba": [
+        162,
+        191,
+        180,
+        255
+      ]
+    }
+  ],
+  "playingChangesPixels": true,
+  "pausedPixelsStable": true,
+  "reducedMotionPixelsStable": true,
+  "edgePixelsFilled": true
+}

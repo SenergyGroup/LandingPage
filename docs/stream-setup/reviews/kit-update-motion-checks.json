@@ -1,0 +1,25 @@
+[
+  {
+    "family": "messenger",
+    "motionChangesPixels": true,
+    "pausedPixelsStable": true
+  },
+  {
+    "family": "xp",
+    "motionChangesPixels": true,
+    "pausedPixelsStable": true
+  },
+  {
+    "family": "irc",
+    "motionChangesPixels": true,
+    "pausedPixelsStable": true
+  },
+  {
+    "family": "mp3",
+    "motionChangesPixels": true,
+    "pausedPixelsStable": true
+  },
+  {
+    "closeXReturnsToDesktop": true
+  }
+]

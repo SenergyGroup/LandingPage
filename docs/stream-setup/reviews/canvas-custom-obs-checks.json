@@ -1,0 +1,508 @@
+{
+  "testedObs": "33.0.3",
+  "platform": "Windows",
+  "method": "UI import, select collection, compare OBS saved readback",
+  "exportSha256": "545865fcb3a4b13a41bf045e9eb1aabded3da01c80215bb146752bb1a696f113",
+  "items": 32,
+  "geometryTolerancePixels": 0.02,
+  "geometryAndOrder": "PASS",
+  "visibility": "PASS",
+  "nativeTypes": "PASS",
+  "browserViewports": "PASS",
+  "emptyWidgetUrls": "PASS",
+  "globalAudioAbsent": "PASS",
+  "measurements": [
+    {
+      "name": "Background · background",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "bounds": {
+        "x": 1920,
+        "y": 1080
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Frame · game-frame-top",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 492,
+        "y": 96
+      },
+      "bounds": {
+        "x": 1416,
+        "y": 4
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Frame · game-frame-bottom",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 492,
+        "y": 892
+      },
+      "bounds": {
+        "x": 1416,
+        "y": 4
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Frame · game-frame-left",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 492,
+        "y": 100
+      },
+      "bounds": {
+        "x": 4,
+        "y": 792
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Frame · game-frame-right",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 1904,
+        "y": 100
+      },
+      "bounds": {
+        "x": 4,
+        "y": 792
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Guide · game-guide",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 496,
+        "y": 100
+      },
+      "bounds": {
+        "x": 1408,
+        "y": 792
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Guide label · game",
+      "type": "text_gdiplus",
+      "visible": true,
+      "position": {
+        "x": 512,
+        "y": 116
+      },
+      "bounds": {
+        "x": 1376,
+        "y": 44
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Game · choose your window",
+      "type": "game_capture",
+      "visible": true,
+      "position": {
+        "x": 496,
+        "y": 100
+      },
+      "bounds": {
+        "x": 1408,
+        "y": 792
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Frame · camera-frame-top",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 60,
+        "y": 756
+      },
+      "bounds": {
+        "x": 428,
+        "y": 4
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Frame · camera-frame-bottom",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 60,
+        "y": 996
+      },
+      "bounds": {
+        "x": 428,
+        "y": 4
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Frame · camera-frame-left",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 60,
+        "y": 760
+      },
+      "bounds": {
+        "x": 4,
+        "y": 236
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Frame · camera-frame-right",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 484,
+        "y": 760
+      },
+      "bounds": {
+        "x": 4,
+        "y": 236
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Guide · camera-guide",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 64,
+        "y": 760
+      },
+      "bounds": {
+        "x": 420,
+        "y": 236
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Guide label · camera",
+      "type": "text_gdiplus",
+      "visible": true,
+      "position": {
+        "x": 80,
+        "y": 776
+      },
+      "bounds": {
+        "x": 388,
+        "y": 44
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Camera · choose your device",
+      "type": "dshow_input",
+      "visible": true,
+      "position": {
+        "x": 64,
+        "y": 760
+      },
+      "bounds": {
+        "x": 420,
+        "y": 236
+      },
+      "boundsType": 3,
+      "cropToBounds": true
+    },
+    {
+      "name": "Frame · chat-frame-top",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 1492,
+        "y": 412
+      },
+      "bounds": {
+        "x": 368,
+        "y": 4
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Frame · chat-frame-bottom",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 1492,
+        "y": 776
+      },
+      "bounds": {
+        "x": 368,
+        "y": 4
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Frame · chat-frame-left",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 1492,
+        "y": 416
+      },
+      "bounds": {
+        "x": 4,
+        "y": 360
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Frame · chat-frame-right",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 1856,
+        "y": 416
+      },
+      "bounds": {
+        "x": 4,
+        "y": 360
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Guide · chat-guide",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 1496,
+        "y": 416
+      },
+      "bounds": {
+        "x": 360,
+        "y": 360
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Guide label · chat",
+      "type": "text_gdiplus",
+      "visible": true,
+      "position": {
+        "x": 1512,
+        "y": 432
+      },
+      "bounds": {
+        "x": 328,
+        "y": 44
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "CHAT · paste your live URL",
+      "type": "browser_source",
+      "visible": true,
+      "position": {
+        "x": 1496,
+        "y": 416
+      },
+      "bounds": {
+        "x": 360,
+        "y": 360
+      },
+      "boundsType": 2,
+      "cropToBounds": false,
+      "viewport": {
+        "width": 432,
+        "height": 432
+      }
+    },
+    {
+      "name": "Frame · alerts-frame-top",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 856,
+        "y": 124
+      },
+      "bounds": {
+        "x": 688,
+        "y": 4
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Frame · alerts-frame-bottom",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 856,
+        "y": 272
+      },
+      "bounds": {
+        "x": 688,
+        "y": 4
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Frame · alerts-frame-left",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 856,
+        "y": 128
+      },
+      "bounds": {
+        "x": 4,
+        "y": 144
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Frame · alerts-frame-right",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 1540,
+        "y": 128
+      },
+      "bounds": {
+        "x": 4,
+        "y": 144
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Guide · alerts-guide",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 860,
+        "y": 128
+      },
+      "bounds": {
+        "x": 680,
+        "y": 144
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Guide label · alerts",
+      "type": "text_gdiplus",
+      "visible": true,
+      "position": {
+        "x": 876,
+        "y": 144
+      },
+      "bounds": {
+        "x": 648,
+        "y": 44
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "ALERTS · paste your live URL",
+      "type": "browser_source",
+      "visible": true,
+      "position": {
+        "x": 860,
+        "y": 128
+      },
+      "bounds": {
+        "x": 680,
+        "y": 144
+      },
+      "boundsType": 2,
+      "cropToBounds": false,
+      "viewport": {
+        "width": 680,
+        "height": 144
+      }
+    },
+    {
+      "name": "Guide · goal-guide",
+      "type": "color_source",
+      "visible": false,
+      "position": {
+        "x": 860,
+        "y": 944
+      },
+      "bounds": {
+        "x": 680,
+        "y": 96
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Guide label · goal",
+      "type": "text_gdiplus",
+      "visible": false,
+      "position": {
+        "x": 876,
+        "y": 960
+      },
+      "bounds": {
+        "x": 648,
+        "y": 44
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "GOAL · paste your live URL",
+      "type": "browser_source",
+      "visible": false,
+      "position": {
+        "x": 860,
+        "y": 944
+      },
+      "bounds": {
+        "x": 680,
+        "y": 96
+      },
+      "boundsType": 2,
+      "cropToBounds": false,
+      "viewport": {
+        "width": 680,
+        "height": 96
+      }
+    }
+  ]
+}

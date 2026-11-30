@@ -7,6 +7,10 @@ import Database from "better-sqlite3";
 import { nanoid } from "nanoid";
 import fs from "fs";
 import { renderShowroomHome, renderMessengerLook } from "./showroom.mjs";
+import { renderStreamSetup } from "./stream-setup-page.mjs";
+import { exportCollection } from "./stream-setup-export.mjs";
+import { normalize as normalizeSetup } from "./public/stream-setup/layout.mjs";
+import { demoCatalog, renderProductDemo } from "./stream-setup-demos.mjs";
 
 const LOCAL_PREVIEW = process.env.LOCAL_PREVIEW === "1";
 if (!LOCAL_PREVIEW) {
@@ -94,7 +98,8 @@ app.use("/public", express.static(ASSETS_DIR));
 if (LOCAL_PREVIEW) {
   app.use((req, res, next) => {
     res.set("X-Robots-Tag", "noindex, nofollow");
-    if ((req.method !== "GET" && req.method !== "HEAD") || /^\/(confirmed|download|admin)(\/|$)/i.test(req.path)) {
+    const localLayoutExport=req.method==='POST'&&req.path==='/stream-setup/export';
+    if ((req.method !== "GET" && req.method !== "HEAD" && !localLayoutExport) || /^\/(confirmed|download|admin)(\/|$)/i.test(req.path)) {
       return res.status(403).send(formatHtml("Local preview", `${renderHeader()}<main class="container"><h1>Local preview only</h1><p>Forms and downloads are disabled here. No request was sent.</p><p><a href="/">Back to the homepage</a></p></main>${renderFooter()}`));
     }
     next();
@@ -212,7 +217,7 @@ const hashIp = (ip) => {
   return crypto.createHash("sha256").update(`${ip}-${salt}`).digest("hex");
 };
 
-const formatHtml = (title, body, metaDescription = "") => `<!doctype html>
+const formatHtml = (title, body, metaDescription = "", utility = false) => `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -229,7 +234,7 @@ const formatHtml = (title, body, metaDescription = "") => `<!doctype html>
     <script src="/public/image-preview.js" defer></script>
     <meta name="p:domain_verify" content="1a8f352d71cf6353492c5dc37d5c87b5"/>
   </head>
-  ${LOCAL_PREVIEW ? '' : `<!-- Google tag (gtag.js) -->
+  ${LOCAL_PREVIEW || utility ? '' : `<!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-EMZ8TTYWJ3"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -239,7 +244,7 @@ const formatHtml = (title, body, metaDescription = "") => `<!doctype html>
     gtag('config', 'G-EMZ8TTYWJ3');
   </script>`}
   <body class="${body.includes('class="desktop-shell"') ? 'desktop-host' : body.includes('class="catalog-app"') ? 'catalog-host' : 'classic-page'}">
-    ${LOCAL_PREVIEW ? '<div class="sg-preview-banner">LOCAL PREVIEW · Forms &amp; analytics are off. Etsy links open the real listings.</div>' : ''}
+    ${LOCAL_PREVIEW && !utility ? '<div class="sg-preview-banner">LOCAL PREVIEW · Forms &amp; analytics are off. Etsy links open the real listings.</div>' : ''}
     ${body}
   </body>
 </html>`;
@@ -926,6 +931,35 @@ const createOrUpdateSubscriber = async ({ email, token, widgetId }) => {
 
 app.get("/", (req, res) => {
   res.send(renderHomePage(loadWidgets()));
+});
+
+// Free utility. Kept independent of token-gated paid/freebie guide downloads.
+// Only allowlisted layout options are used; widget URLs are never accepted.
+app.get("/stream-setup", (req, res) => {
+  const widgets=loadWidgets();
+  if(req.query.embedded==='1')return res.send(renderStreamSetup({widgets,addUtm:addLandingUtm,demoCatalog}));
+  res.send(formatHtml('Stream Setup Builder | SenergyGroup',renderShowroomHome({widgets,addUtm:addLandingUtm,initial:'setup',setupSrc:'/stream-setup'+(req.query.preset||req.query.variant?'?'+new URLSearchParams({preset:normalizeSetup(req.query).preset,variant:normalizeSetup(req.query).variant}):'')}),'Choose a stream layout, arrange your sources, preview matching widgets and export a free OBS scene.',true));
+});
+app.get('/stream-setup/demo/:style/:part',(req,res)=>{
+  const html=renderProductDemo(req.params.style,req.params.part);
+  if(!html)return res.sendStatus(404);
+  res.set('Cache-Control','no-store').send(html);
+});
+app.post('/stream-setup/export',(req,res)=>{
+  const options=normalizeSetup(req.body);
+  res.set('Cache-Control','no-store');
+  res.attachment(`senergy-${options.preset}-obs.json`).type('application/json').send(JSON.stringify(exportCollection(options),null,2));
+});
+app.get("/stream-setup/export", (req, res) => {
+  const input={};
+  for(const key of ['preset','variant','camera','size']) if(typeof req.query[key]==='string')input[key]=req.query[key];
+  for(const key of ['chat','alerts','goal','frame']) if(['true','false'].includes(req.query[key]))input[key]=req.query[key]==='true';
+  const options=normalizeSetup(input);
+  res.set('Cache-Control','no-store');
+  res.attachment(`senergy-${options.preset}-obs.json`).type('application/json').send(JSON.stringify(exportCollection(options),null,2));
+});
+app.get("/stream-setup/instructions.txt", (req,res) => {
+  res.download(path.join(__dirname,'public','stream-setup','SETUP.txt'),'Senergy-OBS-setup.txt');
 });
 
 app.get("/looks/retro-messenger", (req, res) => {

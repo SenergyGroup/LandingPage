@@ -1,0 +1,31 @@
+{
+  "focus": {
+    "tag": "BODY",
+    "id": "",
+    "source": null
+  },
+  "before": {
+    "id": "camera",
+    "label": "YOUR CAMERA",
+    "x": 48,
+    "y": 807,
+    "width": 400,
+    "height": 225,
+    "visible": true,
+    "fit": "cover",
+    "viewportWidth": 400,
+    "viewportHeight": 225
+  },
+  "after": {
+    "id": "camera",
+    "label": "YOUR CAMERA",
+    "x": 48,
+    "y": 807,
+    "width": 400,
+    "height": 225,
+    "visible": true,
+    "fit": "cover",
+    "viewportWidth": 400,
+    "viewportHeight": 225
+  }
+}

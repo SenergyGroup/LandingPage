@@ -1,0 +1,85 @@
+{
+  "clickNudge": {
+    "focusedSource": "camera",
+    "beforeX": 48,
+    "afterX": 49
+  },
+  "clickCornerResize": true,
+  "messages": [
+    {
+      "text": "Welcome in! Grab a drink and say hello in chat. We'll be live in just a few minutes!",
+      "fontSize": 62,
+      "fits": true,
+      "exportFontMatches": true
+    },
+    {
+      "text": "WELCOME EVERYONE! OUR COMMUNITY STREAM WILL BEGIN IN A MOMENT. THANK YOU FOR WAITING!",
+      "fontSize": 56,
+      "fits": true,
+      "exportFontMatches": true
+    },
+    {
+      "text": "Thanks for hanging out, sharing your stories, and making this place yours. See you next time!",
+      "fontSize": 61,
+      "fits": true,
+      "exportFontMatches": true
+    }
+  ],
+  "phone": [
+    {
+      "width": 320,
+      "tag": {
+        "x": 191.984375,
+        "y": 108.15625,
+        "width": 108.015625,
+        "height": 22
+      },
+      "stage": {
+        "x": 22,
+        "y": 79.28125,
+        "width": 276,
+        "height": 155.25
+      },
+      "panHint": true,
+      "panOffset": 100,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "tag": {
+        "x": 261.984375,
+        "y": 108.765625,
+        "width": 108.015625,
+        "height": 22
+      },
+      "stage": {
+        "x": 22,
+        "y": 67.5,
+        "width": 346,
+        "height": 194.625
+      },
+      "panHint": true,
+      "panOffset": 100,
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "tag": {
+        "x": 612.375,
+        "y": 136.6875,
+        "width": 117.625,
+        "height": 22
+      },
+      "stage": {
+        "x": 302,
+        "y": 84.25,
+        "width": 426,
+        "height": 239.625
+      },
+      "panHint": true,
+      "panOffset": 0,
+      "overflow": false
+    }
+  ],
+  "errors": []
+}

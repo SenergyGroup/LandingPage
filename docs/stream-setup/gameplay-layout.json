@@ -1,0 +1,67 @@
+{
+  "canvas": {
+    "width": 1920,
+    "height": 1080
+  },
+  "options": {
+    "preset": "gameplay",
+    "camera": "left",
+    "size": "medium",
+    "chat": true,
+    "alerts": true,
+    "goal": true,
+    "frame": true
+  },
+  "slots": [
+    {
+      "id": "game",
+      "label": "GAME CAPTURE",
+      "x": 0,
+      "y": 0,
+      "width": 1920,
+      "height": 1080,
+      "visible": true,
+      "fit": "contain"
+    },
+    {
+      "id": "camera",
+      "label": "YOUR CAMERA",
+      "x": 48,
+      "y": 807,
+      "width": 400,
+      "height": 225,
+      "visible": true,
+      "fit": "cover"
+    },
+    {
+      "id": "chat",
+      "label": "CHAT",
+      "x": 1480,
+      "y": 280,
+      "width": 392,
+      "height": 652,
+      "visible": true,
+      "fit": "contain"
+    },
+    {
+      "id": "alerts",
+      "label": "ALERTS",
+      "x": 620,
+      "y": 48,
+      "width": 680,
+      "height": 144,
+      "visible": true,
+      "fit": "contain"
+    },
+    {
+      "id": "goal",
+      "label": "GOAL",
+      "x": 620,
+      "y": 944,
+      "width": 680,
+      "height": 96,
+      "visible": true,
+      "fit": "contain"
+    }
+  ]
+}

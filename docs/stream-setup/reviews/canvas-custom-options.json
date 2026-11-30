@@ -1,0 +1,26 @@
+{
+  "preset": "sidebar",
+  "variant": "square",
+  "camera": "left",
+  "size": "medium",
+  "chat": true,
+  "alerts": true,
+  "goal": false,
+  "frame": true,
+  "boxes": {
+    "camera": {
+      "x": 64,
+      "y": 760,
+      "width": 420,
+      "height": 236
+    },
+    "chat": {
+      "x": 1496,
+      "y": 416,
+      "width": 360,
+      "height": 360,
+      "viewportWidth": 432,
+      "viewportHeight": 432
+    }
+  }
+}

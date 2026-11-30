@@ -16,11 +16,11 @@
   const clamp = (n,min,max) => Math.max(min,Math.min(n,max));
   function initialRect(id) {
     const {width:w,height:h}=dimensions();
-    const sizes = {welcome:[350,550],preview:[900,800],looks:[820,475],messenger:[850,600],store:[940,600],panels:[950,620],custom:[850,590],free:[800,580],display:[385,470],readme:[590,520]};
+    const sizes = {welcome:[350,550],preview:[900,800],setup:[1240,880],looks:[820,475],messenger:[850,600],store:[940,600],panels:[950,620],custom:[850,590],free:[800,580],display:[385,470],readme:[590,520]};
     let [width,height]=sizes[id]||[650,500];
     if(id==='free' && (new URLSearchParams(location.search).has('widget') || location.pathname==='/confirmed'))height=680;
     let x=190, y=34;
-    if (id==='preview') {width=Math.min(width,w>700?w-190:w-20);x=w>700?175:10;y=28;}
+    if (id==='preview'||id==='setup') {width=Math.min(width,w>700?w-190:w-20);x=w>700?175:10;y=28;}
     else if(id==='welcome' && w>900){width=w<1050?320:350;x=w<1050?170:195;y=35;}
     else if(id==='display'){x=(w-width)/2;y=60;}
     else {width=Math.min(width,w-195-25);x=180+(id==='messenger'?10:0);y=28;}
@@ -47,7 +47,7 @@
     windows.forEach((state,id)=>{
       state.element.hidden=!state.open||state.minimized||(mobile.matches&&id!==active);
       state.element.dataset.active=String(id===active);
-      if(!state.element.hidden)position(state);
+      if(!state.element.hidden)position(state);else if(state.open)pauseMedia(state);
       if(state.task){state.task.hidden=!state.open;state.task.setAttribute('aria-pressed',String(id===active&&!state.minimized));}
     });
   }
@@ -82,7 +82,7 @@
   }
   function updateRoute(id) {
     let route=id==='messenger'?'/looks/retro-messenger':id==='welcome'||id==='preview'?'/':id==='looks'?'/#looks':null;
-    if(['store','panels','custom','free','about'].includes(id)){
+    if(['store','panels','custom','free','about','setup'].includes(id)){
       const frame=windows.get(id).element.querySelector('iframe');
       const url=new URL(frame.dataset.currentSrc||frame.getAttribute('src')||frame.dataset.src,location.origin);url.searchParams.delete('embedded');route=url.pathname+url.search+url.hash;
     }
@@ -94,7 +94,7 @@
     if(!frame)return;
     const requested=new URL(src||frame.dataset.src,location.origin);
     if(state===windows.get('store')&&requested.pathname==='/')requested.pathname='/store';
-    if(['/store','/claim','/confirmed','/preview/confirmed','/custom','/about','/panels'].includes(requested.pathname)||requested.pathname.startsWith('/panel-maker/'))requested.searchParams.set('embedded','1');
+    if(['/store','/claim','/confirmed','/preview/confirmed','/custom','/about','/panels','/stream-setup'].includes(requested.pathname)||requested.pathname.startsWith('/panel-maker/'))requested.searchParams.set('embedded','1');
     const wanted=requested.pathname+requested.search+requested.hash;
     const current=frame.dataset.currentSrc||frame.getAttribute('src');
     if(!current || (src&&current!==wanted)){
@@ -121,7 +121,7 @@
     if(route)updateRoute(id);
     if(wasClosed){sound();live.textContent=state.element.querySelector('.desktop-drag-handle>span').textContent+' opened.';}
   }
-  function pauseMedia(state){state.element.querySelectorAll('video').forEach(video=>video.pause());}
+  function pauseMedia(state){state.element.querySelectorAll('video').forEach(video=>video.pause());if(state===windows.get('setup'))state.element.querySelector('iframe')?.contentWindow?.postMessage({type:'senergy-builder-window',action:'pause'},location.origin);}
   function minimize(id) {const state=windows.get(id);state.minimized=true;pauseMedia(state);selectNext();}
   function close(id) {
     const state=windows.get(id);if(!state)return;
@@ -208,11 +208,11 @@
       try {
         const doc=frame.contentDocument;if(!doc)return;doc.documentElement.classList.add('sg-embedded');
         doc.addEventListener('pointerdown',()=>activate(id,false));
-        doc.addEventListener('keydown',event=>{if(event.key==='Escape'&&!event.target.closest('input,textarea,select'))close(id);});
+        doc.addEventListener('keydown',event=>{if(event.key==='Escape'&&!event.defaultPrevented&&!doc.querySelector('dialog[open]')&&!event.target.closest('input,textarea,select'))close(id);});
         doc.addEventListener('click',event=>{
           const link=event.target.closest('a');if(!link||link.target==='_blank'||link.hasAttribute('download')||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
           const url=new URL(link.href);if(url.origin!==location.origin)return;
-          const target=url.pathname.startsWith('/panel-maker/')?'panels':{'/':'store','/store':'store','/looks/retro-messenger':'messenger','/custom':'custom','/claim':'free','/panels':'panels','/about':'about'}[url.pathname];
+          const target=url.pathname.startsWith('/panel-maker/')?'panels':{'/':'store','/store':'store','/looks/retro-messenger':'messenger','/custom':'custom','/claim':'free','/panels':'panels','/about':'about','/stream-setup':'setup'}[url.pathname];
           if(target){event.preventDefault();openApp(target,{url:url.pathname+url.search+url.hash});}
         });
       } catch {live.textContent='Open this page in a separate tab to continue.';}
@@ -236,11 +236,11 @@
   function tick(){const now=new Date();clock.textContent=now.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});clock.dateTime=now.toISOString();clock.title=now.toLocaleDateString(undefined,{dateStyle:'full'});}
   tick();setInterval(tick,15000);applyPreferences();
   const initial=location.hash==='#looks'?'looks':shell.dataset.initialApp;
-  openApp(initial,{focus:false,route:false,url:['store','panels','custom','free','about'].includes(initial)?location.pathname+location.search+location.hash:undefined});
+  openApp(initial,{focus:false,route:false,url:['store','panels','custom','free','about','setup'].includes(initial)?location.pathname+location.search+location.hash:undefined});
   const resizeObserver=new ResizeObserver(()=>{windows.forEach((state,id)=>{if(!state.rect)state.rect=initialRect(id);});sync();});
   resizeObserver.observe(workspace);
   window.addEventListener('popstate',event=>{
-    const id=location.pathname==='/looks/retro-messenger'?'messenger':location.pathname==='/store'?'store':location.pathname.startsWith('/panel-maker/')?'panels':location.hash==='#looks'?'looks':({'/claim':'free','/confirmed':'free','/preview/confirmed':'free','/custom':'custom','/about':'about','/panels':'panels'}[location.pathname]||event.state?.desktopApp||'store');
-    openApp(id,{route:false,url:['store','panels','custom','free','about'].includes(id)?location.pathname+location.search+location.hash:undefined});
+    const id=location.pathname==='/looks/retro-messenger'?'messenger':location.pathname==='/store'?'store':location.pathname.startsWith('/panel-maker/')?'panels':location.hash==='#looks'?'looks':({'/claim':'free','/confirmed':'free','/preview/confirmed':'free','/custom':'custom','/about':'about','/panels':'panels','/stream-setup':'setup'}[location.pathname]||event.state?.desktopApp||'store');
+    openApp(id,{route:false,url:['store','panels','custom','free','about','setup'].includes(id)?location.pathname+location.search+location.hash:undefined});
   });
 })();

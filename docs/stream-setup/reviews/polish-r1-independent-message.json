@@ -1,0 +1,62 @@
+{
+  "message": "Welcome in! Grab a drink and say hello in chat. We'll be live in just a few minutes!",
+  "dimensions": {
+    "clientHeight": 280,
+    "scrollHeight": 300,
+    "textRect": {
+      "x": 396.8661193847656,
+      "y": 464.140625,
+      "width": 599.9677734375,
+      "height": 155.4281005859375
+    },
+    "box": {
+      "x": 387.1000061035156,
+      "y": 455.84375,
+      "width": 619.5,
+      "height": 154.875
+    },
+    "lines": [
+      {
+        "x": 430.4598083496094,
+        "y": 464.140625,
+        "width": 532.771728515625,
+        "height": 49.2281494140625
+      },
+      {
+        "x": 416.5884704589844,
+        "y": 517.2406005859375,
+        "width": 560.514404296875,
+        "height": 49.2281494140625
+      },
+      {
+        "x": 396.8661193847656,
+        "y": 570.3406372070312,
+        "width": 599.9677734375,
+        "height": 49.22808837890625
+      }
+    ]
+  },
+  "exportedText": {
+    "text": "Welcome in! Grab a drink and say hello in chat. We'll be live in just a few minutes!",
+    "font": {
+      "face": "Arial",
+      "size": 80,
+      "flags": 1
+    },
+    "color": 16777215,
+    "opacity": 100,
+    "outline": false,
+    "extents": true,
+    "extents_cx": 1120,
+    "extents_cy": 280,
+    "align": "center",
+    "valign": "center"
+  },
+  "returnedGameplayNodes": [
+    "game",
+    "camera",
+    "chat",
+    "alerts",
+    "goal"
+  ]
+}

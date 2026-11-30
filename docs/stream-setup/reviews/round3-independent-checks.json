@@ -1,0 +1,413 @@
+{
+  "ratio100": {
+    "id": "camera",
+    "label": "YOUR CAMERA",
+    "x": 48,
+    "y": 799,
+    "width": 500,
+    "height": 281,
+    "visible": true,
+    "fit": "cover",
+    "viewportWidth": 500,
+    "viewportHeight": 281
+  },
+  "fullSquare": {
+    "id": "camera",
+    "label": "YOUR CAMERA",
+    "x": 0,
+    "y": 0,
+    "width": 1080,
+    "height": 1080,
+    "visible": true,
+    "fit": "cover",
+    "viewportWidth": 1080,
+    "viewportHeight": 1080
+  },
+  "fullTall": {
+    "id": "camera",
+    "label": "YOUR CAMERA",
+    "x": 0,
+    "y": 0,
+    "width": 810,
+    "height": 1080,
+    "visible": true,
+    "fit": "cover",
+    "viewportWidth": 810,
+    "viewportHeight": 1080
+  },
+  "products": [
+    {
+      "family": "messenger",
+      "part": "chat",
+      "slot": {
+        "id": "chat",
+        "label": "CHAT",
+        "x": 1480,
+        "y": 280,
+        "width": 392,
+        "height": 652,
+        "visible": true,
+        "fit": "contain",
+        "viewportWidth": 392,
+        "viewportHeight": 652
+      },
+      "textChanged": true,
+      "before": "File\nEdit\nInsert\nRetroStreamer's Warning Level: 0%\nPixelPal\n:\nhey everyone!\nCozyCrew\n:\nthis layout feels so good\nNightOw",
+      "after": "File\nEdit\nInsert\nRetroStreamer's Warning Level: 0%\nPixelPal\n:\nhey everyone!\nCozyCrew\n:\nthis layout feels so good\nNightOw",
+      "small": {
+        "id": "chat",
+        "label": "CHAT",
+        "x": 1480,
+        "y": 280,
+        "width": 64,
+        "height": 48,
+        "visible": true,
+        "fit": "contain",
+        "viewportWidth": 320,
+        "viewportHeight": 240
+      }
+    },
+    {
+      "family": "messenger",
+      "part": "alerts",
+      "slot": {
+        "id": "alerts",
+        "label": "ALERTS",
+        "x": 620,
+        "y": 48,
+        "width": 680,
+        "height": 144,
+        "visible": true,
+        "fit": "contain",
+        "viewportWidth": 680,
+        "viewportHeight": 160
+      },
+      "textChanged": true,
+      "before": "Buddy Alert\nPixelPal has signed on.",
+      "after": "Buddy Alert\nCozyCrew has signed on.",
+      "small": {
+        "id": "alerts",
+        "label": "ALERTS",
+        "x": 620,
+        "y": 48,
+        "width": 64,
+        "height": 48,
+        "visible": true,
+        "fit": "contain",
+        "viewportWidth": 440,
+        "viewportHeight": 160
+      }
+    },
+    {
+      "family": "messenger",
+      "part": "goal",
+      "slot": {
+        "id": "goal",
+        "label": "GOAL",
+        "x": 620,
+        "y": 944,
+        "width": 680,
+        "height": 96,
+        "visible": true,
+        "fit": "contain",
+        "viewportWidth": 680,
+        "viewportHeight": 144
+      },
+      "textChanged": true,
+      "before": "File Transfer\nDownloading: new_buddies.zip\n42 / 50\nCancel",
+      "after": "File Transfer\nDownloading: new_buddies.zip\n43 / 50\nLatest buddy: PixelPal\nCancel",
+      "small": {
+        "id": "goal",
+        "label": "GOAL",
+        "x": 620,
+        "y": 944,
+        "width": 64,
+        "height": 48,
+        "visible": true,
+        "fit": "contain",
+        "viewportWidth": 400,
+        "viewportHeight": 144
+      }
+    },
+    {
+      "family": "win95",
+      "part": "chat",
+      "slot": {
+        "id": "chat",
+        "label": "CHAT",
+        "x": 1480,
+        "y": 280,
+        "width": 392,
+        "height": 652,
+        "visible": true,
+        "fit": "contain",
+        "viewportWidth": 392,
+        "viewportHeight": 652
+      },
+      "textChanged": true,
+      "before": "Chat.exe\n\u00d7\nFile\nEdit\nView\nHelp\n<PixelPal>\n\u00a0\nhey everyone!\n<CozyCrew>\n\u00a0\nthis layout feels so good\n<NightOwl>\n\u00a0\none more r",
+      "after": "Chat.exe\n\u00d7\nFile\nEdit\nView\nHelp\n<PixelPal>\n\u00a0\nhey everyone!\n<CozyCrew>\n\u00a0\nthis layout feels so good\n<NightOwl>\n\u00a0\none more r",
+      "small": {
+        "id": "chat",
+        "label": "CHAT",
+        "x": 1480,
+        "y": 280,
+        "width": 64,
+        "height": 48,
+        "visible": true,
+        "fit": "contain",
+        "viewportWidth": 320,
+        "viewportHeight": 240
+      }
+    },
+    {
+      "family": "win95",
+      "part": "alerts",
+      "slot": {
+        "id": "alerts",
+        "label": "ALERTS",
+        "x": 620,
+        "y": 48,
+        "width": 680,
+        "height": 144,
+        "visible": true,
+        "fit": "contain",
+        "viewportWidth": 680,
+        "viewportHeight": 160
+      },
+      "textChanged": true,
+      "before": "Buddy Alert\nPixelPal has signed on.",
+      "after": "Buddy Alert\nCozyCrew has signed on.",
+      "small": {
+        "id": "alerts",
+        "label": "ALERTS",
+        "x": 620,
+        "y": 48,
+        "width": 64,
+        "height": 48,
+        "visible": true,
+        "fit": "contain",
+        "viewportWidth": 440,
+        "viewportHeight": 160
+      }
+    },
+    {
+      "family": "win95",
+      "part": "goal",
+      "slot": {
+        "id": "goal",
+        "label": "GOAL",
+        "x": 620,
+        "y": 944,
+        "width": 680,
+        "height": 96,
+        "visible": true,
+        "fit": "contain",
+        "viewportWidth": 680,
+        "viewportHeight": 144
+      },
+      "textChanged": true,
+      "before": "File Transfer\nDownloading: new_buddies.zip\n42 / 50\nCancel",
+      "after": "File Transfer\nDownloading: new_buddies.zip\n43 / 50\nLatest buddy: PixelPal\nCancel",
+      "small": {
+        "id": "goal",
+        "label": "GOAL",
+        "x": 620,
+        "y": 944,
+        "width": 64,
+        "height": 48,
+        "visible": true,
+        "fit": "contain",
+        "viewportWidth": 400,
+        "viewportHeight": 144
+      }
+    },
+    {
+      "family": "xp",
+      "part": "chat",
+      "slot": {
+        "id": "chat",
+        "label": "CHAT",
+        "x": 1480,
+        "y": 280,
+        "width": 392,
+        "height": 652,
+        "visible": true,
+        "fit": "contain",
+        "viewportWidth": 392,
+        "viewportHeight": 652
+      },
+      "textChanged": true,
+      "before": "Chat.exe\n\u00d7\nFile\nEdit\nView\nHelp\nPixelPal\nhey everyone!\nCozyCrew\nthis layout feels so good\nNightOwl\none more round?\nByteBu",
+      "after": "Chat.exe\n\u00d7\nFile\nEdit\nView\nHelp\nPixelPal\nhey everyone!\nCozyCrew\nthis layout feels so good\nNightOwl\none more round?\nByteBu",
+      "small": {
+        "id": "chat",
+        "label": "CHAT",
+        "x": 1480,
+        "y": 280,
+        "width": 64,
+        "height": 48,
+        "visible": true,
+        "fit": "contain",
+        "viewportWidth": 320,
+        "viewportHeight": 260
+      }
+    },
+    {
+      "family": "xp",
+      "part": "alerts",
+      "slot": {
+        "id": "alerts",
+        "label": "ALERTS",
+        "x": 620,
+        "y": 48,
+        "width": 680,
+        "height": 144,
+        "visible": true,
+        "fit": "contain",
+        "viewportWidth": 680,
+        "viewportHeight": 260
+      },
+      "textChanged": true,
+      "before": "New user logged on\n\u00d7\nPixelPal has logged on",
+      "after": "New user logged on\n\u00d7\nCozyCrew has logged on",
+      "small": {
+        "id": "alerts",
+        "label": "ALERTS",
+        "x": 620,
+        "y": 48,
+        "width": 64,
+        "height": 48,
+        "visible": true,
+        "fit": "contain",
+        "viewportWidth": 480,
+        "viewportHeight": 260
+      }
+    },
+    {
+      "family": "xp",
+      "part": "goal",
+      "slot": {
+        "id": "goal",
+        "label": "GOAL",
+        "x": 620,
+        "y": 944,
+        "width": 680,
+        "height": 96,
+        "visible": true,
+        "fit": "contain",
+        "viewportWidth": 680,
+        "viewportHeight": 180
+      },
+      "textChanged": true,
+      "before": "Copying followers to Goal\u2026\n\u00d7\nCopying followers\u2026\n42 of 50",
+      "after": "Copying followers to Goal\u2026\n\u00d7\nCopying followers\u2026\n43 of 50\nFrom: PixelPal",
+      "small": {
+        "id": "goal",
+        "label": "GOAL",
+        "x": 620,
+        "y": 944,
+        "width": 64,
+        "height": 48,
+        "visible": true,
+        "fit": "contain",
+        "viewportWidth": 480,
+        "viewportHeight": 180
+      }
+    },
+    {
+      "family": "irc",
+      "part": "chat",
+      "slot": {
+        "id": "chat",
+        "label": "CHAT",
+        "x": 1480,
+        "y": 280,
+        "width": 392,
+        "height": 652,
+        "visible": true,
+        "fit": "contain",
+        "viewportWidth": 392,
+        "viewportHeight": 652
+      },
+      "textChanged": true,
+      "before": "\u2014\n[21:58]\u00a0\n<\nPixelPal\n>\n\u00a0\nhey everyone!\n[21:58]\u00a0\n<\nCozyCrew\n>\n\u00a0\nthis layout feels so good\n[21:58]\u00a0\n<\nNightOwl\n>\n\u00a0\none mo",
+      "after": "\u2014\n[21:58]\u00a0\n<\nPixelPal\n>\n\u00a0\nhey everyone!\n[21:58]\u00a0\n<\nCozyCrew\n>\n\u00a0\nthis layout feels so good\n[21:58]\u00a0\n<\nNightOwl\n>\n\u00a0\none mo",
+      "small": {
+        "id": "chat",
+        "label": "CHAT",
+        "x": 1480,
+        "y": 280,
+        "width": 64,
+        "height": 48,
+        "visible": true,
+        "fit": "contain",
+        "viewportWidth": 320,
+        "viewportHeight": 240
+      }
+    },
+    {
+      "family": "irc",
+      "part": "alerts",
+      "slot": {
+        "id": "alerts",
+        "label": "ALERTS",
+        "x": 620,
+        "y": 48,
+        "width": 680,
+        "height": 144,
+        "visible": true,
+        "fit": "contain",
+        "viewportWidth": 680,
+        "viewportHeight": 220
+      },
+      "textChanged": true,
+      "before": "JOIN\n#chat \u2014 StreamLive IRC\n-->\nPixelPal has joined #chat\n\u25cf\nNEW FOLLOWER\n_\n[21:58]",
+      "after": "JOIN\n#chat \u2014 StreamLive IRC\n-->\nCozyCrew has joined #chat\n\u25cf\nNEW FOLLOWER\n_\n[21:58]",
+      "small": {
+        "id": "alerts",
+        "label": "ALERTS",
+        "x": 620,
+        "y": 48,
+        "width": 64,
+        "height": 48,
+        "visible": true,
+        "fit": "contain",
+        "viewportWidth": 560,
+        "viewportHeight": 220
+      }
+    },
+    {
+      "family": "irc",
+      "part": "goal",
+      "slot": {
+        "id": "goal",
+        "label": "GOAL",
+        "x": 620,
+        "y": 944,
+        "width": 680,
+        "height": 96,
+        "visible": true,
+        "fit": "contain",
+        "viewportWidth": 680,
+        "viewportHeight": 180
+      },
+      "textChanged": true,
+      "before": "#gaming\ntransfers\nfollows.dat\n42 / 50\n[\n_\n]\n84%",
+      "after": "#gaming\ntransfers\nfollows.dat\n43 / 50\n[\n_\n]\n86%\n* latest: PixelPal",
+      "small": {
+        "id": "goal",
+        "label": "GOAL",
+        "x": 620,
+        "y": 944,
+        "width": 64,
+        "height": 48,
+        "visible": true,
+        "fit": "contain",
+        "viewportWidth": 480,
+        "viewportHeight": 180
+      }
+    }
+  ],
+  "pageErrors": []
+}

@@ -1,0 +1,496 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>Windows XP frame · sample preview</title><style>html,body{margin:0;padding:0;width:100%;height:100%;background:transparent;overflow:hidden}/* ============================================================
+   WINDOWS XP — GAME WINDOW FRAME (SE overlay) — css.txt
+   Kit: windows-xp · hero: sku-legacy-02-windowsxp
+
+   Luna window chrome around a TRANSPARENT client hole: blue
+   title-bar gradient with the 9% glass band, rounded top corners,
+   glossy min/max/red-close cluster, 1px #00138C frame edges and
+   beige #ECE9D8 chrome with an optional segmented status bar.
+   Built as strips (top bar + side rails + bottom bar) around the
+   transparent center — a child cannot punch a hole through a
+   parent's background, so the wrapper never paints.
+   Palette variants: Luna Blue (default) / Olive Green / Silver —
+   JS adds .v-olive / .v-silver on <body>.
+   ============================================================ */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  --tb:          var(--xp-titlebarScale);
+  --title-fg:    var(--xp-titleTextColor);
+  --custom-font: var(--xp-fontName);
+
+  /* Luna Blue (default palette) — hero design tokens */
+  --xp-frame:       #00138C; /* 1px window edge */
+  --xp-chrome:      #ECE9D8; /* beige client chrome */
+  --xp-title-a:     #245edb; /* title gradient base */
+  --xp-title-b:     #3f8cf3; /* glass band at 9% */
+  --xp-btn-a:       #53a3ff; /* button gradient top */
+  --xp-btn-b:       #0054e3; /* button gradient bottom */
+  --xp-close-a:     #ff8e81; /* close gradient top */
+  --xp-close-b:     #e8462f; /* close gradient bottom */
+  --xp-client-edge: #7F9DB9; /* sunken edge around the game hole */
+  --xp-status-etch: #ACA899; /* status cell etch line */
+
+  background: transparent;
+  font-family: Tahoma, 'Segoe UI', Geneva, Verdana, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Olive Green ("Homestead") */
+body.v-olive {
+  --xp-frame:       #55613C;
+  --xp-title-a:     #82955F;
+  --xp-title-b:     #A6B885;
+  --xp-btn-a:       #A9BC83;
+  --xp-btn-b:       #6E8248;
+  --xp-client-edge: #92A175;
+}
+
+/* Silver ("Metallic") */
+body.v-silver {
+  --xp-frame:       #565A6E;
+  --xp-title-a:     #9497AC;
+  --xp-title-b:     #C6C9D8;
+  --xp-btn-a:       #C2C5D6;
+  --xp-btn-b:       #7E8298;
+  --xp-client-edge: #9CA1AE;
+}
+
+.wf-active .gf-title { font-family: var(--custom-font), 'Trebuchet MS', Tahoma, sans-serif; }
+.wf-active .gf-status-cell { font-family: var(--custom-font), Tahoma, 'Segoe UI', Verdana, sans-serif; }
+
+.gf-frame {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+}
+
+/* === Top strip: beige chrome + Luna title bar, rounded XP shoulders === */
+.gf-top {
+  flex: 0 0 auto;
+  background: var(--xp-chrome);
+  border: 1px solid var(--xp-frame);
+  border-bottom: none;
+  border-radius: calc(8px * var(--tb)) calc(8px * var(--tb)) 0 0;
+  padding: calc(3px * var(--tb)) calc(3px * var(--tb)) calc(2px * var(--tb));
+}
+
+.gf-titlebar {
+  position: relative;
+  overflow: hidden;
+  height: calc(24px * var(--tb));
+  display: flex;
+  align-items: center;
+  gap: calc(5px * var(--tb));
+  padding: 0 calc(5px * var(--tb));
+  border-radius: calc(6px * var(--tb)) calc(6px * var(--tb)) 0 0;
+  background: linear-gradient(180deg,
+    var(--xp-title-a) 0%,
+    var(--xp-title-b) 9%,
+    var(--xp-title-a) 18%,
+    var(--xp-title-a) 100%);
+}
+
+/* Sheen sweep: one soft glass pass across the title bar every ~15s */
+.gf-titlebar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -45%;
+  width: 32%;
+  background: linear-gradient(105deg,
+    rgba(255, 255, 255, 0)    0%,
+    rgba(255, 255, 255, 0.28) 45%,
+    rgba(255, 255, 255, 0.10) 60%,
+    rgba(255, 255, 255, 0)    100%);
+  transform: translateX(0);
+  animation: gfSheen 15s linear infinite;
+  pointer-events: none;
+}
+
+body.no-sheen .gf-titlebar::after { display: none; }
+
+@keyframes gfSheen {
+  0%   { transform: translateX(0); }
+  12%  { transform: translateX(520%); }
+  100% { transform: translateX(520%); }
+}
+
+.gf-title-icon {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+.gf-title-icon svg {
+  display: block;
+  width: calc(15px * var(--tb));
+  height: calc(15px * var(--tb));
+}
+
+.gf-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--title-fg);
+  font-family: 'Trebuchet MS', Tahoma, sans-serif;
+  font-size: calc(12px * var(--tb));
+  font-weight: bold;
+  letter-spacing: 0.2px;
+  text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* min / max / red close cluster — glossy Luna plastic */
+.gf-win-btns {
+  display: inline-flex;
+  gap: calc(3px * var(--tb));
+  flex: 0 0 auto;
+  position: relative; /* stays above the sheen sweep */
+  z-index: 1;
+}
+
+.gf-win-btn {
+  width: calc(18px * var(--tb));
+  height: calc(18px * var(--tb));
+  border-radius: calc(3px * var(--tb));
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: linear-gradient(180deg, var(--xp-btn-a) 0%, var(--xp-btn-b) 100%);
+  box-shadow: inset 0 0 2px rgba(255, 255, 255, 0.8);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gf-win-btn svg {
+  display: block;
+  width: calc(11px * var(--tb));
+  height: calc(11px * var(--tb));
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.45));
+}
+
+.gf-win-close {
+  border-color: #ffffff;
+  background: linear-gradient(180deg, var(--xp-close-a) 0%, var(--xp-close-b) 100%);
+}
+
+/* === Middle: beige side rails + the transparent game hole === */
+.gf-mid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+}
+
+.gf-edge {
+  flex: 0 0 auto;
+  width: calc(3px * var(--tb));
+  background: var(--xp-chrome);
+}
+.gf-edge-left  { border-left: 1px solid var(--xp-frame); }
+.gf-edge-right { border-right: 1px solid var(--xp-frame); }
+
+.gf-hole {
+  flex: 1 1 auto;
+  background: transparent;
+  /* sunken client edge — hero window-body token */
+  border: 1px solid var(--xp-client-edge);
+}
+
+/* === Bottom strip: beige base + optional segmented status bar === */
+.gf-bottom {
+  flex: 0 0 auto;
+  background: var(--xp-chrome);
+  border: 1px solid var(--xp-frame);
+  border-top: none;
+  padding: calc(2px * var(--tb)) calc(3px * var(--tb)) calc(3px * var(--tb));
+}
+.gf-bottom.no-status { padding: calc(3px * var(--tb)); }
+.gf-bottom.no-status .gf-statusbar { display: none; }
+
+.gf-statusbar {
+  height: calc(20px * var(--tb));
+  display: flex;
+  align-items: stretch;
+  gap: calc(3px * var(--tb));
+  min-width: 0;
+  overflow: hidden;
+}
+
+.gf-status-cell {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  padding: 0 calc(7px * var(--tb));
+  font-size: calc(11px * var(--tb));
+  color: #1d1d1d;
+  white-space: nowrap;
+  overflow: hidden;
+  border: 1px solid;
+  border-color: var(--xp-status-etch) #ffffff #ffffff var(--xp-status-etch);
+}
+.gf-status-cell:empty { display: none; }
+
+.gf-status-left {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.gf-status-grip {
+  flex: 0 0 auto;
+  width: calc(12px * var(--tb));
+  background: radial-gradient(circle at 35% 35%, #9c9a85 26%, transparent 32%);
+  background-size: calc(4px * var(--tb)) calc(4px * var(--tb));
+  opacity: 0.55;
+}
+.gf-bottom.no-status .gf-status-grip { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gf-titlebar::after { animation: none !important; opacity: 0; }
+}
+
+body.v-silver .gf-title { color:#1e2430; text-shadow:0 1px rgba(255,255,255,.5); }
+</style><style>html[data-paused=true] *,html[data-paused=true] *::before,html[data-paused=true] *::after{animation-play-state:paused!important}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.001ms!important;animation-iteration-count:1!important;transition-duration:0.001ms!important}}</style><script>
+(() => {
+  const nativeSet=window.setTimeout.bind(window),nativeClear=window.clearTimeout.bind(window);
+  const timers=new Map();let serial=0,paused=false;
+  const realNow=performance.now.bind(performance),realDate=Date.now.bind(Date);let pausedAt=0,pausedTime=0;
+  const offset=()=>pausedTime+(paused?realNow()-pausedAt:0);
+  Date.now=()=>realDate()-offset();
+  Object.defineProperty(performance,'now',{value:()=>realNow()-offset()});
+  function schedule(timer){timer.due=performance.now()+timer.remaining;timer.native=nativeSet(()=>{
+    if(!timers.has(timer.id))return;
+    if(!timer.interval)timers.delete(timer.id);
+    try{if(typeof timer.fn==='function')timer.fn(...timer.args);}finally{
+      if(timer.interval&&timers.has(timer.id)){timer.remaining=timer.delay;if(!paused)schedule(timer);}
+    }
+  },timer.remaining);}
+  function add(fn,delay,args,interval){const timer={id:++serial,fn,delay:Math.max(1,Number(delay)||0),remaining:Math.max(1,Number(delay)||0),args,interval};timers.set(timer.id,timer);if(!paused)schedule(timer);return timer.id;}
+  window.setTimeout=(fn,delay,...args)=>add(fn,delay,args,false);
+  window.setInterval=(fn,delay,...args)=>add(fn,delay,args,true);
+  window.clearTimeout=window.clearInterval=id=>{const timer=timers.get(id);if(timer){nativeClear(timer.native);timers.delete(id);}};
+  window.__senergyClock={
+    later:nativeSet,cancel:nativeClear,
+    clearPending(){timers.forEach(timer=>nativeClear(timer.native));timers.clear();},
+    pause(){if(paused)return;pausedAt=realNow();paused=true;timers.forEach(timer=>{nativeClear(timer.native);timer.remaining=Math.max(1,timer.due-performance.now());});document.documentElement.dataset.paused='true';document.getAnimations().forEach(a=>a.pause());},
+    resume(){if(!paused)return;pausedTime+=realNow()-pausedAt;paused=false;document.documentElement.dataset.paused='false';timers.forEach(schedule);document.getAnimations().forEach(a=>a.play());}
+  };
+  // Offline harness: account APIs and font loaders never contact a service.
+  window.WebFont={load(){}};
+  window.fetch=async()=>({ok:true,status:200,json:async()=>({}),text:async()=>''});
+  window.SE_API={store:{get:async()=>null,set:async()=>null}};
+})();</script></head><body>
+
+<!-- WINDOWS XP — GAME WINDOW FRAME (SE overlay widget)
+     A Luna application window whose client area is a TRANSPARENT HOLE:
+     size this layer over your game/webcam capture and the gameplay
+     reads as an app window on an XP-era desktop. Frame hugs the layer
+     edges (no auto-fit) — the layer IS the window. Built from chrome
+     strips around the transparent center (a child can't punch through
+     a parent bg). Original art only — no OS logos or trademarks. -->
+<div class="gf-frame">
+  <div class="gf-top">
+    <div class="gf-titlebar">
+      <span class="gf-title-icon" aria-hidden="true">
+        <!-- original 16px gamepad icon: Luna plastic blues + red/amber/green accent dots -->
+        <svg viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <rect x="1" y="5" width="14" height="7" fill="#3f8cf3" stroke="#00138C" stroke-width="1"/>
+          <rect x="2" y="6" width="12" height="2" fill="#8FC0FF"/>
+          <rect x="2" y="10" width="12" height="1" fill="#2864DD"/>
+          <rect x="4" y="7" width="1" height="3" fill="#ECE9D8"/>
+          <rect x="3" y="8" width="3" height="1" fill="#ECE9D8"/>
+          <rect x="11" y="7" width="1" height="1" fill="#FFC83D"/>
+          <rect x="12" y="8" width="1" height="1" fill="#E8462F"/>
+          <rect x="10" y="8" width="1" height="1" fill="#ECE9D8"/>
+          <rect x="11" y="9" width="1" height="1" fill="#5BC146"/>
+        </svg>
+      </span>
+      <span class="gf-title"></span>
+      <span class="gf-win-btns">
+        <span class="gf-win-btn" aria-label="Minimize"><svg viewBox="0 0 12 12"><rect x="2" y="8" width="6" height="2" fill="#ffffff"/></svg></span>
+        <span class="gf-win-btn" aria-label="Maximize"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8" fill="none" stroke="#ffffff" stroke-width="1.4"/><rect x="2" y="2" width="8" height="2.4" fill="#ffffff"/></svg></span>
+        <span class="gf-win-btn gf-win-close" aria-label="Close"><svg viewBox="0 0 12 12"><path d="M3 3 L9 9 M9 3 L3 9" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+      </span>
+    </div>
+  </div>
+  <div class="gf-mid">
+    <div class="gf-edge gf-edge-left"></div>
+    <div class="gf-hole"></div>
+    <div class="gf-edge gf-edge-right"></div>
+  </div>
+  <div class="gf-bottom">
+    <div class="gf-statusbar">
+      <span class="gf-status-cell gf-status-left"></span>
+      <span class="gf-status-cell gf-status-mid"></span>
+      <span class="gf-status-cell gf-status-right"></span>
+      <span class="gf-status-cell gf-status-clock"></span>
+      <span class="gf-status-grip" aria-hidden="true"></span>
+    </div>
+  </div>
+</div>
+<script>// ============================================================
+// WINDOWS XP — GAME WINDOW FRAME (SE overlay) — js.txt
+// Kit: windows-xp · hero: sku-legacy-02-windowsxp
+//
+// Ambient overlay: no events. JS fills the title + status
+// segments, applies the Luna palette variant class, toggles the
+// title-bar sheen, and ticks the optional clock. Timers bounded
+// and cleared — frames run for hours over a game capture.
+// ============================================================
+
+var seFields = {
+  windowTitle:    'Game.exe - Now Playing',
+  frameIcon: 'gamepad',
+  paletteVariant: 'lunaBlue',
+  statusLeft:     'Viewers welcome',
+  statusMid:      '!commands',
+  statusRight:    '@yourhandle',
+  showStatusBar:  'on',
+  showClock:      'on',
+  clock24h:       'off',
+  showSheen:      'on',
+  fontName:       ''
+};
+
+// lunaBlue is the base palette — no class needed
+var PALETTE_CLASS = { olive: 'v-olive', silver: 'v-silver' };
+
+var clockTimer = null;
+var frameDefaultIcon = document.querySelector('.gf-title-icon').innerHTML;
+var frameIcons = {
+  window:'<svg viewBox="0 0 16 16"><rect x="1" y="2" width="14" height="12" rx="1" fill="#fff" stroke="#00138c"/><path stroke="#53a3ff" stroke-width="3" d="M2 4h12"/><path stroke="#7f9db9" d="M4 8h8m-8 3h5"/></svg>',
+  camera:'<svg viewBox="0 0 16 16"><path d="M2 5h3l1-2h5l1 2h2v9H2z" fill="#c4d7ee" stroke="#00138c"/><circle cx="8" cy="9" r="3" fill="#245edb" stroke="#fff"/><circle cx="8" cy="9" r="1" fill="#8fc0ff"/></svg>'
+};
+
+function setText(sel, value) {
+  var el = document.querySelector(sel);
+  if (el) el.textContent = value == null ? '' : String(value);
+}
+
+function startClock() {
+  var el = document.querySelector('.gf-status-clock');
+  if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
+  if (!el) return;
+  if (seFields.showClock !== 'on' || seFields.showStatusBar !== 'on') {
+    el.textContent = '';
+    return;
+  }
+  function tick() {
+    var d = new Date();
+    var h = d.getHours();
+    var m = ('0' + d.getMinutes()).slice(-2);
+    if (seFields.clock24h === 'on') {
+      el.textContent = ('0' + h).slice(-2) + ':' + m;
+    } else {
+      var ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      el.textContent = h + ':' + m + ' ' + ampm;
+    }
+  }
+  tick();
+  clockTimer = setInterval(tick, 15000);
+}
+
+// Field styles are applied directly; SE CSS interpolation is optional.
+var XP_STYLE_FIELDS = {"titlebarScale": {"key": "titlebarScale", "value": 1.5, "unit": "", "quoted": false, "min": 0.75, "max": 3}, "titleTextColor": {"key": "titleTextColor", "value": "#FFFFFF", "unit": "", "quoted": false}, "fontName": {"key": "fontName", "value": "", "unit": "", "quoted": true}};
+function applyFieldStyles(fields) {
+  fields = fields || {};
+  Object.keys(XP_STYLE_FIELDS).forEach(function(name) {
+    var spec = XP_STYLE_FIELDS[name];
+    var value = fields[spec.key] !== undefined ? fields[spec.key] : spec.value;
+    if (spec.min !== undefined) {
+      value = Number(value);
+      if (!Number.isFinite(value)) value = Number(spec.value);
+      value = Math.max(spec.min, Math.min(spec.max, value));
+    }
+    if (spec.options && spec.options.indexOf(String(value)) === -1) value = spec.value;
+    document.body.style.setProperty('--xp-' + name, spec.quoted ? JSON.stringify(String(value)) : String(value) + spec.unit);
+  });
+  (document.querySelector('.scene-stage') || document.body).style.setProperty('--xp-background', fields.bgMode === 'transparent' ? 'var(--bg-transparent)' : 'var(--bg-solid)');
+  document.body.style.setProperty('--xp-effects', fields.bgMode === 'transparent' ? '0' : '1');
+  document.documentElement.classList.toggle('wf-active', !!fields.fontName);
+}
+
+window.addEventListener('onWidgetLoad', function(obj) {
+  applyFieldStyles((obj.detail && obj.detail.fieldData) || {});
+  var f = (obj.detail && obj.detail.fieldData) || {};
+  Object.keys(seFields).forEach(function(key) {
+    if (f[key] !== undefined) seFields[key] = f[key];
+  });
+
+  document.body.classList.remove('v-olive', 'v-silver', 'no-sheen');
+  var variantClass = PALETTE_CLASS[seFields.paletteVariant];
+  if (variantClass) document.body.classList.add(variantClass);
+  if (seFields.showSheen !== 'on') document.body.classList.add('no-sheen');
+
+  document.querySelector('.gf-title-icon').innerHTML = frameIcons[seFields.frameIcon] || frameDefaultIcon;
+  setText('.gf-title', seFields.windowTitle);
+  setText('.gf-status-left', seFields.statusLeft);
+  setText('.gf-status-mid', seFields.statusMid);
+  setText('.gf-status-right', seFields.statusRight);
+
+  var bottom = document.querySelector('.gf-bottom');
+  if (bottom) bottom.classList.toggle('no-status', seFields.showStatusBar !== 'on');
+
+  startClock();
+
+  if (seFields.fontName && typeof WebFont !== 'undefined') {
+    WebFont.load({
+      google: { families: [seFields.fontName + ':300,400,500,600,700,800,900'] },
+      active: function() { document.documentElement.classList.add('wf-active'); }
+    });
+  }
+});
+</script><script>
+(() => {
+  const fields={"windowTitle":"Live.exe","paletteVariant":"lunaBlue","statusLeft":"Viewers welcome","statusMid":"!commands","statusRight":"@yourhandle","showStatusBar":"on","showClock":"off","clock24h":"off","showSheen":"off","titlebarScale":1.5,"titleTextColor":"#FFFFFF","fontName":"","frameIcon":"gamepad","enable7tv":"off","enableBttv":"off","enableFfz":"off","pronouns":"off","autoFade":"off","soundEnabled":"off","followSoundUrl":"","subSoundUrl":"","tipSoundUrl":"","cheerSoundUrl":"","raidSoundUrl":"","statusText":"Live preview"},part="frame",clock=window.__senergyClock;
+  let playing=false,tick=null,settle=null,counter=0,chatIndex=0;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const lines=[['PixelPal','hey everyone!'],['CozyCrew','this layout feels so good'],['NightOwl','one more round?'],['ByteBuddy','one more is always the plan'],['RetroFan','just got here — hi chat!'],['PixelPal','welcome in, we saved you a seat'],['CozyCrew','that was such a close finish'],['NightOwl','I brought snacks for the whole chat'],['ByteBuddy','the corner camera is perfect here'],['RetroFan','ggs! ✨']];
+  function dispatch(listener,event){window.dispatchEvent(new CustomEvent('onEventReceived',{detail:{listener,event}}));}
+  function init(){
+    if(typeof window.loadFontsViaLink==='function')window.loadFontsViaLink=()=>{};
+    window.dispatchEvent(new CustomEvent('onWidgetLoad',{detail:{fieldData:fields,channel:{username:'senergy_demo',id:'local-demo',providerId:'local-demo'},session:{data:{'follower-total':{count:42},'subscriber-total':{count:42}}}}}));
+  }
+  function chat(){const [who,text]=lines[chatIndex++%lines.length];dispatch('message',{data:{displayName:who,nick:who,userId:'demo-'+who,msgId:'canvas-'+(++counter),text,sanitized:'',badges:[],emotes:[]}});}
+  function alert(){dispatch(counter%3===2?'subscriber-latest':'follower-latest',{name:lines[counter%lines.length][0],displayName:lines[counter%lines.length][0],activityId:'canvas-alert-'+(++counter),amount:1});}
+  function goal(){if(typeof window.goalCurrent==='number'&&window.goalCurrent>=50)init();dispatch('follower-latest',{name:lines[counter%lines.length][0],displayName:lines[counter%lines.length][0],activityId:'canvas-goal-'+(++counter)});}
+  function freeze(){
+    // Offscreen iframes can defer their first paint. Settle entry animations so
+    // a paused style picker never presents an apparently empty chat/window.
+    document.getAnimations().forEach(animation=>{const name=animation.animationName||'';if(name&&!/out|blink|cursor/i.test(name)&&Number.isFinite(animation.effect?.getComputedTiming().endTime)){try{animation.finish();}catch{}}});
+    clock.pause();
+  }
+  function pause(){playing=false;clock.cancel(tick);clock.cancel(settle);tick=null;freeze();}
+  function step(){if(part==='chat')chat();else if(part==='alerts')alert();else if(part==='goal')goal();}
+  function queue(){clock.cancel(tick);if(!playing)return;tick=clock.later(()=>{if(!playing)return;step();queue();},part==='alerts'?6800:part==='goal'?2600:2100);}
+  function play(){playing=true;clock.cancel(settle);clock.resume();queue();}
+  function one(action){clock.cancel(settle);clock.resume();if(action==='chat'&&part==='chat')chat();if(action==='alert'&&part==='alerts'){
+    // A paused seed card must not hold new test events behind its frozen timer.
+    clock.clearPending();if(typeof window.resetAlerts==='function')window.resetAlerts();else{window.alertQueue=[];window.isShowing=false;const stage=document.querySelector('.alert-stage');if(stage)stage.replaceChildren();}alert();
+  }if(action==='goal'&&part==='goal')goal();if(!playing)settle=clock.later(freeze,reduced.matches?80:650);}
+  window.addEventListener('message',event=>{
+    if(event.source!==parent||event.data?.type!=='senergy-demo')return;
+    const action=event.data.action;
+    if(action==='play')play();else if(action==='pause')pause();else if(action==='reset')location.reload();else if(['chat','alert','goal'].includes(action))one(action);
+  });
+  reduced.addEventListener('change',pause);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+  init();
+  if(part==='chat')for(let i=0;i<9;i++)chat();
+  else if(part==='alerts')alert();
+  settle=clock.later(()=>{if(!playing)freeze();document.documentElement.dataset.demoReady='true';parent.postMessage({type:'senergy-demo-ready'},'*');},650);
+})();
+</script></body></html>

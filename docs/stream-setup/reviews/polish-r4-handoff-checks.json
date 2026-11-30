@@ -1,0 +1,17 @@
+{
+  "checkedLocalHandoffLinks": 29,
+  "missingLinks": [],
+  "localEndpoints": {
+    "/stream-setup": {
+      "status": 200,
+      "bytes": 17004
+    },
+    "/stream-setup/instructions.txt": {
+      "status": 200,
+      "bytes": 8420,
+      "matchesLocalInstructions": true
+    }
+  },
+  "testEvidenceExists": true,
+  "applicationOrExternalStateChanged": false
+}

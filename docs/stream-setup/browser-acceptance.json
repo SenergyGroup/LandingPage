@@ -1,0 +1,22 @@
+{
+  "browser": "Chromium / Playwright",
+  "desktop": [
+    1440,
+    1100
+  ],
+  "phone": [
+    390,
+    844
+  ],
+  "presets": 3,
+  "camera_positions": 3,
+  "toggle_checks": 36,
+  "downloads": 3,
+  "console_errors": [],
+  "builder_external_requests": [],
+  "blocked_existing_home_requests": 2,
+  "keyboard": true,
+  "reduced_motion": true,
+  "privacy_safe_events": 4,
+  "notes": "Emulated phone viewport; download event verifies browser receipt, not OBS import."
+}

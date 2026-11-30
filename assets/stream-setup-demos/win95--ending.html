@@ -1,0 +1,668 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>Windows 95 ending · sample preview</title><style>html,body{margin:0;padding:0;width:100%;height:100%;background:transparent;overflow:hidden}/* ============================================================
+   RETRO MESSENGER STREAM ENDING — css.txt
+   Kit: retro-messenger (hero: sku-legacy-17-retro-messenger)
+
+   Classic teal desktop, Win9x sign-on window, buddy-list window,
+   taskbar with clock. Chrome values match the hero chat widget.
+   Scenes run for HOURS: transform/opacity motion only, clean loops.
+   ============================================================ */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  --ui-scale:    1;
+  --bg-color:    #008080;
+  --win-bg:      #C0C0C0;
+  --text-color:  #000000;
+  --accent:      #000080;
+  --title-size:  36px;
+  --font-size:   14px;
+  --custom-font: '';
+
+  background: transparent;
+  color: var(--text-color);
+  font-size: var(--font-size);
+
+  /* Chunky pixel type — same treatment as the hero chat widget */
+  font-family: var(--custom-font), "MS Sans Serif", Tahoma, Arial, sans-serif;
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: grayscale;
+  font-smooth: never;
+  text-rendering: crispEdges;
+}
+
+/* === Desktop === */
+.scene-stage {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-solid);
+}
+.scene-stage { --bg-solid: var(--bg-color); --bg-transparent: transparent; }
+
+/* Fixed design canvas, scaled to fit the actual layer by js.txt.
+   SE drops custom widgets in at small sizes - the scene renders correctly
+   at ANY layer size (full-canvas 1920x1080 recommended for streams). */
+.scene-canvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1920px;
+  height: 1080px;
+  transform: translate(-50%, -50%) scale(var(--fit-scale, 1));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* === Shared Win9x window chrome === */
+.msgr-window {
+  background: var(--win-bg);
+  border-top: 1px solid #dfdfdf;
+  border-left: 1px solid #dfdfdf;
+  border-right: 1px solid #000000;
+  border-bottom: 1px solid #000000;
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #808080,
+              3px 3px 0 rgba(0, 0, 0, 0.3);
+  padding: 2px;
+}
+
+.msgr-titlebar {
+  height: 20px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 3px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.msgr-title-icon { display: inline-flex; align-items: center; }
+.msgr-window-title { flex: 1 1 auto; overflow: hidden; }
+.msgr-titlebar > span:nth-child(2) { flex: 1 1 auto; }
+
+.msgr-win-btns { display: inline-flex; gap: 2px; }
+.msgr-win-btn {
+  width: 15px;
+  height: 13px;
+  background: var(--win-bg);
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid #ffffff;
+  border-right: 1px solid #000000;
+  border-bottom: 1px solid #000000;
+  box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* === Sign On window (scene-panel) === */
+.scene-panel.msgr-signon {
+  transform: scale(var(--ui-scale));
+  transform-origin: center;
+  width: 460px;
+}
+
+.msgr-window-body {
+  margin: 3px 2px 2px;
+  padding: 22px 28px 24px;
+  background: #ffffff;
+  border-top: 1px solid #808080;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
+  box-shadow: inset 1px 1px 0 #000000, inset -1px -1px 0 #dfdfdf;
+  text-align: center;
+}
+
+.msgr-logo { margin-bottom: 10px; }
+.msgr-logo svg { image-rendering: pixelated; }
+
+.scene-title {
+  font-size: var(--title-size);
+  font-weight: bold;
+  color: var(--accent);
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+
+.scene-subtitle {
+  font-size: calc(var(--font-size) + 2px);
+  color: #404040;
+  margin-bottom: 14px;
+}
+.scene-subtitle:empty { display: none; }
+
+.msgr-signon-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.msgr-label { font-size: var(--font-size); color: var(--text-color); }
+
+.msgr-name-box {
+  min-width: 180px;
+  padding: 3px 8px;
+  background: #ffffff;
+  border-top: 1px solid #808080;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
+  box-shadow: inset 1px 1px 0 #000000, inset -1px -1px 0 #dfdfdf;
+  font-weight: bold;
+  color: var(--accent);
+  text-align: left;
+}
+
+/* === Status line === */
+.scene-status {
+  font-size: var(--font-size);
+  font-style: italic;
+  color: #404040;
+  min-height: calc(var(--font-size) * 1.5);
+  margin-bottom: 14px;
+}
+
+.scene-cursor {
+  display: inline-block;
+  margin-left: 2px;
+  font-style: normal;
+  animation: msgrBlink 1.1s steps(1) infinite;
+}
+
+/* === Progress bar — Win9x chunked crawl === */
+.scene-progress {
+  height: 16px;
+  background: #ffffff;
+  border-top: 1px solid #808080;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
+  box-shadow: inset 1px 1px 0 #000000, inset -1px -1px 0 #dfdfdf;
+  overflow: hidden;
+  position: relative;
+}
+
+.scene-progress-fill {
+  position: absolute;
+  top: 2px; bottom: 2px; left: 0;
+  width: 45%;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--accent) 0px, var(--accent) 10px,
+    transparent 10px, transparent 13px
+  );
+  animation: msgrProgress 6s linear infinite;
+}
+
+/* === Buddy List window === */
+.msgr-buddy-window {
+  position: absolute;
+  right: 120px;
+  top: 50%;
+  transform: translateY(-50%) scale(var(--ui-scale));
+  transform-origin: center right;
+  width: 230px;
+}
+.msgr-buddy-window.hidden { display: none; }
+
+.msgr-buddy-body {
+  margin: 3px 2px 2px;
+  padding: 6px;
+  background: #ffffff;
+  border-top: 1px solid #808080;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
+  box-shadow: inset 1px 1px 0 #000000, inset -1px -1px 0 #dfdfdf;
+  min-height: 180px;
+  text-align: left;
+}
+
+.msgr-buddy-group {
+  font-size: calc(var(--font-size) - 2px);
+  font-weight: bold;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+.buddy-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px;
+  font-size: calc(var(--font-size) - 1px);
+}
+
+.buddy-dot {
+  width: 8px;
+  height: 8px;
+  background: #c0c0c0;
+  border: 1px solid #000;
+  flex: 0 0 auto;
+}
+
+.buddy-line.signing-on { color: #808080; font-style: italic; }
+.buddy-line.signing-on .buddy-dot {
+  background: #c0c0c0;
+  animation: msgrBlink 1.4s steps(1) infinite;
+}
+
+/* === Taskbar === */
+.msgr-taskbar {
+  /* Sits on .scene-stage (NOT inside .scene-canvas): always the real bottom
+     edge, always full width. Sizes multiply by --fit-scale so the bar stays
+     proportional to the fit-scaled windows at any layer size. */
+  --tbs: calc(1.5 * var(--fit-scale, 1));
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  z-index: 5;
+  height: calc(34px * var(--tbs));
+  display: flex;
+  align-items: center;
+  gap: calc(6px * var(--tbs));
+  padding: 0 calc(6px * var(--tbs));
+  background: var(--win-bg);
+  border-top: 1px solid #ffffff;
+  box-shadow: 0 -1px 0 #808080;
+}
+.msgr-taskbar.hidden { display: none; }
+
+.msgr-task-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(5px * var(--tbs));
+  height: calc(26px * var(--tbs));
+  padding: 0 calc(10px * var(--tbs));
+  font-size: calc(12px * var(--tbs));
+  font-weight: bold;
+  background: var(--win-bg);
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid #ffffff;
+  border-right: 1px solid #000000;
+  border-bottom: 1px solid #000000;
+  box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf;
+}
+
+.msgr-task-tab {
+  display: inline-flex;
+  align-items: center;
+  height: calc(26px * var(--tbs));
+  padding: 0 calc(14px * var(--tbs));
+  font-size: calc(12px * var(--tbs));
+  border-top: 1px solid #808080;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
+  box-shadow: inset 1px 1px 0 #000000;
+  background: #dfdfdf;
+}
+
+.msgr-task-btn svg {
+  width: calc(14px * var(--tbs));
+  height: calc(14px * var(--tbs));
+}
+
+.msgr-task-spacer { flex: 1 1 auto; }
+
+.msgr-task-clock-cell {
+  display: inline-flex;
+  align-items: center;
+  height: calc(26px * var(--tbs));
+  padding: 0 calc(12px * var(--tbs));
+  font-size: calc(12px * var(--tbs));
+  border-top: 1px solid #808080;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
+  box-shadow: inset 1px 1px 0 #000000;
+}
+.scene-clock { display: inline-block; }
+
+/* === Keyframes (transform/opacity only) === */
+@keyframes msgrProgress {
+  0%   { transform: translateX(-110%); }
+  100% { transform: translateX(320%); }
+}
+@keyframes msgrBlink {
+  0%, 49%   { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+/* Reduced motion: freeze ambient loops */
+.reduced-motion .scene-progress-fill,
+.reduced-motion .scene-cursor,
+.reduced-motion .buddy-line.signing-on .buddy-dot {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-progress-fill, .scene-cursor, .buddy-line.signing-on .buddy-dot {
+    animation: none !important;
+  }
+}
+</style><style>html[data-paused=true] *,html[data-paused=true] *::before,html[data-paused=true] *::after{animation-play-state:paused!important}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.001ms!important;animation-iteration-count:1!important;transition-duration:0.001ms!important}}</style><script>
+(() => {
+  const nativeSet=window.setTimeout.bind(window),nativeClear=window.clearTimeout.bind(window);
+  const timers=new Map();let serial=0,paused=false;
+  const realNow=performance.now.bind(performance),realDate=Date.now.bind(Date);let pausedAt=0,pausedTime=0;
+  const offset=()=>pausedTime+(paused?realNow()-pausedAt:0);
+  Date.now=()=>realDate()-offset();
+  Object.defineProperty(performance,'now',{value:()=>realNow()-offset()});
+  function schedule(timer){timer.due=performance.now()+timer.remaining;timer.native=nativeSet(()=>{
+    if(!timers.has(timer.id))return;
+    if(!timer.interval)timers.delete(timer.id);
+    try{if(typeof timer.fn==='function')timer.fn(...timer.args);}finally{
+      if(timer.interval&&timers.has(timer.id)){timer.remaining=timer.delay;if(!paused)schedule(timer);}
+    }
+  },timer.remaining);}
+  function add(fn,delay,args,interval){const timer={id:++serial,fn,delay:Math.max(1,Number(delay)||0),remaining:Math.max(1,Number(delay)||0),args,interval};timers.set(timer.id,timer);if(!paused)schedule(timer);return timer.id;}
+  window.setTimeout=(fn,delay,...args)=>add(fn,delay,args,false);
+  window.setInterval=(fn,delay,...args)=>add(fn,delay,args,true);
+  window.clearTimeout=window.clearInterval=id=>{const timer=timers.get(id);if(timer){nativeClear(timer.native);timers.delete(id);}};
+  window.__senergyClock={
+    later:nativeSet,cancel:nativeClear,
+    clearPending(){timers.forEach(timer=>nativeClear(timer.native));timers.clear();},
+    pause(){if(paused)return;pausedAt=realNow();paused=true;timers.forEach(timer=>{nativeClear(timer.native);timer.remaining=Math.max(1,timer.due-performance.now());});document.documentElement.dataset.paused='true';document.getAnimations().forEach(a=>a.pause());},
+    resume(){if(!paused)return;pausedTime+=realNow()-pausedAt;paused=false;document.documentElement.dataset.paused='false';timers.forEach(schedule);document.getAnimations().forEach(a=>a.play());}
+  };
+  // Offline harness: account APIs and font loaders never contact a service.
+  window.WebFont={load(){}};
+  window.fetch=async()=>({ok:true,status:200,json:async()=>({}),text:async()=>''});
+  window.SE_API={store:{get:async()=>null,set:async()=>null}};
+})();</script></head><body>
+
+<!-- RETRO MESSENGER STREAM ENDING — full-canvas scene.
+     Sign-on window centered on a classic teal desktop, buddy-list window
+     docked right, taskbar with clock. All windows built here; text and
+     buddy list are field-driven via js.txt. -->
+<div class="scene-stage">
+  <!-- Fixed 1920x1080 design canvas, auto-scaled by js.txt to fit the layer -->
+  <div class="scene-canvas">
+
+  <!-- Sign On window (main panel) -->
+  <div class="scene-panel msgr-window msgr-signon">
+    <div class="msgr-titlebar">
+      <span class="msgr-title-icon">
+        <svg width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <rect x="0" y="0" width="16" height="16" fill="#000080"/>
+          <rect x="2" y="3" width="12" height="8" fill="#ffff00" stroke="#000" stroke-width="1"/>
+          <polygon points="5,11 5,14 8,11" fill="#ffff00" stroke="#000" stroke-width="1"/>
+          <line x1="4" y1="6" x2="12" y2="6" stroke="#000" stroke-width="1"/>
+          <line x1="4" y1="8" x2="9" y2="8" stroke="#000" stroke-width="1"/>
+        </svg>
+      </span>
+      <span class="msgr-window-title"></span>
+      <span class="msgr-win-btns">
+        <span class="msgr-win-btn"><svg width="8" height="8" viewBox="0 0 8 8" shape-rendering="crispEdges"><rect x="1" y="5" width="5" height="2" fill="#000"/></svg></span>
+        <span class="msgr-win-btn"><svg width="8" height="8" viewBox="0 0 8 8" shape-rendering="crispEdges"><path d="M0,0 L2,0 L4,2 L6,0 L8,0 L8,1 L5,4 L8,7 L8,8 L6,8 L4,6 L2,8 L0,8 L0,7 L3,4 L0,1 Z" fill="#000"/></svg></span>
+      </span>
+    </div>
+    <div class="msgr-window-body">
+      <div class="msgr-logo">
+        <svg width="72" height="72" viewBox="0 0 32 32" shape-rendering="crispEdges">
+          <!-- closing door with exit arrow: signed off -->
+          <rect x="6" y="3" width="12" height="26" fill="#ffffcc" stroke="#000" stroke-width="1"/>
+          <rect x="14" y="15" width="3" height="3" fill="#000080"/>
+          <line x1="21" y1="16" x2="29" y2="16" stroke="#000080" stroke-width="2"/>
+          <polygon points="26,12 30,16 26,20" fill="#000080"/>
+        </svg>
+      </div>
+      <div class="scene-title"></div>
+      <div class="scene-subtitle"></div>
+      <div class="msgr-signon-row">
+        <span class="msgr-label">Signed off:</span>
+        <span class="msgr-name-box"><span class="msgr-name-value"></span></span>
+      </div>
+      <div class="scene-status"><span class="scene-status-text"></span><span class="scene-cursor">_</span></div>
+      <div class="scene-progress"><div class="scene-progress-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- Buddy List window (docked right) -->
+  <div class="msgr-window msgr-buddy-window">
+    <div class="msgr-titlebar">
+      <span class="msgr-title-icon">
+        <svg width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <rect x="2" y="3" width="5" height="5" fill="#ffcc99" stroke="#000" stroke-width="1"/>
+          <rect x="1" y="9" width="7" height="5" fill="#000080" stroke="#000" stroke-width="1"/>
+          <rect x="9" y="3" width="5" height="5" fill="#ffcc99" stroke="#000" stroke-width="1"/>
+          <rect x="8" y="9" width="7" height="5" fill="#008080" stroke="#000" stroke-width="1"/>
+        </svg>
+      </span>
+      <span>Buddy List</span>
+      <span class="msgr-win-btns">
+        <span class="msgr-win-btn"><svg width="8" height="8" viewBox="0 0 8 8" shape-rendering="crispEdges"><rect x="1" y="5" width="5" height="2" fill="#000"/></svg></span>
+      </span>
+    </div>
+    <div class="msgr-buddy-body">
+      <div class="msgr-buddy-group">&#9660; Buddies (waiting with you)</div>
+      <div class="buddy-list-box"></div>
+    </div>
+  </div>
+
+
+
+  </div><!-- /scene-canvas -->
+
+  <!-- Taskbar: anchored to the REAL layer bottom (outside the fit-canvas)
+       so it always sits at the bottom edge and spans the full width, no
+       matter what shape the buyer drags the overlay to. -->
+  <!-- Taskbar -->
+  <div class="msgr-taskbar">
+    <span class="msgr-task-btn">
+      <svg width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <rect x="2" y="3" width="12" height="8" fill="#ffff99" stroke="#000" stroke-width="1"/>
+        <polygon points="5,11 5,14 8,11" fill="#ffff99" stroke="#000" stroke-width="1"/>
+      </svg>
+      <span class="msgr-task-btn-label">Chat</span>
+    </span>
+    <span class="msgr-task-tab msgr-task-tab-active">Sign On</span>
+    <span class="msgr-task-spacer"></span>
+    <span class="msgr-task-clock-cell"><span class="scene-clock"></span></span>
+  </div>
+
+</div>
+<script>// ============================================================
+// RETRO MESSENGER STREAM ENDING — js.txt (SE full-canvas scene)
+// Kit: retro-messenger (hero: sku-legacy-17-retro-messenger)
+//
+// Ambient scene: no event handling. JS fills text, renders the buddy
+// list, cycles status lines, ticks the clock. Timers are bounded and
+// cleared — scenes run for hours.
+// ============================================================
+
+function escapeHtml(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+var seFields = {
+  sceneTitle:     'Stream Ended',
+  sceneSubtitle:  'Thanks for hanging out!',
+  windowTitle:    'Sign Off',
+  streamerName:   'YourScreenName',
+  statusMessages: 'You have been disconnected.|See you next stream!|Follow so you never miss a sign-on.',
+  cycleSeconds:   4,
+  showProgress:   'on',
+  showBuddyList:  'on',
+  buddyList:      'PixelPal_98|RetroFan42|Y2KDreamer|CozyCrew_TV',
+  showTaskbar:    'on',
+  showClock:      'on',
+  clock24h:       'off',
+  fontName:       ''
+};
+
+var statusTimer = null;
+var clockTimer = null;
+
+function setText(sel, value) {
+  var el = document.querySelector(sel);
+  if (el) el.textContent = value == null ? '' : String(value);
+}
+
+function splitList(raw) {
+  raw = String(raw || '').trim();
+  if (!raw) return [];
+  return raw.split('|').map(function(s) { return s.trim(); }).filter(Boolean);
+}
+
+function startStatusCycle() {
+  if (statusTimer) { clearInterval(statusTimer); statusTimer = null; }
+  var items = splitList(seFields.statusMessages);
+  if (!items.length) { setText('.scene-status-text', ''); return; }
+  var i = 0;
+  setText('.scene-status-text', items[0]);
+  if (items.length === 1) return;
+  var ms = Math.max(2, Number(seFields.cycleSeconds) || 4) * 1000;
+  statusTimer = setInterval(function() {
+    i = (i + 1) % items.length;
+    setText('.scene-status-text', items[i]);
+  }, ms);
+}
+
+function renderBuddyList() {
+  var win = document.querySelector('.msgr-buddy-window');
+  if (!win) return;
+  if (seFields.showBuddyList !== 'on') { win.classList.add('hidden'); return; }
+  win.classList.remove('hidden');
+
+  var box = document.querySelector('.buddy-list-box');
+  if (!box) return;
+  var buddies = splitList(seFields.buddyList);
+  var html = '';
+  buddies.forEach(function(name) {
+    html += '<div class="buddy-line"><span class="buddy-dot"></span>' + escapeHtml(name) + '</div>';
+  });
+  // The streamer, mid sign-on — ties the buddy list to the sign-on window.
+  html += '<div class="buddy-line signing-on"><span class="buddy-dot"></span>' +
+          escapeHtml(seFields.streamerName) + ' (signed off)</div>';
+  box.innerHTML = html;
+}
+
+function startClock() {
+  var el = document.querySelector('.scene-clock');
+  if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
+  if (!el) return;
+  var cell = document.querySelector('.msgr-task-clock-cell');
+  if (seFields.showClock !== 'on') { if (cell) cell.style.display = 'none'; return; }
+  if (cell) cell.style.display = '';
+  function tick() {
+    var d = new Date();
+    var h = d.getHours();
+    var m = ('0' + d.getMinutes()).slice(-2);
+    if (seFields.clock24h === 'on') {
+      el.textContent = ('0' + h).slice(-2) + ':' + m;
+    } else {
+      var ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      el.textContent = h + ':' + m + ' ' + ampm;
+    }
+  }
+  tick();
+  clockTimer = setInterval(tick, 15000);
+}
+
+// === Auto-fit: scale the 1920x1080 design canvas to the actual layer ===
+
+function fitCanvas() {
+  var w = window.innerWidth || 1920;
+  var h = window.innerHeight || 1080;
+  var scale = Math.min(w / 1920, h / 1080);
+  document.body.style.setProperty('--fit-scale', String(scale));
+}
+window.addEventListener('resize', fitCanvas);
+
+window.addEventListener('onWidgetLoad', function(obj) {
+  fitCanvas();
+  var f = (obj.detail && obj.detail.fieldData) || {};
+  Object.keys(seFields).forEach(function(key) {
+    if (f[key] !== undefined) seFields[key] = f[key];
+  });
+
+  setText('.scene-title', seFields.sceneTitle);
+  setText('.scene-subtitle', seFields.sceneSubtitle);
+  setText('.msgr-window-title', seFields.windowTitle);
+  setText('.msgr-name-value', seFields.streamerName);
+
+  var progress = document.querySelector('.scene-progress');
+  if (progress && seFields.showProgress !== 'on') progress.style.display = 'none';
+
+  var taskbar = document.querySelector('.msgr-taskbar');
+  if (taskbar && seFields.showTaskbar !== 'on') taskbar.classList.add('hidden');
+
+  renderBuddyList();
+  startStatusCycle();
+  startClock();
+
+  if (seFields.fontName && typeof WebFont !== 'undefined') {
+    WebFont.load({
+      google: { families: [seFields.fontName + ':300,400,500,600,700,800,900'] },
+      active: function() { document.documentElement.classList.add('wf-active'); }
+    });
+  }
+
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('reduced-motion');
+  }
+});
+</script><script>
+(() => {
+  const fields={"sceneTitle":"Stream Ended","sceneSubtitle":"Thanks for hanging out!","windowTitle":"Sign Off","streamerName":"YourScreenName","statusMessages":"You have been disconnected.|See you next stream!|Follow so you never miss a sign-on.","cycleSeconds":4,"showProgress":"off","progressSeconds":6,"showBuddyList":"on","buddyList":"PixelPal_98|RetroFan42|Y2KDreamer|CozyCrew_TV","showTaskbar":"on","showClock":"off","clock24h":"off","bgMode":"solid","bgColor":"#008080","panelBg":"#C0C0C0","textColor":"#000000","accentColor":"#000080","uiScale":1,"fontName":"","titleSize":36,"fontSize":14,"taskbarScale":1.5,"enable7tv":"off","enableBttv":"off","enableFfz":"off","pronouns":"off","autoFade":"off","soundEnabled":"off","showSheen":"off","followSoundUrl":"","subSoundUrl":"","tipSoundUrl":"","cheerSoundUrl":"","raidSoundUrl":""},part="ending",clock=window.__senergyClock;
+  let playing=false,tick=null,settle=null,counter=0,chatIndex=0;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const lines=[['PixelPal','hey everyone!'],['CozyCrew','this layout feels so good'],['NightOwl','one more round?'],['ByteBuddy','one more is always the plan'],['RetroFan','just got here — hi chat!'],['PixelPal','welcome in, we saved you a seat'],['CozyCrew','that was such a close finish'],['NightOwl','I brought snacks for the whole chat'],['ByteBuddy','the corner camera is perfect here'],['RetroFan','ggs! ✨']];
+  function dispatch(listener,event){window.dispatchEvent(new CustomEvent('onEventReceived',{detail:{listener,event}}));}
+  function init(){
+    if(typeof window.loadFontsViaLink==='function')window.loadFontsViaLink=()=>{};
+    window.dispatchEvent(new CustomEvent('onWidgetLoad',{detail:{fieldData:fields,channel:{username:'senergy_demo',id:'local-demo',providerId:'local-demo'},session:{data:{'follower-total':{count:42},'subscriber-total':{count:42}}}}}));
+  }
+  function chat(){const [who,text]=lines[chatIndex++%lines.length];dispatch('message',{data:{displayName:who,nick:who,userId:'demo-'+who,msgId:'canvas-'+(++counter),text,sanitized:'',badges:[],emotes:[]}});}
+  function alert(){dispatch(counter%3===2?'subscriber-latest':'follower-latest',{name:lines[counter%lines.length][0],displayName:lines[counter%lines.length][0],activityId:'canvas-alert-'+(++counter),amount:1});}
+  function goal(){if(typeof window.goalCurrent==='number'&&window.goalCurrent>=50)init();dispatch('follower-latest',{name:lines[counter%lines.length][0],displayName:lines[counter%lines.length][0],activityId:'canvas-goal-'+(++counter)});}
+  function freeze(){
+    // Offscreen iframes can defer their first paint. Settle entry animations so
+    // a paused style picker never presents an apparently empty chat/window.
+    document.getAnimations().forEach(animation=>{const name=animation.animationName||'';if(name&&!/out|blink|cursor/i.test(name)&&Number.isFinite(animation.effect?.getComputedTiming().endTime)){try{animation.finish();}catch{}}});
+    clock.pause();
+  }
+  function pause(){playing=false;clock.cancel(tick);clock.cancel(settle);tick=null;freeze();}
+  function step(){if(part==='chat')chat();else if(part==='alerts')alert();else if(part==='goal')goal();}
+  function queue(){clock.cancel(tick);if(!playing)return;tick=clock.later(()=>{if(!playing)return;step();queue();},part==='alerts'?6800:part==='goal'?2600:2100);}
+  function play(){playing=true;clock.cancel(settle);clock.resume();queue();}
+  function one(action){clock.cancel(settle);clock.resume();if(action==='chat'&&part==='chat')chat();if(action==='alert'&&part==='alerts'){
+    // A paused seed card must not hold new test events behind its frozen timer.
+    clock.clearPending();if(typeof window.resetAlerts==='function')window.resetAlerts();else{window.alertQueue=[];window.isShowing=false;const stage=document.querySelector('.alert-stage');if(stage)stage.replaceChildren();}alert();
+  }if(action==='goal'&&part==='goal')goal();if(!playing)settle=clock.later(freeze,reduced.matches?80:650);}
+  window.addEventListener('message',event=>{
+    if(event.source!==parent||event.data?.type!=='senergy-demo')return;
+    const action=event.data.action;
+    if(action==='play')play();else if(action==='pause')pause();else if(action==='reset')location.reload();else if(['chat','alert','goal'].includes(action))one(action);
+  });
+  reduced.addEventListener('change',pause);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+  init();
+  if(part==='chat')for(let i=0;i<9;i++)chat();
+  else if(part==='alerts')alert();
+  settle=clock.later(()=>{if(!playing)freeze();document.documentElement.dataset.demoReady='true';parent.postMessage({type:'senergy-demo-ready'},'*');},650);
+})();
+</script></body></html>

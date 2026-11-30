@@ -1,0 +1,447 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>Windows 95 goal · sample preview</title><style>html,body{margin:0;padding:0;width:100%;height:100%;background:transparent;overflow:hidden}/* ============================================================
+   RETRO MESSENGER GOAL BARS — css.txt
+   Kit: retro-messenger (hero: sku-legacy-17-retro-messenger)
+   File-transfer window: gray chrome, titlebar accent, sunken track,
+   chunked navy fill. Chrome matches the hero chat widget.
+   ============================================================ */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  --font-size:  13px;
+  --text-color: #000000;
+  --win-bg:     #C0C0C0;
+  --track:      #FFFFFF;
+  --bar:        #000080;
+  --accent:     #000080;
+  --custom-font: '';
+
+  background: transparent;
+  color: var(--text-color);
+  font-size: var(--font-size);
+
+  font-family: var(--custom-font), "MS Sans Serif", Tahoma, Arial, sans-serif;
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: grayscale;
+  font-smooth: never;
+  text-rendering: crispEdges;
+}
+
+.goal-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+
+/* Win98 raised window */
+.goal-panel {
+  width: 100%;
+  max-width: 680px;
+  background: var(--win-bg);
+  border-top: 1px solid #dfdfdf;
+  border-left: 1px solid #dfdfdf;
+  border-right: 1px solid #000000;
+  border-bottom: 1px solid #000000;
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #808080,
+              2px 2px 0 rgba(0, 0, 0, 0.25);
+  padding: 2px;
+}
+
+.goal-titlebar {
+  height: 18px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 3px;
+  background: var(--accent);
+}
+
+.goal-title-icon { display: inline-flex; align-items: center; }
+
+.goal-window-title {
+  flex: 1 1 auto;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.goal-win-btns { display: inline-flex; gap: 2px; }
+.goal-win-btn {
+  width: 14px;
+  height: 12px;
+  background: var(--win-bg);
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid #ffffff;
+  border-right: 1px solid #000000;
+  border-bottom: 1px solid #000000;
+  box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.goal-body {
+  margin: 3px 2px 2px;
+  padding: 10px 12px;
+}
+
+.goal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 7px;
+  gap: 10px;
+}
+
+.goal-label {
+  font-weight: bold;
+  color: var(--text-color);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.goal-counts { color: #404040; flex: 0 0 auto; }
+
+/* Sunken Win98 track with chunked fill */
+.goal-bar {
+  height: 18px;
+  background: var(--track);
+  border-top: 1px solid #808080;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
+  box-shadow: inset 1px 1px 0 #000000, inset -1px -1px 0 #dfdfdf;
+  overflow: hidden;
+  padding: 2px;
+}
+
+.goal-fill {
+  height: 100%;
+  width: 0%;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--bar) 0px, var(--bar) 10px,
+    transparent 10px, transparent 13px
+  );
+  transition: width 0.6s ease;
+}
+
+.goal-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+  gap: 10px;
+}
+
+.goal-latest {
+  font-size: calc(var(--font-size) - 2px);
+  font-style: italic;
+  color: #404040;
+  min-height: 1.2em;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.goal-latest:empty { visibility: hidden; }
+
+/* Decorative classic Cancel button */
+.goal-cancel-btn {
+  flex: 0 0 auto;
+  padding: 2px 14px;
+  font-size: calc(var(--font-size) - 2px);
+  background: var(--win-bg);
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid #ffffff;
+  border-right: 1px solid #000000;
+  border-bottom: 1px solid #000000;
+  box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf;
+}
+
+/* Goal reached: transfer complete */
+.goal-panel.goal-complete .goal-fill {
+  background: var(--bar);
+}
+.goal-panel.goal-complete .goal-label::after {
+  content: ' — Transfer complete!';
+  color: var(--accent);
+}
+
+.reduced-motion .goal-fill { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .goal-fill { transition: none !important; }
+}
+</style><style>html[data-paused=true] *,html[data-paused=true] *::before,html[data-paused=true] *::after{animation-play-state:paused!important}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.001ms!important;animation-iteration-count:1!important;transition-duration:0.001ms!important}}</style><script>
+(() => {
+  const nativeSet=window.setTimeout.bind(window),nativeClear=window.clearTimeout.bind(window);
+  const timers=new Map();let serial=0,paused=false;
+  const realNow=performance.now.bind(performance),realDate=Date.now.bind(Date);let pausedAt=0,pausedTime=0;
+  const offset=()=>pausedTime+(paused?realNow()-pausedAt:0);
+  Date.now=()=>realDate()-offset();
+  Object.defineProperty(performance,'now',{value:()=>realNow()-offset()});
+  function schedule(timer){timer.due=performance.now()+timer.remaining;timer.native=nativeSet(()=>{
+    if(!timers.has(timer.id))return;
+    if(!timer.interval)timers.delete(timer.id);
+    try{if(typeof timer.fn==='function')timer.fn(...timer.args);}finally{
+      if(timer.interval&&timers.has(timer.id)){timer.remaining=timer.delay;if(!paused)schedule(timer);}
+    }
+  },timer.remaining);}
+  function add(fn,delay,args,interval){const timer={id:++serial,fn,delay:Math.max(1,Number(delay)||0),remaining:Math.max(1,Number(delay)||0),args,interval};timers.set(timer.id,timer);if(!paused)schedule(timer);return timer.id;}
+  window.setTimeout=(fn,delay,...args)=>add(fn,delay,args,false);
+  window.setInterval=(fn,delay,...args)=>add(fn,delay,args,true);
+  window.clearTimeout=window.clearInterval=id=>{const timer=timers.get(id);if(timer){nativeClear(timer.native);timers.delete(id);}};
+  window.__senergyClock={
+    later:nativeSet,cancel:nativeClear,
+    clearPending(){timers.forEach(timer=>nativeClear(timer.native));timers.clear();},
+    pause(){if(paused)return;pausedAt=realNow();paused=true;timers.forEach(timer=>{nativeClear(timer.native);timer.remaining=Math.max(1,timer.due-performance.now());});document.documentElement.dataset.paused='true';document.getAnimations().forEach(a=>a.pause());},
+    resume(){if(!paused)return;pausedTime+=realNow()-pausedAt;paused=false;document.documentElement.dataset.paused='false';timers.forEach(schedule);document.getAnimations().forEach(a=>a.play());}
+  };
+  // Offline harness: account APIs and font loaders never contact a service.
+  window.WebFont={load(){}};
+  window.fetch=async()=>({ok:true,status:200,json:async()=>({}),text:async()=>''});
+  window.SE_API={store:{get:async()=>null,set:async()=>null}};
+})();</script></head><body>
+
+<!-- RETRO MESSENGER GOAL BARS — file-transfer window goal bar.
+     One goal per widget instance; buyers size the layer (720x240 works well). -->
+<div class="goal-stage">
+  <div class="goal-panel">
+    <div class="goal-titlebar">
+      <span class="goal-title-icon">
+        <svg width="13" height="13" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <rect x="2" y="1" width="10" height="12" fill="#ffffff" stroke="#000" stroke-width="1"/>
+          <line x1="4" y1="4" x2="10" y2="4" stroke="#808080" stroke-width="1"/>
+          <line x1="4" y1="6" x2="10" y2="6" stroke="#808080" stroke-width="1"/>
+          <rect x="1" y="11" width="14" height="4" fill="#c0c0c0" stroke="#000" stroke-width="1"/>
+          <rect x="2" y="12" width="8" height="2" fill="#008000"/>
+        </svg>
+      </span>
+      <span class="goal-window-title">File Transfer</span>
+      <span class="goal-win-btns">
+        <span class="goal-win-btn"><svg width="8" height="8" viewBox="0 0 8 8" shape-rendering="crispEdges"><rect x="1" y="5" width="5" height="2" fill="#000"/></svg></span>
+        <span class="goal-win-btn"><svg width="8" height="8" viewBox="0 0 8 8" shape-rendering="crispEdges"><path d="M0,0 L2,0 L4,2 L6,0 L8,0 L8,1 L5,4 L8,7 L8,8 L6,8 L4,6 L2,8 L0,8 L0,7 L3,4 L0,1 Z" fill="#000"/></svg></span>
+      </span>
+    </div>
+    <div class="goal-body">
+      <div class="goal-head">
+        <span class="goal-label"></span>
+        <span class="goal-counts"></span>
+      </div>
+      <div class="goal-bar"><div class="goal-fill"></div></div>
+      <div class="goal-foot">
+        <span class="goal-latest"></span>
+        <span class="goal-cancel-btn">Cancel</span>
+      </div>
+    </div>
+  </div>
+</div>
+<script>// ============================================================
+// RETRO MESSENGER GOAL BARS — js.txt (SE standalone goal widget)
+// Kit: retro-messenger (hero: sku-legacy-17-retro-messenger)
+//
+// Goal bar themed as a classic file-transfer window: followers/subs
+// "download" toward the target. One goal per widget instance - add a
+// second copy for a second goal. Built on templates/goal_core_se:
+// session starting count, live event increments, dedup guard.
+// ============================================================
+
+function escapeHtml(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+var seFields = {
+  goalType:     'follower',      // follower | subscriber | tip | cheer
+  goalTarget:   100,
+  startCount:   0,               // used when session data is unavailable
+  useSession:   'on',            // read starting count from SE session data
+  goalLabel:    'Downloading: new_buddies.zip',
+  showLatest:   'on',
+  latestPrefix: 'Latest buddy:',
+  windowTitle:  'File Transfer',
+  fontName:     ''
+};
+
+var goalCurrent = 0;
+
+// Session keys per goal type: [sessionKey, valueField]
+var SESSION_MAP = {
+  follower:   ['follower-total', 'count'],
+  subscriber: ['subscriber-total', 'count'],
+  tip:        ['tip-total', 'amount'],
+  cheer:      ['cheer-total', 'amount']
+};
+
+// Event listeners that feed each goal type
+var EVENT_MAP = {
+  follower:   'follower-latest',
+  subscriber: 'subscriber-latest',
+  tip:        'tip-latest',
+  cheer:      'cheer-latest'
+};
+
+function setText(sel, value) {
+  var el = document.querySelector(sel);
+  if (el) el.textContent = value == null ? '' : String(value);
+}
+
+function renderGoal() {
+  var target = Math.max(1, Number(seFields.goalTarget) || 1);
+  var pct = Math.max(0, Math.min(100, (goalCurrent / target) * 100));
+  var fill = document.querySelector('.goal-fill');
+  if (fill) fill.style.width = pct + '%';
+  setText('.goal-counts', Math.floor(goalCurrent) + ' / ' + target);
+  var panel = document.querySelector('.goal-panel');
+  if (panel) panel.classList.toggle('goal-complete', goalCurrent >= target);
+}
+
+function setLatest(name) {
+  var el = document.querySelector('.goal-latest');
+  if (!el) return;
+  if (seFields.showLatest !== 'on' || !name) { el.textContent = ''; return; }
+  el.textContent = seFields.latestPrefix + ' ' + name;
+}
+
+// === Duplicate-event guard (same discipline as alert_core_se) ===
+var recentEvents = [];
+var DEDUP_MS = 4000;
+
+function isDuplicateEvent(listener, data) {
+  data = data || {};
+  var id = data.activityId || data._id || data.id || '';
+  var key = listener + '|' + (id || ((data.displayName || data.name || '') + '|' + (data.amount || '')));
+  var now = Date.now();
+  while (recentEvents.length && now - recentEvents[0].t > DEDUP_MS) recentEvents.shift();
+  for (var i = 0; i < recentEvents.length; i++) {
+    if (recentEvents[i].k === key) return true;
+  }
+  recentEvents.push({ k: key, t: now });
+  if (recentEvents.length > 40) recentEvents.shift();
+  return false;
+}
+
+function eventValue(listener, data) {
+  data = data || {};
+  if (seFields.goalType === 'follower') return 1;
+  if (seFields.goalType === 'subscriber') {
+    if (data.bulkGifted && Number(data.amount) > 1) return Number(data.amount);
+    return 1;
+  }
+  // tip / cheer: add the amount
+  return Number(data.amount) || 0;
+}
+
+window.addEventListener('onWidgetLoad', function(obj) {
+  var detail = obj.detail || {};
+  var f = detail.fieldData || {};
+  Object.keys(seFields).forEach(function(key) {
+    if (f[key] !== undefined) seFields[key] = f[key];
+  });
+
+  setText('.goal-label', seFields.goalLabel);
+  setText('.goal-window-title', seFields.windowTitle);
+
+  // Starting count: SE session data when available, manual field otherwise.
+  goalCurrent = Number(seFields.startCount) || 0;
+  if (seFields.useSession === 'on') {
+    try {
+      var map = SESSION_MAP[seFields.goalType] || SESSION_MAP.follower;
+      var entry = detail.session && detail.session.data && detail.session.data[map[0]];
+      var val = entry && Number(entry[map[1]]);
+      if (!isNaN(val) && val > 0) goalCurrent = val;
+    } catch (e) { /* keep manual start */ }
+  }
+  renderGoal();
+  setLatest('');
+
+  if (seFields.fontName && typeof WebFont !== 'undefined') {
+    WebFont.load({
+      google: { families: [seFields.fontName + ':300,400,500,600,700,800,900'] },
+      active: function() { document.documentElement.classList.add('wf-active'); }
+    });
+  }
+
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('reduced-motion');
+  }
+});
+
+window.addEventListener('onEventReceived', function(obj) {
+  if (!obj.detail) return;
+  var listener = obj.detail.listener;
+  if (listener !== EVENT_MAP[seFields.goalType]) return;
+  var data = obj.detail.event || {};
+  if (isDuplicateEvent(listener, data)) return;
+
+  goalCurrent += eventValue(listener, data);
+  renderGoal();
+  var name = data.displayName || data.name || data.sender || data.username || '';
+  if (name) setLatest(escapeHtml(name));
+});
+
+// Test hook for tools/goal_preview.py and manual debugging
+window.__senergyTestFire = function(listener, data) {
+  window.dispatchEvent(new CustomEvent('onEventReceived', {
+    detail: { listener: listener || EVENT_MAP[seFields.goalType], event: data || { name: 'PixelPal_98', amount: 1 } }
+  }));
+};
+</script><script>
+(() => {
+  const fields={"goalType":"follower","goalTarget":50,"useSession":"off","startCount":42,"goalLabel":"Downloading: new_buddies.zip","showLatest":"on","latestPrefix":"Latest buddy:","panelBg":"#C0C0C0","trackColor":"#FFFFFF","barColor":"#000080","accentColor":"#000080","textColor":"#000000","fontName":"","fontSize":13,"windowTitle":"File Transfer","enable7tv":"off","enableBttv":"off","enableFfz":"off","pronouns":"off","autoFade":"off","soundEnabled":"off","showClock":"off","showSheen":"off","followSoundUrl":"","subSoundUrl":"","tipSoundUrl":"","cheerSoundUrl":"","raidSoundUrl":""},part="goal",clock=window.__senergyClock;
+  let playing=false,tick=null,settle=null,counter=0,chatIndex=0;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const lines=[['PixelPal','hey everyone!'],['CozyCrew','this layout feels so good'],['NightOwl','one more round?'],['ByteBuddy','one more is always the plan'],['RetroFan','just got here — hi chat!'],['PixelPal','welcome in, we saved you a seat'],['CozyCrew','that was such a close finish'],['NightOwl','I brought snacks for the whole chat'],['ByteBuddy','the corner camera is perfect here'],['RetroFan','ggs! ✨']];
+  function dispatch(listener,event){window.dispatchEvent(new CustomEvent('onEventReceived',{detail:{listener,event}}));}
+  function init(){
+    if(typeof window.loadFontsViaLink==='function')window.loadFontsViaLink=()=>{};
+    window.dispatchEvent(new CustomEvent('onWidgetLoad',{detail:{fieldData:fields,channel:{username:'senergy_demo',id:'local-demo',providerId:'local-demo'},session:{data:{'follower-total':{count:42},'subscriber-total':{count:42}}}}}));
+  }
+  function chat(){const [who,text]=lines[chatIndex++%lines.length];dispatch('message',{data:{displayName:who,nick:who,userId:'demo-'+who,msgId:'canvas-'+(++counter),text,sanitized:'',badges:[],emotes:[]}});}
+  function alert(){dispatch(counter%3===2?'subscriber-latest':'follower-latest',{name:lines[counter%lines.length][0],displayName:lines[counter%lines.length][0],activityId:'canvas-alert-'+(++counter),amount:1});}
+  function goal(){if(typeof window.goalCurrent==='number'&&window.goalCurrent>=50)init();dispatch('follower-latest',{name:lines[counter%lines.length][0],displayName:lines[counter%lines.length][0],activityId:'canvas-goal-'+(++counter)});}
+  function freeze(){
+    // Offscreen iframes can defer their first paint. Settle entry animations so
+    // a paused style picker never presents an apparently empty chat/window.
+    document.getAnimations().forEach(animation=>{const name=animation.animationName||'';if(name&&!/out|blink|cursor/i.test(name)&&Number.isFinite(animation.effect?.getComputedTiming().endTime)){try{animation.finish();}catch{}}});
+    clock.pause();
+  }
+  function pause(){playing=false;clock.cancel(tick);clock.cancel(settle);tick=null;freeze();}
+  function step(){if(part==='chat')chat();else if(part==='alerts')alert();else if(part==='goal')goal();}
+  function queue(){clock.cancel(tick);if(!playing)return;tick=clock.later(()=>{if(!playing)return;step();queue();},part==='alerts'?6800:part==='goal'?2600:2100);}
+  function play(){playing=true;clock.cancel(settle);clock.resume();queue();}
+  function one(action){clock.cancel(settle);clock.resume();if(action==='chat'&&part==='chat')chat();if(action==='alert'&&part==='alerts'){
+    // A paused seed card must not hold new test events behind its frozen timer.
+    clock.clearPending();if(typeof window.resetAlerts==='function')window.resetAlerts();else{window.alertQueue=[];window.isShowing=false;const stage=document.querySelector('.alert-stage');if(stage)stage.replaceChildren();}alert();
+  }if(action==='goal'&&part==='goal')goal();if(!playing)settle=clock.later(freeze,reduced.matches?80:650);}
+  window.addEventListener('message',event=>{
+    if(event.source!==parent||event.data?.type!=='senergy-demo')return;
+    const action=event.data.action;
+    if(action==='play')play();else if(action==='pause')pause();else if(action==='reset')location.reload();else if(['chat','alert','goal'].includes(action))one(action);
+  });
+  reduced.addEventListener('change',pause);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+  init();
+  if(part==='chat')for(let i=0;i<9;i++)chat();
+  else if(part==='alerts')alert();
+  settle=clock.later(()=>{if(!playing)freeze();document.documentElement.dataset.demoReady='true';parent.postMessage({type:'senergy-demo-ready'},'*');},650);
+})();
+</script></body></html>

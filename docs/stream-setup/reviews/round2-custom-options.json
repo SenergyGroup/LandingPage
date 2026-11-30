@@ -1,0 +1,26 @@
+{
+  "preset": "gameplay",
+  "variant": "classic",
+  "camera": "left",
+  "size": "medium",
+  "chat": true,
+  "alerts": true,
+  "goal": false,
+  "frame": true,
+  "boxes": {
+    "camera": {
+      "x": 146,
+      "y": 744,
+      "width": 482,
+      "height": 272
+    },
+    "chat": {
+      "x": 840,
+      "y": 0,
+      "width": 480,
+      "height": 480,
+      "viewportWidth": 480,
+      "viewportHeight": 480
+    }
+  }
+}

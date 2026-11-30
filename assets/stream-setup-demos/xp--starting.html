@@ -1,0 +1,541 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>Windows XP starting · sample preview</title><style>html,body{margin:0;padding:0;width:100%;height:100%;background:transparent;overflow:hidden}/* ============================================================
+   WINDOWS XP KIT — STARTING SOON (SE full-canvas scene) — css.txt
+   Kit: windows-xp · hero: sku-legacy-02-windowsxp
+   Token syntax identical to SL/SE: {fieldName}
+
+   XP Welcome/logon moment. Family tokens from the hero chat widget:
+   beige #ECE9D8 chrome, blue #245edb / dark #00138C depth range,
+   #3f8cf3 glass band, #53a3ff→#0054e3 button gradient, Tahoma body /
+   Trebuchet MS + Franklin-Gothic-ish bold titles with soft shadows.
+
+   The blue backdrop is static. Small foreground progress indicators
+   retain their transform/opacity animation and reduced-motion handling.
+   ============================================================ */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  --ui-scale:     var(--xp-uiScale);
+  --bg-color:     var(--xp-bgColor);
+  --panel-bg:     var(--xp-panelBg);
+  --text-color:   var(--xp-textColor);
+  --accent:       var(--xp-accentColor);
+  --title-size:   var(--xp-titleSize-px);
+  --font-size:    var(--xp-fontSize-px);
+  --custom-font:  var(--xp-fontName);
+  --xp-beige:     #ECE9D8;
+  --xp-blue:      #245edb;
+  --xp-blue-dark: #00138C;
+  --xp-glass:     #3f8cf3;
+
+  background: transparent;
+  font-family: 'Tahoma', 'Segoe UI', Geneva, Verdana, sans-serif;
+  color: var(--text-color);
+  font-size: var(--font-size);
+  -webkit-font-smoothing: antialiased;
+}
+
+.wf-active body { font-family: var(--custom-font), 'Tahoma', 'Segoe UI', Geneva, Verdana, sans-serif; }
+
+/* Reference-matched static XP logon backdrop, shared with the sibling scene.
+   The layers span the real browser source at every aspect ratio. */
+.scene-stage {
+  width: 100%; height: 100%; position: relative; overflow: hidden;
+  --bg-solid: linear-gradient(180deg, #00309C 0%, #00309C 10.2%,
+    var(--bg-color) 10.2%, var(--bg-color) 87.8%, #00309C 87.8%, #00309C 100%);
+  --bg-transparent: transparent;
+  --fx-solid: 1; --fx-transparent: 0;
+  background: var(--xp-background, var(--bg-solid));
+}
+.scene-stage::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0;
+  height: 12.2%; z-index: 0; pointer-events: none;
+  background: linear-gradient(90deg, #3733AC, #01309C);
+  opacity: var(--xp-effects, 1);
+}
+.xp-band {
+  position: absolute; left: 0; right: 0; top: 10.2%; bottom: 12.2%;
+  z-index: 0; pointer-events: none;
+  background: radial-gradient(ellipse 19% 36% at 3% 0%,
+    rgba(190, 216, 255, .62), rgba(190, 216, 255, 0) 86%);
+  opacity: var(--xp-effects, 1);
+}
+.xp-rule {
+  position: absolute; left: 0; right: 0; height: 1px;
+  z-index: 1; pointer-events: none;
+  background: rgba(255, 255, 255, .5);
+  opacity: var(--xp-effects, 1);
+}
+.xp-rule-top { top: 10.2%; }
+.xp-rule-bottom {
+  bottom: 12.2%;
+  background: linear-gradient(90deg, rgba(226, 177, 91, .75), rgba(226, 177, 91, .26) 60%, transparent);
+}
+
+/* === Auto-fit design canvas (fixed 1920x1080) === */
+.scene-canvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1920px;
+  height: 1080px;
+  transform: translate(-50%, -50%) scale(var(--fit-scale, 1));
+  z-index: 1;
+}
+
+/* === Central composition === */
+.scene-panel {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%) scale(var(--ui-scale));
+  transform-origin: center;
+  width: 1560px;
+  text-align: center;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.logon-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 64px;
+  margin-bottom: 78px;
+}
+
+/* --- Glowing user tile --- */
+.user-tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 22px 34px 22px 24px;
+  border-radius: 10px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0.10) 100%),
+    var(--panel-bg);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+}
+
+.tile-glow {
+  position: absolute;
+  inset: -34px;
+  z-index: 0;
+  border-radius: 30px;
+  background: radial-gradient(58% 68% at 50% 50%, var(--accent), rgba(127, 180, 255, 0) 72%);
+  opacity: 0.5;
+  animation: xpTileGlow 6s ease-in-out infinite;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.tile-avatar, .tile-text { position: relative; z-index: 1; }
+
+.tile-avatar svg {
+  display: block;
+  width: 88px;
+  height: 88px;
+  filter: drop-shadow(0 2px 4px rgba(0, 19, 140, 0.45));
+}
+
+.tile-text { text-align: left; }
+
+.tile-name {
+  font-family: 'Franklin Gothic Medium', 'Trebuchet MS', 'Tahoma', sans-serif;
+  font-size: 32px;
+  font-weight: 700;
+  color: #FFFFFF;
+  text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.45);
+  line-height: 1.15;
+}
+
+.tile-sub {
+  margin-top: 6px;
+  font-size: calc(var(--font-size) - 2px);
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* --- Divider + headline (logon split) --- */
+.logon-divider {
+  width: 2px;
+  height: 200px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.55) 22%,
+    rgba(255, 255, 255, 0.55) 78%,
+    rgba(255, 255, 255, 0) 100%);
+}
+
+.logon-headline { text-align: left; max-width: 760px; }
+
+.scene-title {
+  font-family: 'Franklin Gothic Medium', 'Trebuchet MS', 'Tahoma', sans-serif;
+  font-style: normal;
+  font-weight: 600;
+  font-size: var(--title-size);
+  line-height: 1.05;
+  letter-spacing: 0.5px;
+  color: var(--text-color);
+  text-shadow: 0 3px 8px rgba(0, 10, 60, 0.55);
+}
+
+.scene-subtitle {
+  margin-top: 14px;
+  font-size: calc(var(--font-size) + 6px);
+  color: var(--text-color);
+  opacity: 0.85;
+}
+.scene-subtitle:empty { display: none; }
+
+/* --- Boot-loader strip: three rolling blue blocks --- */
+.scene-progress {
+  width: 460px;
+  height: 34px;
+  margin: 0 auto 26px auto;
+  padding: 4px;
+  border: 2px solid rgba(214, 223, 247, 0.85);
+  border-radius: 9px;
+  background: rgba(3, 12, 60, 0.55);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5), 0 0 14px rgba(63, 140, 243, 0.25);
+  overflow: hidden;
+  position: relative;
+}
+
+.scene-progress-fill {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 0;
+  width: auto;
+  display: flex;
+  gap: 7px;
+  background: transparent;
+  animation: xpBootBlocks var(--xp-progressSeconds-s) linear infinite;
+  will-change: transform;
+}
+
+.boot-block {
+  width: 24px;
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #53a3ff 0%, #2a7ae8 45%, #0054e3 100%);
+  box-shadow: inset 0 0 2px rgba(255, 255, 255, 0.8);
+}
+
+/* --- Cycling status line --- */
+.scene-status {
+  font-size: calc(var(--font-size) + 2px);
+  min-height: calc(var(--font-size) * 1.6);
+  color: var(--text-color);
+  opacity: 0.85;
+  text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.35);
+}
+
+/* --- Clock (canvas bottom-right, optional) --- */
+.scene-clock {
+  position: absolute;
+  bottom: 44px;
+  right: 64px;
+  font-size: calc(var(--font-size) + 2px);
+  color: var(--text-color);
+  opacity: 0.8;
+  text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.35);
+}
+
+/* === Keyframes (transform/opacity only — cheap for long runs) === */
+@keyframes xpBootBlocks {
+  0%   { transform: translateX(-110px); }
+  100% { transform: translateX(470px); }
+}
+@keyframes xpTileGlow {
+  0%, 100% { opacity: 0.35; }
+  50%      { opacity: 0.75; }
+}
+
+/* Reduced motion: freeze ambient loops */
+.reduced-motion .scene-progress-fill,
+.reduced-motion .tile-glow {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-progress-fill, .tile-glow { animation: none !important; }
+}
+
+.logon-row { gap:52px; }
+.logon-text { min-width:0; }
+.scene-title, .scene-subtitle, .tile-name, .tile-sub { overflow-wrap:anywhere; }
+</style><style>html[data-paused=true] *,html[data-paused=true] *::before,html[data-paused=true] *::after{animation-play-state:paused!important}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.001ms!important;animation-iteration-count:1!important;transition-duration:0.001ms!important}}</style><script>
+(() => {
+  const nativeSet=window.setTimeout.bind(window),nativeClear=window.clearTimeout.bind(window);
+  const timers=new Map();let serial=0,paused=false;
+  const realNow=performance.now.bind(performance),realDate=Date.now.bind(Date);let pausedAt=0,pausedTime=0;
+  const offset=()=>pausedTime+(paused?realNow()-pausedAt:0);
+  Date.now=()=>realDate()-offset();
+  Object.defineProperty(performance,'now',{value:()=>realNow()-offset()});
+  function schedule(timer){timer.due=performance.now()+timer.remaining;timer.native=nativeSet(()=>{
+    if(!timers.has(timer.id))return;
+    if(!timer.interval)timers.delete(timer.id);
+    try{if(typeof timer.fn==='function')timer.fn(...timer.args);}finally{
+      if(timer.interval&&timers.has(timer.id)){timer.remaining=timer.delay;if(!paused)schedule(timer);}
+    }
+  },timer.remaining);}
+  function add(fn,delay,args,interval){const timer={id:++serial,fn,delay:Math.max(1,Number(delay)||0),remaining:Math.max(1,Number(delay)||0),args,interval};timers.set(timer.id,timer);if(!paused)schedule(timer);return timer.id;}
+  window.setTimeout=(fn,delay,...args)=>add(fn,delay,args,false);
+  window.setInterval=(fn,delay,...args)=>add(fn,delay,args,true);
+  window.clearTimeout=window.clearInterval=id=>{const timer=timers.get(id);if(timer){nativeClear(timer.native);timers.delete(id);}};
+  window.__senergyClock={
+    later:nativeSet,cancel:nativeClear,
+    clearPending(){timers.forEach(timer=>nativeClear(timer.native));timers.clear();},
+    pause(){if(paused)return;pausedAt=realNow();paused=true;timers.forEach(timer=>{nativeClear(timer.native);timer.remaining=Math.max(1,timer.due-performance.now());});document.documentElement.dataset.paused='true';document.getAnimations().forEach(a=>a.pause());},
+    resume(){if(!paused)return;pausedTime+=realNow()-pausedAt;paused=false;document.documentElement.dataset.paused='false';timers.forEach(schedule);document.getAnimations().forEach(a=>a.play());}
+  };
+  // Offline harness: account APIs and font loaders never contact a service.
+  window.WebFont={load(){}};
+  window.fetch=async()=>({ok:true,status:200,json:async()=>({}),text:async()=>''});
+  window.SE_API={store:{get:async()=>null,set:async()=>null}};
+})();</script></head><body>
+
+<!-- XP Welcome/logon scene with a static periwinkle center, dark blue bands,
+     thin separators and a soft upper-left glow. Original avatar and
+     foreground progress animation remain. -->
+<div class="scene-stage">
+
+  <!-- Static blue logon backdrop, matched to the supplied reference -->
+  <div class="xp-band" aria-hidden="true"></div>
+  <div class="xp-rule xp-rule-top" aria-hidden="true"></div>
+  <div class="xp-rule xp-rule-bottom" aria-hidden="true"></div>
+
+  <div class="scene-canvas">
+    <div class="scene-panel">
+
+      <div class="logon-row">
+        <!-- Glowing user tile (original generic avatar art, inline SVG) -->
+        <div class="user-tile">
+          <div class="tile-glow"></div>
+          <div class="tile-avatar">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="xpTileGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#8FD0F8"/>
+                  <stop offset="1" stop-color="#2F6FD8"/>
+                </linearGradient>
+              </defs>
+              <rect x="1" y="1" width="46" height="46" rx="7" fill="url(#xpTileGrad)"/>
+              <circle cx="24" cy="18" r="8.5" fill="#FFFFFF" opacity="0.95"/>
+              <path d="M8 44c1.5-9 8-14 16-14s14.5 5 16 14z" fill="#FFFFFF" opacity="0.95"/>
+              <rect x="1" y="1" width="46" height="46" rx="7" fill="none" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="2"/>
+            </svg>
+          </div>
+          <div class="tile-text">
+            <div class="tile-name"></div>
+            <div class="tile-sub"></div>
+          </div>
+        </div>
+
+        <div class="logon-divider"></div>
+
+        <div class="logon-headline">
+          <div class="scene-title"></div>
+          <div class="scene-subtitle"></div>
+        </div>
+      </div>
+
+      <!-- Boot-loader strip: three rolling blue blocks, left → right -->
+      <div class="scene-progress"><div class="scene-progress-fill"><span class="boot-block"></span><span class="boot-block"></span><span class="boot-block"></span></div></div>
+
+      <div class="scene-status"><span class="scene-status-text"></span></div>
+    </div>
+
+    <div class="scene-clock"></div>
+  </div>
+</div>
+<script>// ============================================================
+// WINDOWS XP KIT — STARTING SOON (SE full-canvas scene) — js.txt
+// Kit: windows-xp · hero: sku-legacy-02-windowsxp
+//
+// Ambient scene, no event handling. JS fills the field-driven text
+// (headline, sub-line, user-tile name + caption), cycles the status
+// lines, and ticks the optional clock. All motion is CSS.
+//
+// Scenes run for HOURS in OBS: every timer is cleared before it is
+// re-armed, there is no DOM growth, and all animation is CSS
+// transform/opacity. Reduced-motion freezes the ambient loops.
+// ============================================================
+
+var seFields = {
+  sceneTitle:     'Starting soon…',
+  sceneSubtitle:  'The stream is warming up',
+  streamerName:   'StreamerName',
+  tileSubText:    'is getting ready to go live',
+  statusMessages: 'Loading stream assets…|Applying personal settings…|Connecting to chat…|Almost there. Grab a snack',
+  cycleSeconds:   5,
+  showProgress:   'on',
+  showClock:      'off',
+  clock24h:       'off',
+  fontName:       ''
+};
+
+var statusTimer = null;
+var clockTimer = null;
+
+function setText(sel, value) {
+  var el = document.querySelector(sel);
+  if (el) el.textContent = value == null ? '' : String(value);
+}
+
+// === Cycling status line ===
+
+function startStatusCycle() {
+  if (statusTimer) { clearInterval(statusTimer); statusTimer = null; }
+  var raw = String(seFields.statusMessages || '').trim();
+  var items = raw ? raw.split('|').map(function(s) { return s.trim(); }).filter(Boolean) : [];
+  if (!items.length) { setText('.scene-status-text', ''); return; }
+  var i = 0;
+  setText('.scene-status-text', items[0]);
+  if (items.length === 1) return;
+  var ms = Math.max(2, Number(seFields.cycleSeconds) || 5) * 1000;
+  statusTimer = setInterval(function() {
+    i = (i + 1) % items.length;
+    setText('.scene-status-text', items[i]);
+  }, ms);
+}
+
+// === Clock (canvas bottom-right, optional) ===
+
+function startClock() {
+  var el = document.querySelector('.scene-clock');
+  if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
+  if (!el) return;
+  if (seFields.showClock !== 'on') { el.style.display = 'none'; return; }
+  el.style.display = '';
+  function tick() {
+    var d = new Date();
+    var h = d.getHours();
+    var m = ('0' + d.getMinutes()).slice(-2);
+    if (seFields.clock24h === 'on') {
+      el.textContent = ('0' + h).slice(-2) + ':' + m;
+    } else {
+      var ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      el.textContent = h + ':' + m + ' ' + ampm;
+    }
+  }
+  tick();
+  clockTimer = setInterval(tick, 15000);
+}
+
+// === Auto-fit: scale the 1920x1080 design canvas to the actual layer ===
+
+function fitCanvas() {
+  var w = window.innerWidth || 1920;
+  var h = window.innerHeight || 1080;
+  var scale = Math.min(w / 1920, h / 1080);
+  document.body.style.setProperty('--fit-scale', String(scale));
+}
+window.addEventListener('resize', fitCanvas);
+
+// === onWidgetLoad ===
+
+// Field styles are applied directly; SE CSS interpolation is optional.
+var XP_STYLE_FIELDS = {"uiScale": {"key": "uiScale", "value": 1, "unit": "", "quoted": false, "min": 0.5, "max": 2}, "bgColor": {"key": "bgColor", "value": "#5A7EDC", "unit": "", "quoted": false}, "panelBg": {"key": "panelBg", "value": "#2F66D8", "unit": "", "quoted": false}, "textColor": {"key": "textColor", "value": "#FFFFFF", "unit": "", "quoted": false}, "accentColor": {"key": "accentColor", "value": "#7FB4FF", "unit": "", "quoted": false}, "titleSize-px": {"key": "titleSize", "value": 72, "unit": "px", "quoted": false, "min": 40, "max": 130}, "fontSize-px": {"key": "fontSize", "value": 20, "unit": "px", "quoted": false, "min": 12, "max": 40}, "fontName": {"key": "fontName", "value": "", "unit": "", "quoted": true}, "progressSeconds-s": {"key": "progressSeconds", "value": 3.5, "unit": "s", "quoted": false, "min": 2, "max": 12}};
+function applyFieldStyles(fields) {
+  fields = fields || {};
+  Object.keys(XP_STYLE_FIELDS).forEach(function(name) {
+    var spec = XP_STYLE_FIELDS[name];
+    var value = fields[spec.key] !== undefined ? fields[spec.key] : spec.value;
+    if (spec.min !== undefined) {
+      value = Number(value);
+      if (!Number.isFinite(value)) value = Number(spec.value);
+      value = Math.max(spec.min, Math.min(spec.max, value));
+    }
+    if (spec.options && spec.options.indexOf(String(value)) === -1) value = spec.value;
+    document.body.style.setProperty('--xp-' + name, spec.quoted ? JSON.stringify(String(value)) : String(value) + spec.unit);
+  });
+  (document.querySelector('.scene-stage') || document.body).style.setProperty('--xp-background', fields.bgMode === 'transparent' ? 'var(--bg-transparent)' : 'var(--bg-solid)');
+  document.body.style.setProperty('--xp-effects', fields.bgMode === 'transparent' ? '0' : '1');
+  document.documentElement.classList.toggle('wf-active', !!fields.fontName);
+}
+
+window.addEventListener('onWidgetLoad', function(obj) {
+  applyFieldStyles((obj.detail && obj.detail.fieldData) || {});
+  fitCanvas();
+  var f = (obj.detail && obj.detail.fieldData) || {};
+  Object.keys(seFields).forEach(function(key) {
+    if (f[key] !== undefined) seFields[key] = f[key];
+  });
+
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('reduced-motion');
+  }
+
+  setText('.scene-title', seFields.sceneTitle);
+  setText('.scene-subtitle', seFields.sceneSubtitle);
+  setText('.tile-name', seFields.streamerName);
+  setText('.tile-sub', seFields.tileSubText);
+
+  var progress = document.querySelector('.scene-progress');
+  if (progress) progress.style.display = (seFields.showProgress === 'on') ? '' : 'none';
+
+  startStatusCycle();
+  startClock();
+
+  if (seFields.fontName && typeof WebFont !== 'undefined') {
+    WebFont.load({
+      google: { families: [seFields.fontName + ':300,400,500,600,700,800,900'] },
+      active: function() { document.documentElement.classList.add('wf-active'); }
+    });
+  }
+});
+</script><script>
+(() => {
+  const fields={"sceneTitle":"Starting soon…","sceneSubtitle":"The stream is warming up","streamerName":"StreamerName","tileSubText":"is getting ready to go live","statusMessages":"Loading stream assets…|Applying personal settings…|Connecting to chat…|Almost there. Grab a snack","cycleSeconds":5,"showProgress":"on","progressSeconds":3.5,"showClock":"off","clock24h":"off","bgMode":"solid","bgColor":"#5A7EDC","panelBg":"#2F66D8","textColor":"#FFFFFF","accentColor":"#7FB4FF","uiScale":1,"fontName":"","titleSize":72,"fontSize":20,"enable7tv":"off","enableBttv":"off","enableFfz":"off","pronouns":"off","autoFade":"off","soundEnabled":"off","showSheen":"off","followSoundUrl":"","subSoundUrl":"","tipSoundUrl":"","cheerSoundUrl":"","raidSoundUrl":""},part="starting",clock=window.__senergyClock;
+  let playing=false,tick=null,settle=null,counter=0,chatIndex=0;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const lines=[['PixelPal','hey everyone!'],['CozyCrew','this layout feels so good'],['NightOwl','one more round?'],['ByteBuddy','one more is always the plan'],['RetroFan','just got here — hi chat!'],['PixelPal','welcome in, we saved you a seat'],['CozyCrew','that was such a close finish'],['NightOwl','I brought snacks for the whole chat'],['ByteBuddy','the corner camera is perfect here'],['RetroFan','ggs! ✨']];
+  function dispatch(listener,event){window.dispatchEvent(new CustomEvent('onEventReceived',{detail:{listener,event}}));}
+  function init(){
+    if(typeof window.loadFontsViaLink==='function')window.loadFontsViaLink=()=>{};
+    window.dispatchEvent(new CustomEvent('onWidgetLoad',{detail:{fieldData:fields,channel:{username:'senergy_demo',id:'local-demo',providerId:'local-demo'},session:{data:{'follower-total':{count:42},'subscriber-total':{count:42}}}}}));
+  }
+  function chat(){const [who,text]=lines[chatIndex++%lines.length];dispatch('message',{data:{displayName:who,nick:who,userId:'demo-'+who,msgId:'canvas-'+(++counter),text,sanitized:'',badges:[],emotes:[]}});}
+  function alert(){dispatch(counter%3===2?'subscriber-latest':'follower-latest',{name:lines[counter%lines.length][0],displayName:lines[counter%lines.length][0],activityId:'canvas-alert-'+(++counter),amount:1});}
+  function goal(){if(typeof window.goalCurrent==='number'&&window.goalCurrent>=50)init();dispatch('follower-latest',{name:lines[counter%lines.length][0],displayName:lines[counter%lines.length][0],activityId:'canvas-goal-'+(++counter)});}
+  function freeze(){
+    // Offscreen iframes can defer their first paint. Settle entry animations so
+    // a paused style picker never presents an apparently empty chat/window.
+    document.getAnimations().forEach(animation=>{const name=animation.animationName||'';if(name&&!/out|blink|cursor/i.test(name)&&Number.isFinite(animation.effect?.getComputedTiming().endTime)){try{animation.finish();}catch{}}});
+    clock.pause();
+  }
+  function pause(){playing=false;clock.cancel(tick);clock.cancel(settle);tick=null;freeze();}
+  function step(){if(part==='chat')chat();else if(part==='alerts')alert();else if(part==='goal')goal();}
+  function queue(){clock.cancel(tick);if(!playing)return;tick=clock.later(()=>{if(!playing)return;step();queue();},part==='alerts'?6800:part==='goal'?2600:2100);}
+  function play(){playing=true;clock.cancel(settle);clock.resume();queue();}
+  function one(action){clock.cancel(settle);clock.resume();if(action==='chat'&&part==='chat')chat();if(action==='alert'&&part==='alerts'){
+    // A paused seed card must not hold new test events behind its frozen timer.
+    clock.clearPending();if(typeof window.resetAlerts==='function')window.resetAlerts();else{window.alertQueue=[];window.isShowing=false;const stage=document.querySelector('.alert-stage');if(stage)stage.replaceChildren();}alert();
+  }if(action==='goal'&&part==='goal')goal();if(!playing)settle=clock.later(freeze,reduced.matches?80:650);}
+  window.addEventListener('message',event=>{
+    if(event.source!==parent||event.data?.type!=='senergy-demo')return;
+    const action=event.data.action;
+    if(action==='play')play();else if(action==='pause')pause();else if(action==='reset')location.reload();else if(['chat','alert','goal'].includes(action))one(action);
+  });
+  reduced.addEventListener('change',pause);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+  init();
+  if(part==='chat')for(let i=0;i<9;i++)chat();
+  else if(part==='alerts')alert();
+  settle=clock.later(()=>{if(!playing)freeze();document.documentElement.dataset.demoReady='true';parent.postMessage({type:'senergy-demo-ready'},'*');},650);
+})();
+</script></body></html>

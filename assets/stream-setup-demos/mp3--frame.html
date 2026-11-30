@@ -1,0 +1,685 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>Retro MP3 frame · sample preview</title><style>html,body{margin:0;padding:0;width:100%;height:100%;background:transparent;overflow:hidden}/* ============================================================
+   RETRO MP3 — GAME WINDOW FRAME (SE overlay) — css.txt
+   Kit: retro-mp3 · hero: sku-legacy-16-retro-mp3
+
+   The hero's P2P download-queue window chrome around a TRANSPARENT
+   client hole: putty #d8d5cf strips, #a6a29a outer frame, hero
+   header gradient (#d8d4cd -> #c8c4bd) title strip with a pixel
+   double-note icon and subtle green EQ bars, inset bevels
+   (#f9f7f3 top/left, #a7a39b bottom/right) around the hole, and an
+   optional transfer-bar strip (Downloads / !commands / handle /
+   fake KB-per-sec ticker / status icons / clock).
+   Built as strips (top bar + side rails + bottom bar) around the
+   transparent center — a child cannot punch a hole through a
+   parent's background, so the wrapper never paints.
+   ============================================================ */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  --tb:          1.5;
+  --win-bg:      #eeeddb;
+  --accent:      #48a91c;
+  --title-fg:    #ffffff;
+  --custom-font: '';
+
+  /* Hero design tokens (sku-legacy-16-retro-mp3 css.txt) */
+  --mp3-frame:      #a6a29a; /* 1px outer window edge */
+  --mp3-line-dark:  #8b877f; /* header underline */
+  --mp3-bevel-lt:   #f9f7f3; /* inset bevel light (top/left) */
+  --mp3-bevel-dk:   #a7a39b; /* inset bevel dark (bottom/right) */
+  --mp3-status-a:   #cfcac2; /* status strip gradient top */
+  --mp3-status-b:   #c7c2ba; /* status strip gradient bottom */
+  --mp3-status-ln:  #b4b0a8; /* status strip border */
+  --mp3-status-fg:  #46413b; /* status text */
+  --mp3-divider:    #9e9991; /* status divider */
+  --mp3-green-lt:   #a8ef5c; /* progress green highlight */
+  --mp3-green:      #62c11d; /* progress green mid */
+  --mp3-green-dk:   #2f8b10; /* progress green shadow */
+  --mp3-rate-green: #4d8f22; /* rate icon stroke */
+  --mp3-icon-gray:  #7b7871; /* signal bars / down arrow family */
+
+  background: transparent;
+  font-family: 'Tahoma', 'Segoe UI', Geneva, Verdana, sans-serif;
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.wf-active .gf-title,
+.wf-active .gf-status-cell {
+  font-family: var(--custom-font), 'Tahoma', sans-serif;
+}
+
+.gf-frame {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+}
+
+/* === Top strip: putty chrome + hero header-gradient title bar === */
+.gf-top {
+  flex: 0 0 auto;
+  background: var(--win-bg);
+  border-top: 1px solid var(--mp3-frame);
+  border-left: 1px solid var(--mp3-frame);
+  border-right: 1px solid var(--mp3-frame);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  padding: calc(4px * var(--tb)) calc(4px * var(--tb)) calc(3px * var(--tb));
+}
+
+.gf-titlebar {
+  height: calc(23px * var(--tb));
+  display: flex;
+  align-items: center;
+  gap: calc(6px * var(--tb));
+  padding: 0 calc(8px * var(--tb));
+  background: linear-gradient(#d8d4cd, #c8c4bd);
+  border: 1px solid var(--mp3-line-dark);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.gf-title-icon {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  color: var(--accent);
+}
+.gf-title-icon svg {
+  display: block;
+  width: calc(13px * var(--tb));
+  height: calc(13px * var(--tb));
+}
+
+.gf-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--title-fg);
+  font-size: calc(11px * var(--tb));
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* === Header EQ bars: idle low, one subtle green pulse every ~15s === */
+.gf-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: calc(2px * var(--tb));
+  height: calc(13px * var(--tb));
+  flex: 0 0 auto;
+  padding-right: calc(2px * var(--tb));
+}
+body.no-eq .gf-eq { display: none; }
+
+.gf-eq-bar {
+  width: calc(3px * var(--tb));
+  height: 100%;
+  background: linear-gradient(
+    to bottom,
+    var(--mp3-green-lt) 0%,
+    var(--mp3-green) 55%,
+    var(--mp3-green-dk) 100%
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transform: scaleY(0.22);
+  transform-origin: bottom;
+  animation: gfEq 15s ease-in-out infinite;
+}
+.gf-eq-bar:nth-child(2) { animation-delay: 0.15s; }
+.gf-eq-bar:nth-child(3) { animation-delay: 0.3s; }
+.gf-eq-bar:nth-child(4) { animation-delay: 0.45s; }
+.gf-eq-bar:nth-child(5) { animation-delay: 0.6s; }
+
+@keyframes gfEq {
+  0%        { transform: scaleY(0.22); }
+  2%        { transform: scaleY(0.95); }
+  4%        { transform: scaleY(0.35); }
+  6%        { transform: scaleY(0.8); }
+  8%        { transform: scaleY(0.3); }
+  10%       { transform: scaleY(0.6); }
+  12%, 100% { transform: scaleY(0.22); }
+}
+
+/* === Middle: putty side rails + the transparent game hole === */
+.gf-mid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+}
+
+.gf-edge {
+  flex: 0 0 auto;
+  width: calc(6px * var(--tb));
+  background: var(--win-bg);
+}
+.gf-edge-left  { border-left: 1px solid var(--mp3-frame); }
+.gf-edge-right { border-right: 1px solid var(--mp3-frame); }
+
+/* Hero .inset-panel bevel: light top/left, dark bottom/right —
+   painted on the hole's own edge so the bevel hugs the capture. */
+.gf-hole {
+  flex: 1 1 auto;
+  background: transparent;
+  border-top: 1px solid var(--mp3-bevel-lt);
+  border-left: 1px solid var(--mp3-bevel-lt);
+  border-right: 1px solid var(--mp3-bevel-dk);
+  border-bottom: 1px solid var(--mp3-bevel-dk);
+}
+
+/* === Bottom strip: putty base + optional transfer bar === */
+.gf-bottom {
+  flex: 0 0 auto;
+  background: var(--win-bg);
+  border-left: 1px solid var(--mp3-frame);
+  border-right: 1px solid var(--mp3-frame);
+  border-bottom: 1px solid var(--mp3-frame);
+  padding: calc(3px * var(--tb)) calc(4px * var(--tb)) calc(4px * var(--tb));
+}
+.gf-bottom.no-status { padding: calc(3px * var(--tb)); }
+.gf-bottom.no-status .gf-statusbar { display: none; }
+
+.gf-statusbar {
+  height: calc(21px * var(--tb));
+  display: flex;
+  align-items: center;
+  gap: calc(7px * var(--tb));
+  padding: 0 calc(8px * var(--tb));
+  background: linear-gradient(var(--mp3-status-a), var(--mp3-status-b));
+  border: 1px solid var(--mp3-status-ln);
+  color: var(--mp3-status-fg);
+  font-size: calc(10px * var(--tb));
+  min-width: 0;
+  overflow: hidden;
+}
+
+.gf-status-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(4px * var(--tb));
+  flex: 0 0 auto;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.gf-status-cell:empty { display: none; }
+.gf-status-divider.hidden { display: none; }
+
+.gf-status-divider {
+  flex: 0 0 auto;
+  width: 1px;
+  height: calc(12px * var(--tb));
+  background: var(--mp3-divider);
+}
+
+.gf-status-spring { flex: 1 1 auto; min-width: calc(6px * var(--tb)); }
+
+body.no-ticker .gf-ticker,
+body.no-ticker .gf-status-icons { display: none; }
+
+/* Hero status-rate-icon: little green transfer-graph corner */
+.gf-rate-icon {
+  width: calc(12px * var(--tb));
+  height: calc(12px * var(--tb));
+  position: relative;
+  display: inline-block;
+}
+.gf-rate-icon::before {
+  content: '';
+  position: absolute;
+  left: calc(1px * var(--tb));
+  bottom: calc(1px * var(--tb));
+  width: calc(10px * var(--tb));
+  height: calc(8px * var(--tb));
+  border-left: 2px solid var(--mp3-rate-green);
+  border-bottom: 2px solid var(--mp3-rate-green);
+  transform: skew(-28deg);
+}
+
+.gf-rate-value { font-weight: 700; color: var(--mp3-status-fg); }
+
+/* Hero status icons: dot, up/down arrows, signal bars */
+.gf-status-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(6px * var(--tb));
+  flex: 0 0 auto;
+}
+
+.gf-status-dot {
+  width: calc(9px * var(--tb));
+  height: calc(9px * var(--tb));
+  border-radius: 50%;
+  background: #8a8882;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.gf-status-arrow {
+  position: relative;
+  display: inline-block;
+  width: calc(8px * var(--tb));
+  height: calc(12px * var(--tb));
+}
+.gf-status-arrow.up::before,
+.gf-status-arrow.down::before {
+  content: '';
+  position: absolute;
+  left: calc(1px * var(--tb));
+  border-left: calc(4px * var(--tb)) solid transparent;
+  border-right: calc(4px * var(--tb)) solid transparent;
+}
+.gf-status-arrow.up::before {
+  top: calc(1px * var(--tb));
+  border-bottom: calc(8px * var(--tb)) solid #4c9421;
+}
+.gf-status-arrow.down::before {
+  bottom: calc(1px * var(--tb));
+  border-top: calc(8px * var(--tb)) solid #7c7a74;
+}
+
+.gf-status-bars {
+  width: calc(14px * var(--tb));
+  height: calc(10px * var(--tb));
+  position: relative;
+  display: inline-block;
+}
+.gf-status-bars::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: calc(3px * var(--tb));
+  height: calc(5px * var(--tb));
+  background: var(--mp3-icon-gray);
+  box-shadow:
+    calc(4px * var(--tb)) calc(-2px * var(--tb)) 0 var(--mp3-icon-gray),
+    calc(8px * var(--tb)) calc(-4px * var(--tb)) 0 var(--mp3-icon-gray),
+    calc(12px * var(--tb)) calc(-1px * var(--tb)) 0 var(--mp3-icon-gray);
+}
+
+.gf-status-clock { flex: 0 0 auto; }
+.gf-status-clock:empty { display: none; }
+
+/* === Reduced motion: freeze the EQ at varied static heights === */
+@media (prefers-reduced-motion: reduce) {
+  .gf-eq-bar { animation: none !important; }
+  .gf-eq-bar:nth-child(1) { transform: scaleY(0.5); }
+  .gf-eq-bar:nth-child(2) { transform: scaleY(0.3); }
+  .gf-eq-bar:nth-child(3) { transform: scaleY(0.7); }
+  .gf-eq-bar:nth-child(4) { transform: scaleY(0.4); }
+  .gf-eq-bar:nth-child(5) { transform: scaleY(0.6); }
+}
+
+
+.gf-title{font-size:calc(12px * var(--tb))}.gf-status-cell{flex-shrink:1;min-width:0;text-overflow:ellipsis}.gf-status-clock{flex-shrink:0}
+@media(max-width:600px){.gf-ticker,.gf-status-icons,.gf-div-2{display:none}.gf-statusbar{font-size:12px}.gf-title{font-size:15px}}
+
+/* Stable system-font fallback across OBS/browser hosts. */
+body, body *, .wf-active body, .wf-active body *{font-family:var(--mp3-font,Arial),Helvetica,sans-serif}
+
+.scene-stage *,.alert-stage *,.goal-stage *,.gf-frame *{font-family:var(--mp3-font,Arial),Helvetica,sans-serif}
+
+
+/* Cycle 2: original lime-link client, XP-era chrome. */
+.xp-controls{display:flex;gap:4px;margin-left:auto;flex-shrink:0}.xp-controls i{font-style:normal;width:29px;height:28px;display:grid;place-items:center;background:linear-gradient(#7db9fc,#1765d4);border:1px solid #fff;border-radius:4px;color:white;font:bold 23px Arial;box-shadow:inset 1px 1px 2px #fff8}.xp-controls i:last-child{background:linear-gradient(#f8ac8b,#d63b17)}
+.xp-brand{display:flex!important;align-items:center;gap:10px;margin-left:auto;color:#5a9f12;font:40px Arial;letter-spacing:-2px}.xp-brand>span{line-height:.85}.xp-brand>span>span{font-weight:bold}.xp-brand small{display:block;font:bold 10px Arial;letter-spacing:4px;text-align:right;margin-top:9px;color:#4e6a2d}.xp-mark{display:grid;place-items:center;border-radius:10px;width:47px;height:47px;box-shadow:inset 1px 2px 3px #efffbf,inset -1px -2px 2px #438d13;background:linear-gradient(135deg,#dbff49,#81ce0d 55%,#57a008);color:#fff;font:bold 35px Arial;text-shadow:1px 1px #4e9c0c;letter-spacing:0}
+.xp-menu{height:34px;padding:8px 12px;background:#f0efdf;border-bottom:1px solid #aaa895;color:#20251a;font:18px Arial;white-space:nowrap}
+.xp-toolbar{display:flex;align-items:center;gap:28px;padding:10px 20px;height:82px;background:#eeeddb;border-bottom:2px solid #aaa895;font:23px Arial;color:#293021}.xp-toolbar>span{display:flex;align-items:center;gap:9px}.xp-toolbar>span>i{font-style:normal;display:grid;place-items:center;font:36px Arial;color:#3472a0;text-shadow:1px 1px white}
+
+.gf-titlebar{background:linear-gradient(#52a4ff 0%,#1677ed 10%,#0058dd 48%,#0866e9 85%,#004cc5 100%);color:white;border-color:#0755c7;padding:6px 9px;height:42px}.gf-title{color:white;text-shadow:1px 1px #124c98}.gf-title-icon{color:#bfff38}.gf-edge{background:#0964de;width:3px}.gf-bottom,.gf-statusbar{background:#eeeddb;border-color:#0755c7}.gf-eq{display:none}.gf-top{border-radius:7px 7px 0 0;overflow:hidden}.gf-frame .xp-controls{gap:3px}.gf-frame .xp-controls i{width:25px;height:25px;font-size:21px}
+
+.gf-title{color:var(--title-fg)}.gf-bottom,.gf-statusbar{background:var(--win-bg)}.gf-titlebar{height:calc(28px * var(--tb))}
+@media(prefers-reduced-motion:reduce){.chat-anim{opacity:1!important;transform:none!important}}
+/* Owner-requested branding; hidden until customized. */
+.mp3-custom-logo{display:block;width:100%;height:100%;object-fit:contain}
+.gf-title-icon .mp3-custom-logo{width:calc(13px * var(--tb));height:calc(13px * var(--tb))}
+.mp3-custom-brand{display:flex;align-items:center;gap:8px;min-width:0;padding:6px 12px;background:var(--panel-bg,#eeeddb);color:var(--text-color,#315908);font:bold 14px Arial,sans-serif;border-bottom:1px solid #b5ba9e}
+.mp3-custom-brand .mp3-custom-logo{width:28px;height:28px;flex:0 0 28px}
+.mp3-custom-brand>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.xp-brand>span{max-width:350px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xp-app-title>b,.xp-chat-title>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.xp-chat-tools>b{max-width:65%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xp-chat-tools>b>small{flex-shrink:0}.xp-sidebar section p,.xp-sidebar section h3{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.library-row>div,.library-row>em,.library-row>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+</style><style>html[data-paused=true] *,html[data-paused=true] *::before,html[data-paused=true] *::after{animation-play-state:paused!important}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.001ms!important;animation-iteration-count:1!important;transition-duration:0.001ms!important}}</style><script>
+(() => {
+  const nativeSet=window.setTimeout.bind(window),nativeClear=window.clearTimeout.bind(window);
+  const timers=new Map();let serial=0,paused=false;
+  const realNow=performance.now.bind(performance),realDate=Date.now.bind(Date);let pausedAt=0,pausedTime=0;
+  const offset=()=>pausedTime+(paused?realNow()-pausedAt:0);
+  Date.now=()=>realDate()-offset();
+  Object.defineProperty(performance,'now',{value:()=>realNow()-offset()});
+  function schedule(timer){timer.due=performance.now()+timer.remaining;timer.native=nativeSet(()=>{
+    if(!timers.has(timer.id))return;
+    if(!timer.interval)timers.delete(timer.id);
+    try{if(typeof timer.fn==='function')timer.fn(...timer.args);}finally{
+      if(timer.interval&&timers.has(timer.id)){timer.remaining=timer.delay;if(!paused)schedule(timer);}
+    }
+  },timer.remaining);}
+  function add(fn,delay,args,interval){const timer={id:++serial,fn,delay:Math.max(1,Number(delay)||0),remaining:Math.max(1,Number(delay)||0),args,interval};timers.set(timer.id,timer);if(!paused)schedule(timer);return timer.id;}
+  window.setTimeout=(fn,delay,...args)=>add(fn,delay,args,false);
+  window.setInterval=(fn,delay,...args)=>add(fn,delay,args,true);
+  window.clearTimeout=window.clearInterval=id=>{const timer=timers.get(id);if(timer){nativeClear(timer.native);timers.delete(id);}};
+  window.__senergyClock={
+    later:nativeSet,cancel:nativeClear,
+    clearPending(){timers.forEach(timer=>nativeClear(timer.native));timers.clear();},
+    pause(){if(paused)return;pausedAt=realNow();paused=true;timers.forEach(timer=>{nativeClear(timer.native);timer.remaining=Math.max(1,timer.due-performance.now());});document.documentElement.dataset.paused='true';document.getAnimations().forEach(a=>a.pause());},
+    resume(){if(!paused)return;pausedTime+=realNow()-pausedAt;paused=false;document.documentElement.dataset.paused='false';timers.forEach(schedule);document.getAnimations().forEach(a=>a.play());}
+  };
+  // Offline harness: account APIs and font loaders never contact a service.
+  window.WebFont={load(){}};
+  window.fetch=async()=>({ok:true,status:200,json:async()=>({}),text:async()=>''});
+  window.SE_API={store:{get:async()=>null,set:async()=>null}};
+})();</script></head><body>
+
+<!-- RETRO MP3 — GAME WINDOW FRAME (SE overlay widget)
+     Kit: retro-mp3 · hero: sku-legacy-16-retro-mp3
+     The hero's P2P download-queue window chrome whose client area is a
+     TRANSPARENT HOLE: size this layer over your game/webcam capture and
+     gameplay reads as a file downloading inside an early-2000s MP3
+     sharing client. Frame hugs the layer edges (no auto-fit) — the layer
+     IS the window. Built from putty chrome strips around the transparent
+     center (a child can't punch a hole through a parent's background).
+     Original art only — no P2P client logos, mascots, or trademarks. -->
+<div class="gf-frame">
+  <div class="gf-top">
+    <div class="gf-titlebar">
+      <span class="gf-title-icon" aria-hidden="true">
+        <!-- original 16px pixel double-note icon in the hero's accent green -->
+        <svg viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <rect x="4"  y="2"  width="9" height="2" fill="currentColor"/>
+          <rect x="4"  y="4"  width="2" height="7" fill="currentColor"/>
+          <rect x="11" y="4"  width="2" height="8" fill="currentColor"/>
+          <rect x="2"  y="10" width="4" height="3" fill="currentColor"/>
+          <rect x="9"  y="11" width="4" height="3" fill="currentColor"/>
+        </svg>
+      </span>
+      <span class="gf-title"></span>
+      <span class="xp-controls" aria-hidden="true"><i>−</i><i>□</i><i>×</i></span><span class="gf-eq" aria-hidden="true">
+        <span class="gf-eq-bar"></span>
+        <span class="gf-eq-bar"></span>
+        <span class="gf-eq-bar"></span>
+        <span class="gf-eq-bar"></span>
+        <span class="gf-eq-bar"></span>
+      </span>
+    </div>
+  </div>
+  <div class="gf-mid">
+    <div class="gf-edge gf-edge-left"></div>
+    <div class="gf-hole"></div>
+    <div class="gf-edge gf-edge-right"></div>
+  </div>
+  <div class="gf-bottom">
+    <div class="gf-statusbar">
+      <span class="gf-status-cell gf-seg-downloads"></span>
+      <span class="gf-status-divider gf-div-1" aria-hidden="true"></span>
+      <span class="gf-status-cell gf-seg-commands"></span>
+      <span class="gf-status-divider gf-div-2" aria-hidden="true"></span>
+      <span class="gf-status-cell gf-seg-handle"></span>
+      <span class="gf-status-spring" aria-hidden="true"></span>
+      <span class="gf-status-cell gf-ticker">
+        <span class="gf-rate-icon" aria-hidden="true"></span>
+        <span class="gf-rate-value">0 KB</span>
+        <span class="gf-rate-unit">/ sec</span>
+      </span>
+      <span class="gf-status-icons" aria-hidden="true">
+        <span class="gf-status-dot"></span>
+        <span class="gf-status-arrow up"></span>
+        <span class="gf-status-arrow down"></span>
+        <span class="gf-status-bars"></span>
+      </span>
+      <span class="gf-status-cell gf-status-clock"></span>
+    </div>
+  </div>
+</div>
+<script>// ============================================================
+// RETRO MP3 — GAME WINDOW FRAME (SE overlay) — js.txt
+// Kit: retro-mp3 · hero: sku-legacy-16-retro-mp3
+//
+// Ambient overlay: no events. JS fills the title + transfer-bar
+// segments, toggles the header EQ pulse, runs the fake KB/sec
+// ticker (random walk around a field-driven base, frozen when
+// reduced-motion is on), and ticks the optional clock. Timers
+// bounded and cleared — frames run for hours over a game capture.
+// ============================================================
+
+var seFields = {
+  windowTitle:   'now_playing_{game}.mp3',
+  showEq:        'on',
+  showStatusBar: 'on',
+  segDownloads:  'Downloads: 1,247',
+  segCommands:   '!commands',
+  segHandle:     '@yourhandle',
+  showTicker:    'on',
+  tickerBase:    192,
+  showClock:     'on',
+  clock24h:      'off',
+  titlebarScale: 1.5,
+  fontName:      ''
+};
+
+var clockTimer = null;
+var tickerTimer = null;
+
+function setText(sel, value) {
+  var el = document.querySelector(sel);
+  if (el) el.textContent = value == null ? '' : String(value);
+}
+
+function prefersReducedMotion() {
+  return !!(window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+
+function syncDividers() {
+  var hasDownloads = String(seFields.segDownloads || '').trim() !== '';
+  var hasCommands  = String(seFields.segCommands || '').trim() !== '';
+  var hasHandle    = String(seFields.segHandle || '').trim() !== '';
+  var div1 = document.querySelector('.gf-div-1');
+  var div2 = document.querySelector('.gf-div-2');
+  if (div1) div1.classList.toggle('hidden', !(hasDownloads && hasCommands));
+  if (div2) div2.classList.toggle('hidden', !(hasHandle && (hasCommands || hasDownloads)));
+}
+
+function startTicker() {
+  var el = document.querySelector('.gf-rate-value');
+  if (tickerTimer) { clearInterval(tickerTimer); tickerTimer = null; }
+  if (!el) return;
+  var base = parseInt(seFields.tickerBase, 10);
+  if (isNaN(base) || base < 1) base = 192;
+  el.textContent = base + ' KB';
+  if (seFields.showStatusBar !== 'on' || seFields.showTicker !== 'on') return;
+  if (prefersReducedMotion()) return;
+  tickerTimer = setInterval(function () {
+    // fake transfer rate: bounded random walk around the base speed
+    var rate = Math.round(base * (0.82 + Math.random() * 0.36));
+    el.textContent = rate + ' KB';
+  }, 5000);
+}
+
+function startClock() {
+  var el = document.querySelector('.gf-status-clock');
+  if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
+  if (!el) return;
+  if (seFields.showClock !== 'on' || seFields.showStatusBar !== 'on') {
+    el.textContent = '';
+    return;
+  }
+  function tick() {
+    var d = new Date();
+    var h = d.getHours();
+    var m = ('0' + d.getMinutes()).slice(-2);
+    if (seFields.clock24h === 'on') {
+      el.textContent = ('0' + h).slice(-2) + ':' + m;
+    } else {
+      var ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      el.textContent = h + ':' + m + ' ' + ampm;
+    }
+  }
+  tick();
+  clockTimer = setInterval(tick, 15000);
+}
+
+window.addEventListener('onWidgetLoad', function (obj) {
+  var f = (obj.detail && obj.detail.fieldData) || {};
+  Object.keys(seFields).forEach(function (key) {
+    if (f[key] !== undefined) seFields[key] = f[key];
+  });
+
+  setText('.gf-title', seFields.windowTitle);
+  setText('.gf-seg-downloads', seFields.segDownloads);
+  setText('.gf-seg-commands', seFields.segCommands);
+  setText('.gf-seg-handle', seFields.segHandle);
+  syncDividers();
+
+  if (seFields.showEq !== 'on') document.body.classList.add('no-eq');
+  if (seFields.showTicker !== 'on') document.body.classList.add('no-ticker');
+
+  var bottom = document.querySelector('.gf-bottom');
+  if (bottom && seFields.showStatusBar !== 'on') bottom.classList.add('no-status');
+
+  startTicker();
+  startClock();
+
+  if (seFields.fontName && typeof WebFont !== 'undefined') {
+    WebFont.load({
+      google: { families: [seFields.fontName + ':300,400,500,600,700,800,900'] },
+      active: function () { document.documentElement.classList.add('wf-active'); }
+    });
+  }
+});
+
+
+// FieldData bridge: buyer edits update the rendered theme immediately.
+window.addEventListener('onWidgetLoad',function(e){var f=e.detail&&e.detail.fieldData||{},m={"titlebarScale": ["--tb", ""], "winColor": ["--win-bg", ""], "accentColor": ["--accent", ""], "titleTextColor": ["--title-fg", ""]};
+Object.keys(m).forEach(function(k){if(f[k]!==undefined)document.body.style.setProperty(m[k][0],String(f[k])+m[k][1]);});
+if(f.bgMode){var s=document.querySelector('.scene-stage');if(s)s.style.background=f.bgMode==='transparent'?'transparent':(f.bgColor||'#61766b');document.querySelectorAll('.desk-texture,.desk-glow,.desk-dim').forEach(function(x){x.style.display=f.bgMode==='transparent'?'none':''});}
+});
+
+window.addEventListener('onWidgetLoad',function(e){var f=e.detail&&e.detail.fieldData||{};document.body.style.setProperty('--mp3-font',f.fontName||'Arial');});
+// MP3 kit branding. Empty fields preserve the approved default design.
+(function () {
+  'use strict';
+  var fields = {};
+  var original = new WeakMap();
+  function text(value, fallback) { return value === undefined ? fallback : String(value || ''); }
+  function imageUrl(value) {
+    var url = typeof value === 'string' ? value.trim() : '';
+    return /^https:\/\//i.test(url) || /^data:image\/(png|jpeg|webp|gif);base64,/i.test(url) ? url : '';
+  }
+  function remember(el) { if (el && !original.has(el)) original.set(el, el.innerHTML); }
+  function restore(el) { if (el && original.has(el)) el.innerHTML = original.get(el); }
+  function logo(el, url) {
+    if (!el) return;
+    remember(el); restore(el);
+    if (!url) return;
+    var img = document.createElement('img');
+    img.className = 'mp3-custom-logo'; img.alt = ''; img.src = url;
+    img.addEventListener('error', function () { restore(el); }, {once:true});
+    el.replaceChildren(img);
+  }
+  function set(selector, value) {
+    var el = document.querySelector(selector);
+    if (el && value !== undefined) el.textContent = String(value || '');
+  }
+  function brandRow(parent, before, name, url) {
+    if (!parent) return;
+    var old = parent.querySelector(':scope > .mp3-custom-brand'); if (old) old.remove();
+    if (!name && !url) return;
+    var row = document.createElement('div'); row.className = 'mp3-custom-brand';
+    if (url) { var img = document.createElement('img'); img.src = url; img.alt = ''; img.className = 'mp3-custom-logo'; img.onerror = function(){img.remove();if(!name)row.remove();}; row.appendChild(img); }
+    if (name) { var label = document.createElement('span'); label.textContent = name; label.title = name; row.appendChild(label); }
+    parent.insertBefore(row, before || null);
+  }
+  function apply(scope) {
+    var name = text(fields.brandName, '').trim(), url = imageUrl(fields.brandLogo);
+    if (scope) { var card = scope.querySelector('.event-card'); brandRow(card,card && card.querySelector('.card-frame'),name,url); return; }
+    var wordmark = document.querySelector('.xp-brand > span');
+    if (wordmark) { remember(wordmark); restore(wordmark); if(name){wordmark.textContent=name;wordmark.title=name;} }
+    logo(document.querySelector('.xp-brand > .xp-mark'),url);
+    var sceneTitle = document.querySelector('.xp-app-title > b');
+    if (sceneTitle) { remember(sceneTitle);restore(sceneTitle);if(name)sceneTitle.textContent=name+' · Shared sessions'; }
+    var chatWordmark = document.querySelector('.xp-chat-tools > b');
+    if (chatWordmark) { remember(chatWordmark);restore(chatWordmark);if(name && chatWordmark.firstChild)chatWordmark.firstChild.textContent=name+' ';logo(chatWordmark.querySelector('small'),url); }
+    var chatTitle = document.querySelector('.xp-chat-title > b');
+    if (chatTitle) { remember(chatTitle);restore(chatTitle);if(name)chatTitle.textContent='♫　'+name+' · Chat'; }
+    var classic = document.querySelector('.queue-window');
+    if (classic && !chatTitle) brandRow(classic,classic.querySelector('.queue-header'),name,url);
+    var goal = document.querySelector('.goal-panel');brandRow(goal,goal && goal.querySelector('.goal-body'),name,url);
+    var frameTitle = document.querySelector('.gf-title');
+    if(frameTitle){remember(frameTitle);restore(frameTitle);if(fields.windowTitle!==undefined)frameTitle.textContent=String(fields.windowTitle);if(name)frameTitle.textContent=name+' · '+text(fields.windowTitle,'now_playing.mp3');}
+    logo(document.querySelector('.gf-title-icon'),url);
+    ['media','artist','album'].forEach(function(section,index){
+      var node=document.querySelectorAll('.xp-sidebar section')[index];if(!node)return;
+      if(fields[section+'Heading']!==undefined)node.querySelector('h3').textContent=String(fields[section+'Heading']);
+      node.querySelectorAll('p').forEach(function(row,i){var key=section+'Row'+(i+1);if(fields[key]!==undefined)row.textContent=String(fields[key]);});
+    });
+    set('.library-title',fields.sessionHeading);
+    ['Quality','Name','Status','Type','Bitrate'].forEach(function(label,i){var node=document.querySelectorAll('.library-tabs > *')[i];var key='sessionColumn'+(i+1);if(node && fields[key]!==undefined)node.textContent=String(fields[key]);});
+    document.querySelectorAll('.library > .library-row').forEach(function(row,i){
+      ['strong','div','em','span:nth-last-child(2)','span:last-child'].forEach(function(selector,j){var key='sessionRow'+(i+1)+['Rating','Name','Status','Type','Bitrate'][j];var el=row.querySelector(selector);if(el&&fields[key]!==undefined)el.textContent=String(fields[key]);});
+    });
+    set('.library-footer > span:first-child',fields.sessionFooterLeft);
+    set('.library-footer > span:last-child',fields.sessionFooterRight);
+  }
+  window.addEventListener('onWidgetLoad',function(e){fields=e.detail&&e.detail.fieldData||{};apply();});
+  // Alert cards are created on demand; decorate each card before it is shown.
+  if(typeof buildEventCard==='function'){
+    var buildOriginal=buildEventCard;
+    buildEventCard=function(){var card=buildOriginal.apply(this,arguments);if(card)apply(card);return card;};
+  }
+}());
+</script><script>
+(() => {
+  const fields={"windowTitle":"now_playing.mp3","showEq":"on","showStatusBar":"on","segDownloads":"Stream connected","segCommands":"","segHandle":"","showTicker":"on","tickerBase":192,"showClock":"off","clock24h":"off","titlebarScale":1.5,"winColor":"#eeeddb","accentColor":"#48a91c","titleTextColor":"#ffffff","fontName":"","brandName":"","brandLogo":"","enable7tv":"off","enableBttv":"off","enableFfz":"off","pronouns":"off","autoFade":"off","soundEnabled":"off","showSheen":"off","followSoundUrl":"","subSoundUrl":"","tipSoundUrl":"","cheerSoundUrl":"","raidSoundUrl":""},part="frame",clock=window.__senergyClock;
+  let playing=false,tick=null,settle=null,counter=0,chatIndex=0;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const lines=[['PixelPal','hey everyone!'],['CozyCrew','this layout feels so good'],['NightOwl','one more round?'],['ByteBuddy','one more is always the plan'],['RetroFan','just got here — hi chat!'],['PixelPal','welcome in, we saved you a seat'],['CozyCrew','that was such a close finish'],['NightOwl','I brought snacks for the whole chat'],['ByteBuddy','the corner camera is perfect here'],['RetroFan','ggs! ✨']];
+  function dispatch(listener,event){window.dispatchEvent(new CustomEvent('onEventReceived',{detail:{listener,event}}));}
+  function init(){
+    if(typeof window.loadFontsViaLink==='function')window.loadFontsViaLink=()=>{};
+    window.dispatchEvent(new CustomEvent('onWidgetLoad',{detail:{fieldData:fields,channel:{username:'senergy_demo',id:'local-demo',providerId:'local-demo'},session:{data:{'follower-total':{count:42},'subscriber-total':{count:42}}}}}));
+  }
+  function chat(){const [who,text]=lines[chatIndex++%lines.length];dispatch('message',{data:{displayName:who,nick:who,userId:'demo-'+who,msgId:'canvas-'+(++counter),text,sanitized:'',badges:[],emotes:[]}});}
+  function alert(){dispatch(counter%3===2?'subscriber-latest':'follower-latest',{name:lines[counter%lines.length][0],displayName:lines[counter%lines.length][0],activityId:'canvas-alert-'+(++counter),amount:1});}
+  function goal(){if(typeof window.goalCurrent==='number'&&window.goalCurrent>=50)init();dispatch('follower-latest',{name:lines[counter%lines.length][0],displayName:lines[counter%lines.length][0],activityId:'canvas-goal-'+(++counter)});}
+  function freeze(){
+    // Offscreen iframes can defer their first paint. Settle entry animations so
+    // a paused style picker never presents an apparently empty chat/window.
+    document.getAnimations().forEach(animation=>{const name=animation.animationName||'';if(name&&!/out|blink|cursor/i.test(name)&&Number.isFinite(animation.effect?.getComputedTiming().endTime)){try{animation.finish();}catch{}}});
+    clock.pause();
+  }
+  function pause(){playing=false;clock.cancel(tick);clock.cancel(settle);tick=null;freeze();}
+  function step(){if(part==='chat')chat();else if(part==='alerts')alert();else if(part==='goal')goal();}
+  function queue(){clock.cancel(tick);if(!playing)return;tick=clock.later(()=>{if(!playing)return;step();queue();},part==='alerts'?6800:part==='goal'?2600:2100);}
+  function play(){playing=true;clock.cancel(settle);clock.resume();queue();}
+  function one(action){clock.cancel(settle);clock.resume();if(action==='chat'&&part==='chat')chat();if(action==='alert'&&part==='alerts'){
+    // A paused seed card must not hold new test events behind its frozen timer.
+    clock.clearPending();if(typeof window.resetAlerts==='function')window.resetAlerts();else{window.alertQueue=[];window.isShowing=false;const stage=document.querySelector('.alert-stage');if(stage)stage.replaceChildren();}alert();
+  }if(action==='goal'&&part==='goal')goal();if(!playing)settle=clock.later(freeze,reduced.matches?80:650);}
+  window.addEventListener('message',event=>{
+    if(event.source!==parent||event.data?.type!=='senergy-demo')return;
+    const action=event.data.action;
+    if(action==='play')play();else if(action==='pause')pause();else if(action==='reset')location.reload();else if(['chat','alert','goal'].includes(action))one(action);
+  });
+  reduced.addEventListener('change',pause);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+  init();
+  if(part==='chat')for(let i=0;i<9;i++)chat();
+  else if(part==='alerts')alert();
+  settle=clock.later(()=>{if(!playing)freeze();document.documentElement.dataset.demoReady='true';parent.postMessage({type:'senergy-demo-ready'},'*');},650);
+})();
+</script></body></html>

@@ -1,0 +1,1911 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>Retro MP3 chat · sample preview</title><style>html,body{margin:0;padding:0;width:100%;height:100%;background:transparent;overflow:hidden}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --ui-bg: #d8d5cf;
+  --ui-panel: #ece9e1;
+  --ui-panel-2: #f6f4ef;
+  --ui-line: #b9b5ad;
+  --ui-line-dark: #8b877f;
+  --ui-text: #2f2f2f;
+  --ui-text-soft: #5e5a53;
+  --ui-shadow: rgba(0, 0, 0, 0.14);
+}
+
+body {
+  /* === Standard Fields === */
+  --custom-font:  '';
+  --names-size:   18px;
+  --msg-size:     18px;
+  --names-bold:   700;
+  --msg-bold:     400;
+  --msg-lines:    3;
+
+  /* === Per-Role Colors === */
+  --streamer-color: #b52020;
+  --mod-color:      #157315;
+  --vip-color:      #7a1fa3;
+  --sub-color:      #1958a0;
+  --def-color:      #2f2f2f;
+
+  /* === Colors === */
+  --frame-bg:    #eeeddb;
+  --header-text: #3a3936;
+  --row-even:    #edf3ff;
+  --row-odd:     #ffffff;
+  --text-color:  #2f2f2f;
+  --field-bg:    #fffef5;
+
+  /* === Progress Bar === */
+  --progress-green:       #a4dc26;
+  --progress-green-dark:  #70b914;
+  --progress-green-light: #e2ff82;
+  --button-face:          #e6e2db;
+
+  font-family: 'Tahoma', 'Segoe UI', Geneva, Verdana, sans-serif;
+  font-size: var(--msg-size);
+  background: transparent;
+  color: var(--text-color);
+  height: 100%;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: none;
+}
+
+.wf-active body,
+.wf-active .queue-window,
+.wf-active .se-chat-log {
+  font-family: var(--custom-font), 'Tahoma', sans-serif;
+}
+
+.app-shell {
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+  background: transparent;
+}
+
+.queue-window {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--frame-bg);
+  border: 1px solid #a6a29a;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.75),
+    0 1px 3px var(--ui-shadow);
+  overflow: hidden;
+}
+
+.queue-header {
+  display: grid;
+  grid-template-columns: minmax(170px, 28%) 1fr;
+  min-height: 34px;
+  background: linear-gradient(#d8d4cd, #c8c4bd);
+  border-bottom: 1px solid var(--ui-line-dark);
+  flex-shrink: 0;
+}
+
+.header-col {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  font-weight: 700;
+  color: var(--header-text);
+  font-size: calc(var(--msg-size) * 0.76);
+  text-shadow: 0 1px 0 rgba(255,255,255,0.65);
+}
+
+.user-col {
+  border-right: 1px solid var(--ui-line);
+}
+
+.queue-body {
+  flex: 1;
+  min-height: 0;
+  background: var(--field-bg);
+  overflow: hidden;
+}
+
+.inset-panel {
+  border-top: 1px solid #f9f7f3;
+  border-left: 1px solid #f9f7f3;
+  border-right: 1px solid #a7a39b;
+  border-bottom: 1px solid #a7a39b;
+}
+
+/* === Log Wrapper (fade mask applied via JS class) === */
+
+.log-wrap {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+.log-wrap.mask-fade {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,1) 60px);
+  mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,1) 60px);
+}
+
+.se-chat-log {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+/* === Chat Rows === */
+
+.chat-row {
+  width: 100%;
+}
+
+.chat-row.removing {
+  animation: fadeOut 0.5s ease forwards;
+  pointer-events: none;
+}
+
+.chat-anim {
+  width: 100%;
+}
+
+.chat-anim.slideSide {
+  animation: slideSide 0.25s ease-out forwards;
+}
+
+.chat-anim.slideup {
+  animation: slideUp 0.3s ease-out forwards;
+}
+
+.chat-anim.fadein {
+  opacity: 0;
+  animation: fadeIn 0.4s linear forwards;
+}
+
+.chat-anim.popup {
+  transform: scale(0);
+  transform-origin: 0% 100%;
+  animation: scaleUp 0.25s ease-out forwards;
+}
+
+.chat-anim.instant,
+.chat-anim.none {
+  /* no entry animation */
+}
+
+.chat-line {
+  display: grid;
+  grid-template-columns: minmax(170px, 28%) 1fr;
+  min-height: 42px;
+  border-bottom: 1px solid #d5d1ca;
+}
+
+.chat-row:nth-child(odd) .chat-line {
+  background: var(--row-odd);
+}
+
+.chat-row:nth-child(even) .chat-line {
+  background: var(--row-even);
+}
+
+.cell {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 0 10px;
+}
+
+.user-cell {
+  border-right: 1px solid #d1cdc6;
+}
+
+.message-cell {
+  gap: 12px;
+  flex-wrap: wrap;
+  align-content: center;
+  padding-right: 12px;
+}
+
+.user-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.user-icon-wrap {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.badgesbox {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.badges img {
+  height: 16px;
+  width: auto;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.name {
+  color: var(--def-color);
+  font-size: var(--names-size);
+  font-weight: var(--names-bold);
+  text-transform: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pronouns {
+  font-size: calc(var(--names-size) * 0.85);
+  color: var(--ui-text-soft);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* === Per-Role Name Colors === */
+
+.streamerstyle .name { color: var(--streamer-color); }
+.modstyle .name      { color: var(--mod-color); }
+.vipstyle .name      { color: var(--vip-color); }
+.substyle .name      { color: var(--sub-color); }
+.defaultstyle .name  { color: var(--def-color); }
+
+.message {
+  color: var(--text-color);
+  font-size: var(--msg-size);
+  font-weight: var(--msg-bold);
+  min-width: 0;
+  word-break: break-word;
+  line-height: 1.2;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: var(--msg-lines);
+  -webkit-box-orient: vertical;
+}
+
+.file-icon {
+  position: relative;
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+}
+
+.file-icon.music::before {
+  content: '♫';
+  position: absolute;
+  inset: 0;
+  color: #48a91c;
+  font-size: 15px;
+  line-height: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* === Transfer Panel === */
+
+.transfer-panel {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  padding: 10px 10px 8px;
+  background: linear-gradient(#ddd8d1, #d4d0c8);
+  border-top: 1px solid #b7b3ab;
+  flex-shrink: 0;
+}
+
+.transfer-left {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #ece8e0;
+  padding: 8px 10px;
+}
+
+.transfer-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.transfer-name {
+  font-weight: 700;
+  color: #2f2f2f;
+}
+
+.transfer-stats {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ui-text-soft);
+  white-space: nowrap;
+}
+
+.transfer-stats .percent-text {
+  color: #4d9c1c;
+  font-weight: 700;
+}
+
+.mini-progress-wrap {
+  flex: 1;
+  min-width: 120px;
+}
+
+.mini-progress {
+  height: 14px;
+  border: 1px solid #769766;
+  background: linear-gradient(#edf8e8, #d8ead0);
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,0.9),
+    inset 0 -1px 1px rgba(0,0,0,0.08);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.mini-progress-fill {
+  width: 0%;
+  height: 100%;
+  background:
+    linear-gradient(
+      to bottom,
+      var(--progress-green-light) 0%,
+      var(--progress-green) 55%,
+      var(--progress-green-dark) 100%
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.45),
+    inset 0 -1px 0 rgba(0,0,0,0.12);
+}
+
+/* === Buttons === */
+
+.action-btn {
+  appearance: none;
+  border: 1px solid #8f8b84;
+  background: linear-gradient(#f8f6f1, var(--button-face));
+  color: #2c2c2c;
+  font-family: inherit;
+  font-size: calc(var(--msg-size) * 0.92);
+  line-height: 1;
+  cursor: default;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.9),
+    0 1px 0 rgba(255,255,255,0.5);
+}
+
+.action-btn:active {
+  background: linear-gradient(#d9d4cc, #f0ede7);
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.16);
+}
+
+.stop-row {
+  display: flex;
+  justify-content: center;
+  padding: 2px 10px 10px;
+  background: linear-gradient(#d8d4cd, #d2cec6);
+  flex-shrink: 0;
+}
+
+.stop-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 180px;
+  justify-content: center;
+  padding: 8px 18px;
+}
+
+.stop-square {
+  width: 13px;
+  height: 13px;
+  background: linear-gradient(#eb7f75, #d95046);
+  border: 1px solid #a34842;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.45);
+}
+
+/* === Status Row === */
+
+.status-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+  min-height: 28px;
+  padding: 4px 10px;
+  background: linear-gradient(#cfcac2, #c7c2ba);
+  border-top: 1px solid #b4b0a8;
+  color: #46413b;
+  font-size: calc(var(--msg-size) * 0.76);
+  flex-shrink: 0;
+}
+
+.status-left,
+.status-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.status-divider {
+  width: 1px;
+  height: 14px;
+  background: #9e9991;
+}
+
+.status-rate-icon {
+  width: 12px;
+  height: 12px;
+  position: relative;
+  display: inline-block;
+}
+
+.status-rate-icon::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  bottom: 1px;
+  width: 10px;
+  height: 8px;
+  border-left: 2px solid #4d8f22;
+  border-bottom: 2px solid #4d8f22;
+  transform: skew(-28deg);
+}
+
+.status-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #8a8882;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.4);
+}
+
+.status-arrow {
+  position: relative;
+  display: inline-block;
+  width: 8px;
+  height: 12px;
+}
+
+.status-arrow.up::before,
+.status-arrow.down::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+}
+
+.status-arrow.up::before {
+  top: 1px;
+  border-bottom: 8px solid #4c9421;
+}
+
+.status-arrow.down::before {
+  bottom: 1px;
+  border-top: 8px solid #7c7a74;
+}
+
+.status-bars {
+  width: 14px;
+  height: 10px;
+  position: relative;
+  display: inline-block;
+}
+
+.status-bars::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 3px;
+  height: 5px;
+  background: #7b7871;
+  box-shadow: 4px -2px 0 #7b7871, 8px -4px 0 #7b7871, 12px -1px 0 #7b7871;
+}
+
+/* === Scrollbar === */
+
+::-webkit-scrollbar {
+  width: 15px;
+  background: #d7d3cc;
+}
+
+::-webkit-scrollbar-track {
+  background: linear-gradient(#ece8e0, #dfdad2);
+  border-left: 1px solid #b9b5ad;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(#d7d2ca, #c2bdb5);
+  border: 1px solid #9f9a93;
+  border-radius: 1px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.55);
+}
+
+::-webkit-scrollbar-button {
+  height: 15px;
+  background: linear-gradient(#ece8e0, #d2cdc5);
+  border: 1px solid #a19d95;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.55);
+}
+
+/* === Keyframes === */
+
+@keyframes slideSide {
+  from { opacity: 0; transform: translateX(-10px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes scaleUp {
+  from { transform: scale(0); }
+  to   { transform: scale(1); }
+}
+
+@keyframes fadeOut {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+
+/* === Emotes - Twitch-first pipeline (7TV / BetterTTV / FrankerFaceZ) ======
+   js.txt emits Twitch emotes as <img class="chat-emote twitch-emote"> and
+   third-party emotes as <img class="chat-emote third-party-emote">. ONE
+   --emote-size drives both, so a viewer can never tell which pipeline drew
+   which emote. Override that single variable to re-scale every emote at once.
+   `.emote` / `.emote img` is the legacy StreamElements markup, kept so the
+   sanitized-HTML fallback path still sizes correctly. */
+body {
+  --emote-size: min(calc(var(--msg-size) * 2), 32px);
+}
+
+.chat-emote,
+.emote img,
+img.emote {
+  display: inline-block;
+  height: var(--emote-size);
+  width: auto;
+  vertical-align: middle;
+  image-rendering: auto;
+}
+
+/* === Inline Event Cards — playlist status rows ===
+   Same two-column grid as .chat-line so the user column and the message column
+   stay aligned when an alert lands mid-list. The left cell swaps the music-file
+   icon for a four-bar equaliser in the per-event accent; everything else keeps
+   the player's beige chrome. */
+.event-row {
+  width: 100%;
+}
+
+.event-card {
+  display: grid;
+  grid-template-columns: minmax(170px, 28%) 1fr;
+  min-height: 42px;
+  border-bottom: 1px solid #d5d1ca;
+  border-left: 3px solid var(--event-accent, var(--progress-green, #62c11d));
+  background: var(--row-even, #e9e6e0);
+}
+
+.event-card .cell {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 9px;
+  min-width: 0;
+}
+
+.event-eq {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 13px;
+}
+
+.event-eq i {
+  width: 3px;
+  background: var(--event-accent, var(--progress-green, #62c11d));
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18);
+}
+
+.event-eq i:nth-child(1) { height: 60%; }
+.event-eq i:nth-child(2) { height: 100%; }
+.event-eq i:nth-child(3) { height: 45%; }
+.event-eq i:nth-child(4) { height: 80%; }
+
+.event-icon {
+  color: var(--event-accent, var(--text-color));
+  font-size: calc(var(--names-size) - 2px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.event-text {
+  color: var(--text-color, #2f2f2f);
+  font-size: var(--msg-size);
+  line-height: 1.25;
+  word-break: break-word;
+}
+
+.event-text b { color: var(--event-accent, var(--text-color)); font-weight: 700; }
+.event-text .event-detail { opacity: 0.7; }
+
+
+/* Readable compact transfer queue; preserve the sold chat identity. */
+.queue-header,.chat-line{grid-template-columns:minmax(110px,28%) minmax(0,1fr)}
+.transfer-left{flex-wrap:wrap;gap:8px}.transfer-file{max-width:100%}.transfer-name{overflow:hidden;text-overflow:ellipsis}.mini-progress-wrap{min-width:90px}.status-row{font-size:12px;flex-wrap:wrap}.stop-row{padding:0 10px 8px}.stop-btn{font-size:13px;min-width:140px}
+@media(max-width:520px){.queue-header,.chat-line{grid-template-columns:minmax(100px,31%) minmax(0,1fr)}.cell{padding:8px}.name{font-size:15px}.message{font-size:17px;line-height:1.4}.header-col{font-size:12px}.transfer-panel{padding:8px}.transfer-name,.transfer-stats{font-size:12px}.status-icons,.status-right{display:none}.transfer-left{gap:7px}.mini-progress-wrap{flex-basis:100%}.user-wrap{gap:4px}.pronouns{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Stable system-font fallback across OBS/browser hosts. */
+body, body *, .wf-active body, .wf-active body *{font-family:var(--custom-font,Arial),Helvetica,sans-serif}
+
+
+@media(max-width:520px){.queue-header{display:none}.chat-line{display:flex;flex-direction:column;padding:9px 12px;gap:5px}.user-cell,.message-cell{border:0;padding:0}.user-wrap{max-width:100%;flex-wrap:wrap}.name{font:700 15px var(--custom-font,Arial),Helvetica,sans-serif;white-space:normal;overflow-wrap:anywhere;overflow:visible;text-overflow:clip}.message{font-size:17px;line-height:1.35}.user-icon-wrap{width:14px;flex-basis:14px}.transfer-panel{padding:7px}.transfer-left{padding:6px 8px}.queue-window{border-color:#8b877f}}
+
+@media(max-width:520px){.user-wrap{display:grid;grid-template-columns:14px minmax(0,1fr);align-items:start;gap:6px}.user-icon-wrap{grid-column:1;grid-row:1}.name{grid-column:2;grid-row:1;min-width:0;line-height:1.35}.badgesbox{grid-column:2}.pronouns{display:none}}
+
+/* Fixed source height: messages scroll; transfer controls remain in frame. */
+html,body{height:100%;width:100%;margin:0;overflow:hidden}.app-shell{height:100%;min-height:0}.queue-window{height:100%;min-height:0}.queue-body{flex:1 1 0;min-height:0}.chat-row{flex-shrink:0}.transfer-panel,.stop-row,.status-row{flex-shrink:0}
+
+
+/* Cycle 2: original lime-link client, XP-era chrome. */
+.xp-controls{display:flex;gap:4px;margin-left:auto;flex-shrink:0}.xp-controls i{font-style:normal;width:29px;height:28px;display:grid;place-items:center;background:linear-gradient(#7db9fc,#1765d4);border:1px solid #fff;border-radius:4px;color:white;font:bold 23px Arial;box-shadow:inset 1px 1px 2px #fff8}.xp-controls i:last-child{background:linear-gradient(#f8ac8b,#d63b17)}
+.xp-brand{display:flex!important;align-items:center;gap:10px;margin-left:auto;color:#5a9f12;font:40px Arial;letter-spacing:-2px}.xp-brand>span{line-height:.85}.xp-brand>span>span{font-weight:bold}.xp-brand small{display:block;font:bold 10px Arial;letter-spacing:4px;text-align:right;margin-top:9px;color:#4e6a2d}.xp-mark{display:grid;place-items:center;border-radius:10px;width:47px;height:47px;box-shadow:inset 1px 2px 3px #efffbf,inset -1px -2px 2px #438d13;background:linear-gradient(135deg,#dbff49,#81ce0d 55%,#57a008);color:#fff;font:bold 35px Arial;text-shadow:1px 1px #4e9c0c;letter-spacing:0}
+.xp-menu{height:34px;padding:8px 12px;background:#f0efdf;border-bottom:1px solid #aaa895;color:#20251a;font:18px Arial;white-space:nowrap}
+.xp-toolbar{display:flex;align-items:center;gap:28px;padding:10px 20px;height:82px;background:#eeeddb;border-bottom:2px solid #aaa895;font:23px Arial;color:#293021}.xp-toolbar>span{display:flex;align-items:center;gap:9px}.xp-toolbar>span>i{font-style:normal;display:grid;place-items:center;font:36px Arial;color:#3472a0;text-shadow:1px 1px white}
+
+.queue-window{padding:0;border:2px solid #0755c7;border-radius:7px 7px 0 0;background:#eeeddb;overflow:hidden}.xp-chat-title{height:34px;flex:0 0 34px;display:flex;align-items:center;padding:3px 5px 3px 8px;background:linear-gradient(#52a4ff 0%,#1677ed 10%,#0058dd 48%,#0866e9 85%,#004cc5 100%);font:15px Arial;color:#fff;text-shadow:1px 1px #16458b}.xp-chat-title .xp-controls i{width:22px;height:23px;font-size:19px}.xp-chat-menu{padding:6px 9px;flex:0 0 auto;background:#f0efdf;font:12px Arial;border-bottom:1px solid #c7c7b2}.xp-chat-tools{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;font:13px Arial;background:#eeeddb;border-bottom:1px solid #a0a58d}.xp-chat-tools b{font:bold 23px Arial;color:#5a9815;letter-spacing:-1px}.xp-chat-tools small{display:inline-block;background:#95d621;padding:0 5px;border-radius:4px;color:white}.queue-header{background:linear-gradient(#ffffdc,#e9efaf);color:#343b20}.queue-body{background:#fff}.chat-row:nth-child(odd),.chat-line:nth-child(odd){background:#fff}.chat-row:nth-child(even),.chat-line:nth-child(even){background:#edf3ff}.transfer-panel,.stop-row,.status-row{background:#eeeddb}.transfer-left{background:#fffef5}.mini-progress-fill{background:linear-gradient(#ddff73,#9bd721 50%,#70b415 51%,#a5df30)}
+
+
+.chat-row:nth-child(odd) .chat-line{background:#fff}.chat-row:nth-child(even) .chat-line{background:#edf3ff}.queue-header{flex-shrink:0}.xp-chat-tools{flex-shrink:0}.xp-chat-tools small{font-size:0;padding:0;width:25px;height:25px;vertical-align:middle}.xp-chat-tools small svg{width:25px;height:25px}
+
+
+.queue-body{mask-image:linear-gradient(to bottom,transparent,#000 10px,#000)}.chat-row:nth-child(odd) .chat-line{background:var(--row-odd)}.chat-row:nth-child(even) .chat-line{background:var(--row-even)}.queue-window,.transfer-panel,.stop-row,.status-row{background:var(--frame-bg)}.transfer-left{background:var(--field-bg)}.mini-progress-fill{background:linear-gradient(var(--progress-green-light),var(--progress-green) 50%,var(--progress-green-dark) 51%,var(--progress-green))}
+
+/* Final pass: role badges belong to the filename, including narrow chat. */
+@media(max-width:520px){.user-wrap{grid-template-columns:14px minmax(0,1fr);align-items:start}.badgesbox{display:none}.name{grid-column:2;grid-row:1}.user-wrap:has(.badge){grid-template-columns:14px auto minmax(0,1fr)}.user-wrap:has(.badge) .badgesbox{display:flex;grid-column:2;grid-row:1;align-items:center;margin:2px 0 0;max-width:54px}.user-wrap:has(.badge) .badges{display:flex;gap:3px;flex-wrap:wrap;align-items:center}.user-wrap:has(.badge) .badge{width:16px;height:16px;object-fit:contain;margin:0}.user-wrap:has(.badge) .name{grid-column:3}}
+
+@media(prefers-reduced-motion:reduce){.chat-anim{opacity:1!important;transform:none!important}}
+/* Owner-requested branding; hidden until customized. */
+.mp3-custom-logo{display:block;width:100%;height:100%;object-fit:contain}
+.gf-title-icon .mp3-custom-logo{width:calc(13px * var(--tb));height:calc(13px * var(--tb))}
+.mp3-custom-brand{display:flex;align-items:center;gap:8px;min-width:0;padding:6px 12px;background:var(--panel-bg,#eeeddb);color:var(--text-color,#315908);font:bold 14px Arial,sans-serif;border-bottom:1px solid #b5ba9e}
+.mp3-custom-brand .mp3-custom-logo{width:28px;height:28px;flex:0 0 28px}
+.mp3-custom-brand>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.xp-brand>span{max-width:350px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xp-app-title>b,.xp-chat-title>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.xp-chat-tools>b{max-width:65%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xp-chat-tools>b>small{flex-shrink:0}.xp-sidebar section p,.xp-sidebar section h3{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.library-row>div,.library-row>em,.library-row>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+</style><style>html[data-paused=true] *,html[data-paused=true] *::before,html[data-paused=true] *::after{animation-play-state:paused!important}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.001ms!important;animation-iteration-count:1!important;transition-duration:0.001ms!important}}</style><script>
+(() => {
+  const nativeSet=window.setTimeout.bind(window),nativeClear=window.clearTimeout.bind(window);
+  const timers=new Map();let serial=0,paused=false;
+  const realNow=performance.now.bind(performance),realDate=Date.now.bind(Date);let pausedAt=0,pausedTime=0;
+  const offset=()=>pausedTime+(paused?realNow()-pausedAt:0);
+  Date.now=()=>realDate()-offset();
+  Object.defineProperty(performance,'now',{value:()=>realNow()-offset()});
+  function schedule(timer){timer.due=performance.now()+timer.remaining;timer.native=nativeSet(()=>{
+    if(!timers.has(timer.id))return;
+    if(!timer.interval)timers.delete(timer.id);
+    try{if(typeof timer.fn==='function')timer.fn(...timer.args);}finally{
+      if(timer.interval&&timers.has(timer.id)){timer.remaining=timer.delay;if(!paused)schedule(timer);}
+    }
+  },timer.remaining);}
+  function add(fn,delay,args,interval){const timer={id:++serial,fn,delay:Math.max(1,Number(delay)||0),remaining:Math.max(1,Number(delay)||0),args,interval};timers.set(timer.id,timer);if(!paused)schedule(timer);return timer.id;}
+  window.setTimeout=(fn,delay,...args)=>add(fn,delay,args,false);
+  window.setInterval=(fn,delay,...args)=>add(fn,delay,args,true);
+  window.clearTimeout=window.clearInterval=id=>{const timer=timers.get(id);if(timer){nativeClear(timer.native);timers.delete(id);}};
+  window.__senergyClock={
+    later:nativeSet,cancel:nativeClear,
+    clearPending(){timers.forEach(timer=>nativeClear(timer.native));timers.clear();},
+    pause(){if(paused)return;pausedAt=realNow();paused=true;timers.forEach(timer=>{nativeClear(timer.native);timer.remaining=Math.max(1,timer.due-performance.now());});document.documentElement.dataset.paused='true';document.getAnimations().forEach(a=>a.pause());},
+    resume(){if(!paused)return;pausedTime+=realNow()-pausedAt;paused=false;document.documentElement.dataset.paused='false';timers.forEach(schedule);document.getAnimations().forEach(a=>a.play());}
+  };
+  // Offline harness: account APIs and font loaders never contact a service.
+  window.WebFont={load(){}};
+  window.fetch=async()=>({ok:true,status:200,json:async()=>({}),text:async()=>''});
+  window.SE_API={store:{get:async()=>null,set:async()=>null}};
+})();</script></head><body><!-- Load WebFont Loader -->
+
+
+<!-- BEGIN_CORE_CHAT_LOG_CONTAINER -->
+<div class="app-shell">
+  <div class="queue-window"><div class="xp-chat-title"><b>♫　limeLink · Chat</b><span class="xp-controls" aria-hidden="true"><i>−</i><i>□</i><i>×</i></span></div><div class="xp-chat-menu">File　 View　 Transfers　 Help</div><div class="xp-chat-tools"><span>⌕　Search</span><b>limeLink <small><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 13 L53 28 Q47 58 18 49 Q5 41 12 13Z" fill="#f3ffd4"/><path d="M18 20 L46 30 Q39 50 21 43 Q12 37 18 20Z" fill="#8bcd15"/><path d="M19 22L25 42 M20 24L37 42 M23 26L44 31" stroke="#e7ffb1" stroke-width="2.6"/><path d="M36 13Q49 1 58 11Q48 21 36 13Z" fill="#397c0c"/><path d="M37 14L52 10" stroke="#b7ec4c" stroke-width="2"/></svg></small></b></div>
+    <div class="queue-header">
+      <div class="header-col user-col">User</div>
+      <div class="header-col message-col">Message</div>
+    </div>
+
+    <div class="queue-body inset-panel">
+      <div class="log-wrap">
+        <div class="se-chat-log"></div>
+      </div>
+    </div>
+
+    <div class="transfer-panel">
+      <div class="transfer-left inset-panel">
+        <div class="transfer-file">
+          <span class="file-icon music" aria-hidden="true"></span>
+          <span class="transfer-name" id="queueFileNameDisplay">waiting_for_download.mp3</span>
+        </div>
+
+        <div class="transfer-stats">
+          <span id="queueFileSizeDisplay">3.7 MB</span>
+          <span>|</span>
+          <span class="percent-text" id="queuePercentDisplay">0%</span>
+          <span>|</span>
+          <span id="queueSpeedDisplay">0 KB/sec</span>
+        </div>
+
+        <div class="mini-progress-wrap">
+          <div class="mini-progress">
+            <div class="mini-progress-fill" id="bottomProgressFill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stop-row">
+      <button class="action-btn stop-btn" type="button">
+        <span class="stop-square" aria-hidden="true"></span>
+        <span>Stop Download</span>
+      </button>
+    </div>
+
+    <div class="status-row">
+      <div class="status-left">
+        <span>Downloads: <span id="downloadsValueDisplay">0</span></span>
+        <span class="status-divider"></span>
+        <span>Uploads: <span id="uploadsValueDisplay">0 (0 KB/s)</span></span>
+      </div>
+
+      <div class="status-right">
+        <span class="status-rate-icon" aria-hidden="true"></span>
+        <span id="footerRateDisplay">0 KB</span>
+        <span>/ sec</span>
+        <span class="status-icons">
+          <span class="status-dot"></span>
+          <span class="status-arrow up"></span>
+          <span class="status-arrow down"></span>
+          <span class="status-bars"></span>
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- END_CORE_CHAT_LOG_CONTAINER -->
+<script>// === Helpers ===
+
+function getCssString(name) {
+  var value = getComputedStyle(document.body).getPropertyValue(name).trim();
+  return value.replace(/^['"]|['"]$/g, '');
+}
+
+function removeRowWithFade(row, duration) {
+  if (!row || row.classList.contains('removing')) return;
+  row.classList.add('removing');
+  if (row._autoFadeTimer) {
+    clearTimeout(row._autoFadeTimer);
+    row._autoFadeTimer = null;
+  }
+  setTimeout(function() {
+    if (row && row.parentNode) row.parentNode.removeChild(row);
+  }, duration || 500);
+}
+
+function scheduleAutoFade(row) {
+  if (seFields.autoFade !== 'on') return;
+  if (!row) return;
+  var delay = Math.max(1, parseInt(seFields.autoFadeSeconds, 10) || 30) * 1000;
+  row._autoFadeTimer = setTimeout(function() {
+    removeRowWithFade(row, 500);
+  }, delay);
+}
+
+// === Pronouns ===
+
+var PRONOUNS_API = 'https://pronouns.alejo.io/api';
+var pronounsList = {};
+var pronounsCache = {};
+
+function loadPronounsList() {
+  fetch(PRONOUNS_API + '/pronouns')
+    .then(function(res) { return res.ok ? res.json() : []; })
+    .then(function(data) {
+      data.forEach(function(p) { pronounsList[p.name] = p.display; });
+    })
+    .catch(function() {});
+}
+
+function getUserPronoun(username) {
+  var key = username.toLowerCase();
+  var cached = pronounsCache[key];
+  if (cached && cached.expire > Date.now()) return Promise.resolve(cached.value);
+  return fetch(PRONOUNS_API + '/users/' + key)
+    .then(function(res) { return res.ok ? res.json() : []; })
+    .then(function(data) {
+      var entry = data && data[0];
+      var pronoun = (entry && entry.pronoun_id) ? (pronounsList[entry.pronoun_id] || null) : null;
+      pronounsCache[key] = { value: pronoun, expire: Date.now() + 5 * 60 * 1000 };
+      return pronoun;
+    })
+    .catch(function() {
+      pronounsCache[key] = { value: null, expire: Date.now() + 60 * 1000 };
+      return null;
+    });
+}
+
+// === Role Detection (SE: reads badges[].type array) ===
+
+function getRoleClass(badges) {
+  if (!badges || !badges.length) return 'defaultstyle';
+  for (var i = 0; i < badges.length; i++) {
+    var t = badges[i].type;
+    if (t === 'broadcaster') return 'streamerstyle';
+    if (t === 'moderator')   return 'modstyle';
+    if (t === 'vip')         return 'vipstyle';
+    if (t === 'subscriber')  return 'substyle';
+  }
+  return 'defaultstyle';
+}
+
+// === Message Queue ===
+
+var messageQueue = [];
+var isProcessing = false;
+
+function addToQueue(msg) {
+  messageQueue.push(msg);
+  processQueue();
+}
+
+function processQueue() {
+  if (isProcessing || messageQueue.length === 0) return;
+  isProcessing = true;
+  var msg = messageQueue.shift();
+  displayMessage(msg);
+  isProcessing = false;
+  processQueue();
+}
+
+// === Content Builders ===
+
+function buildBadgesHtml(badges) {
+  var html = '';
+  if (!badges) return html;
+  badges.forEach(function(b) {
+    if (b.url) html += '<img class="badge" src="' + b.url + '">';
+  });
+  return html;
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+// === Third-Party Emotes (7TV / BetterTTV / FrankerFaceZ) ===
+// Global emoteMap: { code -> { url, width, height, animated, provider, isChannel } }.
+// The map is rebuilt end-to-end on every refresh cycle so removed emotes drop
+// out; the previous map keeps serving renders until the new one is ready.
+
+var emoteMap = Object.create(null);
+var THIRD_PARTY_REFRESH_MS  = 15 * 60 * 1000; // borrow milaeshop's "hit on load" cadence but throttle so long streams don't hammer the CDNs
+var THIRD_PARTY_FETCH_MS    = 5000;           // per-provider timeout — a slow CDN can never block message render
+var channelInfo = { login: '', channelId: '', providerId: '' };
+
+// { provider -> priority score }. Higher wins when the same code appears in
+// more than one set. Channel sets always beat global sets regardless of provider.
+var PROVIDER_PRIORITY = { '7tv': 3, 'bttv': 2, 'ffz': 1 };
+
+function fetchJsonWithTimeout(url, timeoutMs) {
+  return new Promise(function(resolve, reject) {
+    var done = false;
+    var t = setTimeout(function() {
+      if (done) return;
+      done = true;
+      reject(new Error('timeout: ' + url));
+    }, timeoutMs);
+    fetch(url).then(function(res) {
+      if (done) return;
+      if (!res.ok) { done = true; clearTimeout(t); return reject(new Error('http ' + res.status + ' ' + url)); }
+      return res.json().then(function(data) {
+        if (done) return;
+        done = true;
+        clearTimeout(t);
+        resolve(data);
+      });
+    }).catch(function(err) {
+      if (done) return;
+      done = true;
+      clearTimeout(t);
+      reject(err);
+    });
+  });
+}
+
+function addEmoteEntry(target, code, entry) {
+  if (!code || !entry || !entry.url) return;
+  var existing = target[code];
+  if (existing) {
+    var existingScore = (existing.isChannel ? 100 : 0) + (PROVIDER_PRIORITY[existing.provider] || 0);
+    var incomingScore = (entry.isChannel   ? 100 : 0) + (PROVIDER_PRIORITY[entry.provider]   || 0);
+    if (existingScore >= incomingScore) return;
+  }
+  target[code] = entry;
+}
+
+// --- 7TV ---
+function parseSevenTvEmotes(setData, isChannel, target) {
+  if (!setData || !Array.isArray(setData.emotes)) return 0;
+  var count = 0;
+  setData.emotes.forEach(function(e) {
+    if (!e || !e.name || !e.data || !e.data.host || !e.data.host.url) return;
+    var base = e.data.host.url;
+    if (base.indexOf('//') === 0) base = 'https:' + base;
+    var pickName = '2x.webp', width, height;
+    if (Array.isArray(e.data.host.files) && e.data.host.files.length) {
+      var webp = e.data.host.files.filter(function(f) { return f && f.format === 'WEBP'; });
+      var pick = null;
+      for (var i = 0; i < webp.length && !pick; i++) if (webp[i].name === '2x.webp') pick = webp[i];
+      if (!pick) for (var j = 0; j < webp.length && !pick; j++) if (webp[j].name === '1x.webp') pick = webp[j];
+      if (!pick && webp.length) pick = webp[0];
+      if (pick) { pickName = pick.name; width = pick.width; height = pick.height; }
+    }
+    addEmoteEntry(target, e.name, {
+      url: base + '/' + pickName,
+      width: width, height: height,
+      animated: !!e.data.animated,
+      provider: '7tv', isChannel: !!isChannel
+    });
+    count++;
+  });
+  return count;
+}
+
+function load7TvInto(target) {
+  var jobs = [];
+  jobs.push(fetchJsonWithTimeout('https://7tv.io/v3/emote-sets/global', THIRD_PARTY_FETCH_MS)
+    .then(function(d) { return parseSevenTvEmotes(d, false, target); })
+    .catch(function() { return 0; }));
+  if (channelInfo.providerId) {
+    jobs.push(fetchJsonWithTimeout('https://7tv.io/v3/users/twitch/' + channelInfo.providerId, THIRD_PARTY_FETCH_MS)
+      .then(function(user) { return parseSevenTvEmotes(user && user.emote_set, true, target); })
+      .catch(function() { return 0; }));
+  }
+  return Promise.all(jobs).then(function(counts) { return counts.reduce(function(a, b) { return a + b; }, 0); });
+}
+
+// --- BetterTTV ---
+function bttvCdnUrl(id) { return 'https://cdn.betterttv.net/emote/' + id + '/2x'; }
+
+function parseBttvEmotes(arr, isChannel, target) {
+  if (!Array.isArray(arr)) return 0;
+  var count = 0;
+  arr.forEach(function(e) {
+    if (!e || !e.code || !e.id) return;
+    addEmoteEntry(target, e.code, {
+      url: bttvCdnUrl(e.id),
+      animated: !!e.animated || e.imageType === 'gif',
+      provider: 'bttv', isChannel: !!isChannel
+    });
+    count++;
+  });
+  return count;
+}
+
+function loadBttvInto(target) {
+  var jobs = [];
+  jobs.push(fetchJsonWithTimeout('https://api.betterttv.net/3/cached/emotes/global', THIRD_PARTY_FETCH_MS)
+    .then(function(d) { return parseBttvEmotes(d, false, target); })
+    .catch(function() { return 0; }));
+  if (channelInfo.providerId) {
+    jobs.push(fetchJsonWithTimeout('https://api.betterttv.net/3/cached/users/twitch/' + channelInfo.providerId, THIRD_PARTY_FETCH_MS)
+      .then(function(d) {
+        if (!d) return 0;
+        return parseBttvEmotes(d.channelEmotes, true, target) + parseBttvEmotes(d.sharedEmotes, true, target);
+      })
+      .catch(function() { return 0; }));
+  }
+  return Promise.all(jobs).then(function(counts) { return counts.reduce(function(a, b) { return a + b; }, 0); });
+}
+
+// --- FrankerFaceZ ---
+function parseFfzSets(setsObj, isChannel, target) {
+  if (!setsObj || typeof setsObj !== 'object') return 0;
+  var count = 0;
+  Object.keys(setsObj).forEach(function(k) {
+    var set = setsObj[k];
+    if (!set || !Array.isArray(set.emoticons)) return;
+    set.emoticons.forEach(function(e) {
+      if (!e || !e.name || !e.urls) return;
+      var url = e.urls['2'] || e.urls['4'] || e.urls['1'];
+      if (!url) return;
+      if (url.indexOf('//') === 0) url = 'https:' + url;
+      addEmoteEntry(target, e.name, {
+        url: url,
+        width: e.width, height: e.height,
+        animated: !!e.animated,
+        provider: 'ffz', isChannel: !!isChannel
+      });
+      count++;
+    });
+  });
+  return count;
+}
+
+function loadFfzInto(target) {
+  var jobs = [];
+  jobs.push(fetchJsonWithTimeout('https://api.frankerfacez.com/v1/set/global', THIRD_PARTY_FETCH_MS)
+    .then(function(d) { return parseFfzSets(d && d.sets, false, target); })
+    .catch(function() { return 0; }));
+  if (channelInfo.providerId) {
+    jobs.push(fetchJsonWithTimeout('https://api.frankerfacez.com/v1/room/id/' + channelInfo.providerId, THIRD_PARTY_FETCH_MS)
+      .then(function(d) { return parseFfzSets(d && d.sets, true, target); })
+      .catch(function() { return 0; }));
+  }
+  return Promise.all(jobs).then(function(counts) { return counts.reduce(function(a, b) { return a + b; }, 0); });
+}
+
+function loadThirdPartyEmotes() {
+  var next = Object.create(null);
+  var jobs = [];
+  if (seFields.enable7tv  !== 'off') jobs.push(load7TvInto(next).then(function(n) { return ['7tv',  n]; }));
+  if (seFields.enableBttv !== 'off') jobs.push(loadBttvInto(next).then(function(n) { return ['bttv', n]; }));
+  if (seFields.enableFfz  !== 'off') jobs.push(loadFfzInto(next).then(function(n) { return ['ffz',  n]; }));
+  if (!jobs.length) { emoteMap = Object.create(null); return; }
+  Promise.all(jobs).then(function(results) {
+    emoteMap = next;
+    try {
+      var line = results.map(function(r) { return r[0] + ':' + r[1]; }).join(', ');
+      console.log('[SE chat] Third-party emotes loaded — ' + line + ' (map size ' + Object.keys(emoteMap).length + ')');
+    } catch (e) { /* console may be sandboxed */ }
+  });
+}
+
+// Fallback only: overlay 3rd-party codes on HTML that ALREADY contains
+// pre-rendered emote <img> tags. Uses a detached DOM and rewrites text nodes
+// only, so Twitch <img> tags, badge URLs and every attribute are untouchable —
+// a token can never be matched inside markup, whatever the attributes contain.
+function renderThirdPartyEmotes(html) {
+  if (!html) return html;
+  var host = document.createElement('div');
+  host.innerHTML = html;
+  var walker = document.createTreeWalker(host, NodeFilter.SHOW_TEXT, null, false);
+  var textNodes = [];
+  var node;
+  while ((node = walker.nextNode())) textNodes.push(node);
+
+  textNodes.forEach(function(tn) {
+    var tokens = String(tn.nodeValue).split(/(\s+)/);
+    var frag = document.createDocumentFragment();
+    var hit = false;
+    tokens.forEach(function(tok) {
+      if (tok === '') return;
+      var e = /^\s+$/.test(tok) ? null : emoteMap[tok];
+      if (e && e.url) {
+        hit = true;
+        frag.appendChild(buildEmoteImg(tok, e.url, e.provider));
+      } else {
+        frag.appendChild(document.createTextNode(tok));
+      }
+    });
+    if (hit && tn.parentNode) tn.parentNode.replaceChild(frag, tn);
+  });
+
+  return host.innerHTML;
+}
+
+function resolveChannelIdentityAndLoad(f) {
+  // emoteChannelOverride accepts a Twitch username OR a numeric user id.
+  // Usernames are resolved to the numeric id through FrankerFaceZ's public
+  // room lookup (no key, no auth) because 7TV and BTTV both need the number.
+  var raw = String((f && f.emoteChannelOverride) || '').trim().replace(/^@/, '');
+
+  function finish() {
+    if (channelInfo.providerId) { loadThirdPartyEmotes(); return; }
+    // No providerId anywhere yet — fall back to the documented SE kappa/v2
+    // lookup (competitor pattern seen in CiariDesigns/NanaGaDesign).
+    if (channelInfo.channelId) {
+      fetchJsonWithTimeout('https://api.streamelements.com/kappa/v2/channels/' + channelInfo.channelId + '/', THIRD_PARTY_FETCH_MS)
+        .then(function(profile) {
+          if (profile && profile.providerId) channelInfo.providerId = String(profile.providerId);
+          loadThirdPartyEmotes();
+        })
+        .catch(function() { loadThirdPartyEmotes(); }); // globals-only fallback
+      return;
+    }
+    loadThirdPartyEmotes(); // globals-only fallback
+  }
+
+  if (!raw) { finish(); return; }
+  if (/^\d+$/.test(raw)) { channelInfo.providerId = raw; loadThirdPartyEmotes(); return; }
+
+  fetchJsonWithTimeout('https://api.frankerfacez.com/v1/room/' + encodeURIComponent(raw.toLowerCase()), THIRD_PARTY_FETCH_MS)
+    .then(function(d) {
+      var id = d && d.room && d.room.twitch_id;
+      if (id) channelInfo.providerId = String(id);
+      finish(); // bad username -> falls through to auto-detect, never to nothing
+    })
+    .catch(function() { finish(); });
+}
+
+// --- Emote <img> factories (one markup, two output shapes) ---------------
+// Twitch emotes get .twitch-emote, third-party get .third-party-emote; both
+// carry .chat-emote so one CSS rule can size every emote identically.
+
+function emoteClassFor(provider) {
+  return 'chat-emote ' + (provider === 'twitch' ? 'twitch-emote' : 'third-party-emote');
+}
+
+function emoteImgHtml(code, url, provider) {
+  var alt = escapeHtml(code);
+  return '<img class="' + emoteClassFor(provider) + '" data-provider="' + escapeHtml(provider)
+       + '" src="' + encodeURI(String(url)) + '" alt="' + alt + '" title="' + alt + '">';
+}
+
+function buildEmoteImg(code, url, provider) {
+  var img = document.createElement('img');
+  img.className = emoteClassFor(provider);
+  img.setAttribute('data-provider', provider);
+  img.src   = url;
+  img.alt   = code;
+  img.title = code;
+  return img;
+}
+
+// --- Twitch / platform-native emotes -------------------------------------
+// Built fresh per message from the documented data.emotes[] payload:
+//   { type, name, id, urls: { '1','2','4' }, start, end }
+// These are the streamer's own sub emotes, bit emotes and Twitch globals —
+// they take absolute priority over every third-party set.
+
+function buildTwitchEmoteMap(emotes) {
+  var m = Object.create(null);
+  if (!emotes || !emotes.length) return m;
+  for (var i = 0; i < emotes.length; i++) {
+    var e = emotes[i];
+    if (!e || !e.name) continue;
+    var url = e.urls ? (e.urls['2'] || e.urls['1'] || e.urls['4']) : e.url;
+    if (url) m[e.name] = url;
+  }
+  return m;
+}
+
+// --- Primary renderer -----------------------------------------------------
+// Whitespace-preserving token pass over the RAW message text.
+// Precedence per token: Twitch native > channel 3rd-party > global 3rd-party >
+// escaped plain text. Nothing reaches innerHTML unescaped unless it matched a
+// known emote name, so this is XSS-safe on its own.
+
+function renderMessageTokens(rawText, twitchEmotes) {
+  var native = buildTwitchEmoteMap(twitchEmotes);
+  var tokens = String(rawText == null ? '' : rawText).split(/(\s+)/);
+  var out = '';
+  for (var i = 0; i < tokens.length; i++) {
+    var tok = tokens[i];
+    if (tok === '') continue;
+    if (/^\s+$/.test(tok)) { out += tok; continue; }
+
+    if (native[tok]) {                       // 1. Twitch — always wins
+      out += emoteImgHtml(tok, native[tok], 'twitch');
+      continue;
+    }
+    var e = emoteMap[tok];                   // 2. 7TV / BTTV / FFZ
+    if (e && e.url) {
+      out += emoteImgHtml(tok, e.url, e.provider);
+      continue;
+    }
+    out += escapeHtml(tok);                  // 3. plain text
+  }
+  return out;
+}
+
+function buildMessageHtml(msg) {
+  msg = msg || {};
+  var hasNative = !!(msg.emotes && msg.emotes.length);
+  var sanitized = msg.sanitized || '';
+
+  // Fallback: a payload with no emotes[] but with pre-rendered emote markup
+  // (some non-Twitch platforms, and any future SE change). Keep that HTML and
+  // overlay third-party codes onto its text nodes only.
+  if (!hasNative && sanitized && sanitized.indexOf('<img') !== -1) {
+    return renderThirdPartyEmotes(sanitized);
+  }
+
+  // Primary: render from raw text so Twitch emotes are OURS to place first.
+  return renderMessageTokens(msg.text, msg.emotes);
+}
+
+// Font loading, layer 2: inject plain Google Fonts stylesheets. Runs
+// unconditionally — css.txt @imports cover the defaults, this covers a
+// custom font choice, and neither depends on the webfont.js script tag
+// surviving SE's HTML handling. For each family we request the bare family
+// (guaranteed to resolve) plus a best-effort weights variant (css2 rejects
+// weight requests a family doesn't have — that link just fails silently).
+function loadFontsViaLink(families) {
+  function addLink(spec) {
+    var link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = 'https://fonts.googleapis.com/css2?family=' + spec + '&display=swap';
+    document.head.appendChild(link);
+  }
+  families.forEach(function(family) {
+    var enc = encodeURIComponent(family.split(':')[0]).replace(/%20/g, '+');
+    addLink(enc);
+    if (family.indexOf(':') !== -1) addLink(enc + ':wght@400;500;600;700');
+  });
+  document.documentElement.classList.add('wf-active');
+}
+
+// === Message Limit ===
+
+function LimitMsg(container) {
+  if (seFields.msgLimit !== 'on') return;
+  var limit = parseInt(seFields.msgLimitAmount, 10) || 8;
+  var rows = container.querySelectorAll('.chat-row:not(.removing)');
+  var over = rows.length - limit;
+  for (var i = 0; i < over; i++) {
+    removeRowWithFade(rows[i], 500);
+  }
+}
+
+// === Display Message ===
+
+function displayMessage(msg) {
+  var container = document.querySelector('.se-chat-log');
+  if (!container) return;
+
+  var roleClass  = getRoleClass(msg.badges);
+  var badgesHtml = (seFields.badgesdisplay !== 'off') ? buildBadgesHtml(msg.badges) : '';
+  var msgHtml    = buildMessageHtml(msg);
+  var nameText   = sanitizeName(msg.username);
+
+  var row = document.createElement('div');
+  row.className    = 'chat-row ' + roleClass;
+  row.dataset.from = msg.username;
+
+  row.innerHTML = [
+    '<div class="chat-anim ' + seFields.anim + '">',
+      '<div class="chat-line">',
+        '<div class="cell user-cell">',
+          '<span class="user-wrap">',
+            '<span class="user-icon-wrap">',
+              '<span class="file-icon music" aria-hidden="true"></span>',
+            '</span>',
+            '<span class="badgesbox"><span class="badges">' + badgesHtml + '</span></span>',
+            '<span class="name">' + escapeHtml(nameText) + '</span>',
+            '<span class="pronouns"></span>',
+          '</span>',
+        '</div>',
+        '<div class="cell message-cell">',
+          '<span class="message">' + msgHtml + '</span>',
+        '</div>',
+      '</div>',
+    '</div>'
+  ].join('');
+
+  container.appendChild(row);
+
+  // Pronouns
+  if (seFields.pronouns === 'on') {
+    getUserPronoun(msg.username).then(function(pronoun) {
+      var el = row.querySelector('.pronouns');
+      if (el) el.textContent = pronoun ? ' (' + pronoun + ')' : '';
+    });
+  }
+
+  // Auto-fade
+  scheduleAutoFade(row);
+
+  // Enforce message limit
+  LimitMsg(container);
+
+  // Update transfer animation with new chatter
+  addLatestChatsToQueue();
+
+  // Scroll to bottom
+  var delay = seFields.smooth === 'nosmooth' ? 0 : 50;
+  setTimeout(function() {
+    container.scrollTop = container.scrollHeight;
+  }, delay);
+}
+
+// === MP3 Transfer Animation ===
+
+function randomInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+var fakeSizes = [
+  '2.9 MB', '3.1 MB', '3.4 MB', '3.7 MB',
+  '4.0 MB', '4.3 MB', '4.8 MB', '5.1 MB'
+];
+
+var MAX_QUEUE = 50;
+var transferTimer = null;
+var downloadQueue = [];
+var downloadedHistory = [];
+var currentTransfer = null;
+
+function sanitizeName(name) {
+  var cleaned = (name || 'user')
+    .replace(/\.mp3$/i, '')
+    .trim();
+  return cleaned ? (cleaned + '.mp3') : 'user.mp3';
+}
+
+function pickRandomSize() {
+  return fakeSizes[randomInt(0, fakeSizes.length - 1)];
+}
+
+function getRowNamesInOrder() {
+  var rows = Array.from(document.querySelectorAll('.chat-row'));
+  return rows
+    .map(function(row) {
+      var nameEl = row.querySelector('.name');
+      return nameEl ? sanitizeName(nameEl.textContent) : null;
+    })
+    .filter(Boolean);
+}
+
+function queueHasName(name) {
+  if (currentTransfer && currentTransfer.name === name) return true;
+  if (downloadQueue.some(function(item) { return item.name === name; })) return true;
+  return false;
+}
+
+function addLatestChatsToQueue() {
+  var orderedNames = getRowNamesInOrder();
+
+  orderedNames.forEach(function(name) {
+    if (!queueHasName(name)) {
+      downloadQueue.push({ name: name, size: pickRandomSize() });
+    }
+  });
+
+  while (downloadQueue.length > MAX_QUEUE) {
+    downloadQueue.shift();
+  }
+}
+
+function setBottomTransfer(name, size, percent, speed) {
+  var fileNameEl = document.getElementById('queueFileNameDisplay');
+  var fileSizeEl = document.getElementById('queueFileSizeDisplay');
+  var percentEl  = document.getElementById('queuePercentDisplay');
+  var speedEl    = document.getElementById('queueSpeedDisplay');
+  var fillEl     = document.getElementById('bottomProgressFill');
+
+  if (fileNameEl) fileNameEl.textContent = name;
+  if (fileSizeEl) fileSizeEl.textContent = size;
+  if (percentEl)  percentEl.textContent  = percent + '%';
+  if (speedEl)    speedEl.textContent    = speed + ' KB/sec';
+  if (fillEl)     fillEl.style.width     = percent + '%';
+}
+
+function setIdleBottomTransfer() {
+  setBottomTransfer('waiting_for_download.mp3', '0.0 MB', 0, 0);
+}
+
+function updateFooter(speed) {
+  var downloadsEl = document.getElementById('downloadsValueDisplay');
+  var uploadsEl   = document.getElementById('uploadsValueDisplay');
+  var rateEl      = document.getElementById('footerRateDisplay');
+
+  if (downloadsEl) downloadsEl.textContent = String(downloadQueue.length);
+  if (uploadsEl)   uploadsEl.textContent   = '0 (0 KB/s)';
+  if (rateEl)      rateEl.textContent      = Math.round(speed) + ' KB';
+}
+
+function startNextDownload() {
+  if (!downloadQueue.length) {
+    currentTransfer = null;
+    setIdleBottomTransfer();
+    updateFooter(0);
+    return;
+  }
+
+  var nextItem = downloadQueue.shift();
+
+  currentTransfer = {
+    name:    nextItem.name,
+    size:    nextItem.size,
+    percent: 0,
+    speed:   randomInt(140, 340)
+  };
+
+  setBottomTransfer(
+    currentTransfer.name,
+    currentTransfer.size,
+    currentTransfer.percent,
+    currentTransfer.speed
+  );
+
+  updateFooter(currentTransfer.speed);
+}
+
+function tickDownload() {
+  addLatestChatsToQueue();
+
+  if (!currentTransfer) {
+    startNextDownload();
+    return;
+  }
+
+  currentTransfer.speed   = Math.max(48, currentTransfer.speed + randomInt(-28, 32));
+  currentTransfer.percent = Math.min(100, currentTransfer.percent + randomInt(2, 6));
+
+  setBottomTransfer(
+    currentTransfer.name,
+    currentTransfer.size,
+    currentTransfer.percent,
+    currentTransfer.speed
+  );
+
+  updateFooter(currentTransfer.speed);
+
+  if (currentTransfer.percent >= 100) {
+    downloadedHistory.push(currentTransfer.name);
+    if (downloadedHistory.length > MAX_QUEUE) {
+      downloadedHistory.shift();
+    }
+
+    currentTransfer = null;
+
+    setTimeout(startNextDownload, 500);
+  }
+}
+
+function ensureTransferLoop() {
+  if (transferTimer) return;
+  transferTimer = setInterval(tickDownload, 700);
+}
+
+// === SE Field Store ===
+
+// === Inline Event Cards (follow / sub / tip / cheer / raid / host) ===
+// Themed to the player: an event is a playlist status row, built on the same
+// two-column grid as a chat row so the columns never jog. Left cell carries a
+// small equaliser bar and the event tag; right cell carries the notice. Copy
+// stays in player language — tracks, albums, the tip jar, listeners queued —
+// which keeps it clear of sku-21-cd-burning-session's burn-log voice.
+
+function eventsEnabled() {
+  return seFields.alertsEnabled !== 'off';
+}
+
+// === Duplicate-Event Guard (REQUIRED) ===
+// The SE editor emulator (and occasionally the live socket) can deliver the
+// same event through more than one dispatch, which renders a single alert
+// twice. Remember recent event keys and skip repeats inside the window.
+// Bounded and pruned - no unbounded growth on long streams.
+
+var recentEvents = [];
+var DEDUP_MS = 4000;
+
+function isDuplicateEvent(listener, data) {
+  data = data || {};
+  var id = data.activityId || data._id || data.id || '';
+  var key = listener + '|' + (id || ((data.displayName || data.name || '') + '|' + (data.amount || '') + '|' + (data.tier || '')));
+  var now = Date.now();
+  while (recentEvents.length && now - recentEvents[0].t > DEDUP_MS) recentEvents.shift();
+  for (var i = 0; i < recentEvents.length; i++) {
+    if (recentEvents[i].k === key) return true;
+  }
+  recentEvents.push({ k: key, t: now });
+  if (recentEvents.length > 40) recentEvents.shift();
+  return false;
+}
+
+function formatAmount(data) {
+  if (data.formattedAmount) return data.formattedAmount;
+  var amt = (data.amount != null) ? data.amount : '';
+  var cur = data.currency || '';
+  if (cur) return amt + ' ' + cur;
+  return '$' + amt;
+}
+
+function tierLabel(tier) {
+  var map = { '1000': '1', '2000': '2', '3000': '3', 'prime': 'Prime' };
+  return map[tier] || '1';
+}
+
+// Returns { accent, icon, text } or null if this event should be skipped.
+function describeEvent(listener, data) {
+  data = data || {};
+  var name = escapeHtml(data.displayName || data.name || data.from || data.username || 'Someone');
+  var sender = escapeHtml(data.sender || '');
+
+  switch (listener) {
+    case 'follower-latest':
+      if (seFields.showFollows === 'off') return null;
+      return { accent: seFields.followColor, icon: 'TRACK ADDED', text: '<b>' + name + '</b> was added to the playlist.' };
+
+    case 'subscriber-latest': {
+      if (seFields.showSubs === 'off') return null;
+      // Gift bombs: SE fires one event per recipient ON TOP OF the bulk
+      // summary event - show only the bulk card, skip the per-recipient spam.
+      if (data.gifted && data.isCommunityGift && !data.bulkGifted) return null;
+      var amount = Number(data.amount) || 1;
+      var tier = tierLabel(data.tier);
+      if (data.bulkGifted && amount > 1) {
+        return { accent: seFields.subColor, icon: 'GIFTED', text: '<b>' + (sender || name) + '</b> gifted <span class="event-detail">' + amount + '</span> albums.' };
+      }
+      if (data.gifted) {
+        return { accent: seFields.subColor, icon: 'GIFTED', text: '<b>' + (sender || 'Someone') + '</b> gifted an album to <b>' + name + '</b>.' };
+      }
+      if (amount > 1) {
+        return { accent: seFields.subColor, icon: 'ON REPEAT', text: '<b>' + name + '</b> hit repeat <span class="event-detail">(' + amount + ' months, Tier ' + tier + ')</span>.' };
+      }
+      return { accent: seFields.subColor, icon: 'FULL ALBUM', text: '<b>' + name + '</b> unlocked the full album <span class="event-detail">(Tier ' + tier + ')</span>.' };
+    }
+
+    case 'tip-latest':
+      if (seFields.showTips === 'off') return null;
+      return { accent: seFields.tipColor, icon: 'TIP JAR', text: '<b>' + name + '</b> dropped <span class="event-detail">' + escapeHtml(formatAmount(data)) + '</span> in the tip jar.' };
+
+    case 'cheer-latest': {
+      if (seFields.showCheers === 'off') return null;
+      var bits = Number(data.amount) || 0;
+      if (bits < (parseInt(seFields.minCheer, 10) || 0)) return null;
+      return { accent: seFields.cheerColor, icon: 'BITS', text: '<b>' + name + '</b> cheered <span class="event-detail">' + bits + ' bits</span>.' };
+    }
+
+    case 'raid-latest': {
+      if (seFields.showRaids === 'off') return null;
+      var raiders = Number(data.amount || data.raiders) || 0;
+      if (raiders < (parseInt(seFields.minRaid, 10) || 0)) return null;
+      return { accent: seFields.raidColor, icon: 'QUEUED', text: '<b>' + name + '</b> queued up <span class="event-detail">' + raiders + '</span> listeners.' };
+    }
+
+    case 'host-latest': {
+      if (seFields.showHosts === 'off') return null;
+      var viewers = Number(data.amount || data.viewers) || 0;
+      return { accent: seFields.raidColor, icon: 'ON AIR', text: '<b>' + name + '</b> is broadcasting to <span class="event-detail">' + viewers + '</span>.' };
+    }
+
+    default:
+      return null;
+  }
+}
+
+function buildEventCard(listener, data) {
+  if (!eventsEnabled()) return;
+  var info = describeEvent(listener, data);
+  if (!info) return;
+
+  var container = document.querySelector('.se-chat-log');
+  if (!container) return;
+
+  var row = document.createElement('div');
+  row.className = 'chat-row event-row';
+  row.setAttribute('data-event', listener);
+
+  row.innerHTML = [
+    '<div class="chat-anim ' + seFields.anim + '">',
+      '<div class="event-card" style="--event-accent: ' + info.accent + '">',
+        '<div class="cell event-tag-cell">',
+          '<span class="event-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>',
+          '<span class="event-icon">' + info.icon + '</span>',
+        '</div>',
+        '<div class="cell event-body-cell">',
+          '<span class="event-text">' + info.text + '</span>',
+        '</div>',
+      '</div>',
+    '</div>'
+  ].join('');
+
+  container.appendChild(row);
+  scheduleAutoFade(row);
+  LimitMsg(container);
+
+  var delay = seFields.smooth === 'nosmooth' ? 0 : 50;
+  setTimeout(function() { container.scrollTop = container.scrollHeight; }, delay);
+}
+
+var seFields = {
+  anim:            'fadein',
+  msgLimit:        'on',
+  msgLimitAmount:  8,
+  badgesdisplay:   'off',
+  pronouns:        'off',
+  smooth:          'blank',
+  msgFade:         'on',
+  autoFade:        'off',
+  autoFadeSeconds: 30,
+  fontName:        '',
+  // Third-party emotes (REQUIRED - keep these wired)
+  enable7tv:       'on',
+  enableBttv:      'on',
+  enableFfz:       'on',
+  emoteChannelOverride: '',
+  // Events (REQUIRED - keep these wired)
+  alertsEnabled:   'on',
+  showFollows:     'on',
+  showSubs:        'on',
+  showTips:        'on',
+  showCheers:      'on',
+  showRaids:       'on',
+  showHosts:       'off',
+  minCheer:        0,
+  minRaid:         0,
+  followColor:     '#157315',
+  subColor:        '#7A1FA3',
+  tipColor:        '#B52020',
+  cheerColor:      '#1958A0',
+  raidColor:       '#A85A00',
+};
+
+// === onWidgetLoad ===
+
+window.addEventListener('onWidgetLoad', function(obj) {
+  var f = obj.detail.fieldData;
+
+  seFields.anim            = f.anim            !== undefined ? f.anim            : seFields.anim;
+  seFields.msgLimit        = f.msgLimit        !== undefined ? f.msgLimit        : seFields.msgLimit;
+  seFields.msgLimitAmount  = f.msgLimitAmount  !== undefined ? f.msgLimitAmount  : seFields.msgLimitAmount;
+  seFields.badgesdisplay   = f.badgesdisplay   !== undefined ? f.badgesdisplay   : seFields.badgesdisplay;
+  seFields.pronouns        = f.pronouns        !== undefined ? f.pronouns        : seFields.pronouns;
+  seFields.smooth          = f.smooth          !== undefined ? f.smooth          : seFields.smooth;
+  seFields.msgFade         = f.msgFade         !== undefined ? f.msgFade         : seFields.msgFade;
+  seFields.autoFade        = f.autoFade        !== undefined ? f.autoFade        : seFields.autoFade;
+  seFields.autoFadeSeconds = f.autoFadeSeconds !== undefined ? f.autoFadeSeconds : seFields.autoFadeSeconds;
+  seFields.fontName        = f.fontName        || '';
+
+  // Third-party emotes
+  seFields.enable7tv            = f.enable7tv            !== undefined ? f.enable7tv            : seFields.enable7tv;
+  seFields.enableBttv           = f.enableBttv           !== undefined ? f.enableBttv           : seFields.enableBttv;
+  seFields.enableFfz            = f.enableFfz            !== undefined ? f.enableFfz            : seFields.enableFfz;
+  seFields.emoteChannelOverride = f.emoteChannelOverride !== undefined ? f.emoteChannelOverride : seFields.emoteChannelOverride;
+
+  // Events
+  seFields.alertsEnabled   = f.alertsEnabled   !== undefined ? f.alertsEnabled   : seFields.alertsEnabled;
+  seFields.showFollows     = f.showFollows     !== undefined ? f.showFollows     : seFields.showFollows;
+  seFields.showSubs        = f.showSubs        !== undefined ? f.showSubs        : seFields.showSubs;
+  seFields.showTips        = f.showTips        !== undefined ? f.showTips        : seFields.showTips;
+  seFields.showCheers      = f.showCheers      !== undefined ? f.showCheers      : seFields.showCheers;
+  seFields.showRaids       = f.showRaids       !== undefined ? f.showRaids       : seFields.showRaids;
+  seFields.showHosts       = f.showHosts       !== undefined ? f.showHosts       : seFields.showHosts;
+  seFields.minCheer        = f.minCheer        !== undefined ? f.minCheer        : seFields.minCheer;
+  seFields.minRaid         = f.minRaid         !== undefined ? f.minRaid         : seFields.minRaid;
+  seFields.followColor     = f.followColor     !== undefined ? f.followColor     : seFields.followColor;
+  seFields.subColor        = f.subColor        !== undefined ? f.subColor        : seFields.subColor;
+  seFields.tipColor        = f.tipColor        !== undefined ? f.tipColor        : seFields.tipColor;
+  seFields.cheerColor      = f.cheerColor      !== undefined ? f.cheerColor      : seFields.cheerColor;
+  seFields.raidColor       = f.raidColor       !== undefined ? f.raidColor       : seFields.raidColor;
+
+  // Font loading
+  if (seFields.fontName) {
+    // Layered font loading: css.txt @imports (layer 1) + link injection
+    // (layer 2) + WebFont when its script tag survived SE's HTML handling
+    // (layer 3). WebFont MUST stay guarded - an unguarded call to a blocked
+    // Google script throws and kills the rest of onWidgetLoad (emotes, fade
+    // mask, pronouns) with it.
+    var families = [seFields.fontName + ':300,400,500,600,700,800,900'];
+    loadFontsViaLink(families);
+    if (typeof WebFont !== 'undefined') {
+      try {
+        WebFont.load({
+          google: { families: families },
+          active: function() { document.documentElement.classList.add('wf-active'); }
+        });
+      } catch (e) { /* layers 1+2 already cover loading */ }
+    }
+  }
+
+  // Fade mask
+  if (seFields.msgFade === 'on') {
+    var wrap = document.querySelector('.log-wrap');
+    if (wrap) wrap.classList.add('mask-fade');
+  }
+
+  // Pronouns preload
+  if (seFields.pronouns === 'on') {
+    loadPronounsList();
+  }
+
+  updateFooter(0);
+  setIdleBottomTransfer();
+  ensureTransferLoop();
+
+  // Third-party emote channel identity (7TV / BTTV / FFZ).
+  // obj.detail.channel.{username,id} are guaranteed; providerId may be absent,
+  // in which case resolveChannelIdentityAndLoad() falls back to the SE
+  // kappa/v2 channel profile for the numeric Twitch id.
+  var chan = (obj.detail && obj.detail.channel) || {};
+  channelInfo.login      = chan.username   ? String(chan.username)   : '';
+  channelInfo.channelId  = chan.id         ? String(chan.id)         : '';
+  channelInfo.providerId = chan.providerId ? String(chan.providerId) : '';
+  resolveChannelIdentityAndLoad(f);
+  setInterval(loadThirdPartyEmotes, THIRD_PARTY_REFRESH_MS);
+});
+
+// === onEventReceived (SE) ===
+
+window.addEventListener('onEventReceived', function(obj) {
+  if (!obj.detail) return;
+  var listener = obj.detail.listener;
+
+  // Alert events -> inline event cards (deduped - see isDuplicateEvent)
+  if (typeof listener === 'string' && listener.indexOf('latest') !== -1) {
+    if (isDuplicateEvent(listener, obj.detail.event)) return;
+    buildEventCard(listener, obj.detail.event);
+    return;
+  }
+
+  if (listener !== 'message') return;
+  var data = obj.detail.event.data;
+  if (!data) return;
+
+  addToQueue({
+    username:  data.displayName || data.nick || '',
+    text:      data.text      || '',
+    sanitized: data.sanitized || '',
+    badges:    data.badges    || [],
+    emotes:    data.emotes    || []
+  });
+});
+
+// MP3 kit branding. Empty fields preserve the approved default design.
+(function () {
+  'use strict';
+  var fields = {};
+  var original = new WeakMap();
+  function text(value, fallback) { return value === undefined ? fallback : String(value || ''); }
+  function imageUrl(value) {
+    var url = typeof value === 'string' ? value.trim() : '';
+    return /^https:\/\//i.test(url) || /^data:image\/(png|jpeg|webp|gif);base64,/i.test(url) ? url : '';
+  }
+  function remember(el) { if (el && !original.has(el)) original.set(el, el.innerHTML); }
+  function restore(el) { if (el && original.has(el)) el.innerHTML = original.get(el); }
+  function logo(el, url) {
+    if (!el) return;
+    remember(el); restore(el);
+    if (!url) return;
+    var img = document.createElement('img');
+    img.className = 'mp3-custom-logo'; img.alt = ''; img.src = url;
+    img.addEventListener('error', function () { restore(el); }, {once:true});
+    el.replaceChildren(img);
+  }
+  function set(selector, value) {
+    var el = document.querySelector(selector);
+    if (el && value !== undefined) el.textContent = String(value || '');
+  }
+  function brandRow(parent, before, name, url) {
+    if (!parent) return;
+    var old = parent.querySelector(':scope > .mp3-custom-brand'); if (old) old.remove();
+    if (!name && !url) return;
+    var row = document.createElement('div'); row.className = 'mp3-custom-brand';
+    if (url) { var img = document.createElement('img'); img.src = url; img.alt = ''; img.className = 'mp3-custom-logo'; img.onerror = function(){img.remove();if(!name)row.remove();}; row.appendChild(img); }
+    if (name) { var label = document.createElement('span'); label.textContent = name; label.title = name; row.appendChild(label); }
+    parent.insertBefore(row, before || null);
+  }
+  function apply(scope) {
+    var name = text(fields.brandName, '').trim(), url = imageUrl(fields.brandLogo);
+    if (scope) { var card = scope.querySelector('.event-card'); brandRow(card,card && card.querySelector('.card-frame'),name,url); return; }
+    var wordmark = document.querySelector('.xp-brand > span');
+    if (wordmark) { remember(wordmark); restore(wordmark); if(name){wordmark.textContent=name;wordmark.title=name;} }
+    logo(document.querySelector('.xp-brand > .xp-mark'),url);
+    var sceneTitle = document.querySelector('.xp-app-title > b');
+    if (sceneTitle) { remember(sceneTitle);restore(sceneTitle);if(name)sceneTitle.textContent=name+' · Shared sessions'; }
+    var chatWordmark = document.querySelector('.xp-chat-tools > b');
+    if (chatWordmark) { remember(chatWordmark);restore(chatWordmark);if(name && chatWordmark.firstChild)chatWordmark.firstChild.textContent=name+' ';logo(chatWordmark.querySelector('small'),url); }
+    var chatTitle = document.querySelector('.xp-chat-title > b');
+    if (chatTitle) { remember(chatTitle);restore(chatTitle);if(name)chatTitle.textContent='♫　'+name+' · Chat'; }
+    var classic = document.querySelector('.queue-window');
+    if (classic && !chatTitle) brandRow(classic,classic.querySelector('.queue-header'),name,url);
+    var goal = document.querySelector('.goal-panel');brandRow(goal,goal && goal.querySelector('.goal-body'),name,url);
+    var frameTitle = document.querySelector('.gf-title');
+    if(frameTitle){remember(frameTitle);restore(frameTitle);if(fields.windowTitle!==undefined)frameTitle.textContent=String(fields.windowTitle);if(name)frameTitle.textContent=name+' · '+text(fields.windowTitle,'now_playing.mp3');}
+    logo(document.querySelector('.gf-title-icon'),url);
+    ['media','artist','album'].forEach(function(section,index){
+      var node=document.querySelectorAll('.xp-sidebar section')[index];if(!node)return;
+      if(fields[section+'Heading']!==undefined)node.querySelector('h3').textContent=String(fields[section+'Heading']);
+      node.querySelectorAll('p').forEach(function(row,i){var key=section+'Row'+(i+1);if(fields[key]!==undefined)row.textContent=String(fields[key]);});
+    });
+    set('.library-title',fields.sessionHeading);
+    ['Quality','Name','Status','Type','Bitrate'].forEach(function(label,i){var node=document.querySelectorAll('.library-tabs > *')[i];var key='sessionColumn'+(i+1);if(node && fields[key]!==undefined)node.textContent=String(fields[key]);});
+    document.querySelectorAll('.library > .library-row').forEach(function(row,i){
+      ['strong','div','em','span:nth-last-child(2)','span:last-child'].forEach(function(selector,j){var key='sessionRow'+(i+1)+['Rating','Name','Status','Type','Bitrate'][j];var el=row.querySelector(selector);if(el&&fields[key]!==undefined)el.textContent=String(fields[key]);});
+    });
+    set('.library-footer > span:first-child',fields.sessionFooterLeft);
+    set('.library-footer > span:last-child',fields.sessionFooterRight);
+  }
+  window.addEventListener('onWidgetLoad',function(e){fields=e.detail&&e.detail.fieldData||{};apply();});
+  // Alert cards are created on demand; decorate each card before it is shown.
+  if(typeof buildEventCard==='function'){
+    var buildOriginal=buildEventCard;
+    buildEventCard=function(){var card=buildOriginal.apply(this,arguments);if(card)apply(card);return card;};
+  }
+}());
+</script><script>
+(() => {
+  const fields={"msgAlign":"end","anim":"fadein","smooth":"blank","msgFade":"on","msgLimit":"on","msgLimitAmount":18,"autoFade":"off","autoFadeSeconds":30,"linesamount":3,"pronouns":"off","badgesdisplay":"off","downloadsLabel":"Downloads","uploadsLabel":"Uploads","uploadsValue":"0 (0 KB/s)","streamercol":"#b52020","modcol":"#157315","vipcol":"#7a1fa3","subcol":"#1958a0","defcol":"#2f2f2f","textColor":"#2f2f2f","fieldBgColor":"#fffef5","frameBgColor":"#eeeddb","headerTextColor":"#3a3936","rowOddColor":"#ffffff","rowEvenColor":"#edf3ff","progressGreenLight":"#e2ff82","progressGreen":"#a4dc26","progressGreenDark":"#70b914","buttonFaceColor":"#e6e2db","fontName":"","namesSize":18,"fontSize":18,"namesBold":"700","msgBold":"400","upper":"none","enable7tv":"off","enableBttv":"off","enableFfz":"off","emoteChannelOverride":"","alertsEnabled":"off","showFollows":"on","showSubs":"on","showTips":"on","showCheers":"on","showRaids":"on","showHosts":"off","minCheer":0,"minRaid":0,"followColor":"#157315","subColor":"#7A1FA3","tipColor":"#B52020","cheerColor":"#1958A0","raidColor":"#A85A00","brandName":"","brandLogo":"","soundEnabled":"off","showClock":"off","showSheen":"off","followSoundUrl":"","subSoundUrl":"","tipSoundUrl":"","cheerSoundUrl":"","raidSoundUrl":"","windowTitle":"Chat.exe","warningName":"RetroStreamer","uiScale":1},part="chat",clock=window.__senergyClock;
+  let playing=false,tick=null,settle=null,counter=0,chatIndex=0;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const lines=[['PixelPal','hey everyone!'],['CozyCrew','this layout feels so good'],['NightOwl','one more round?'],['ByteBuddy','one more is always the plan'],['RetroFan','just got here — hi chat!'],['PixelPal','welcome in, we saved you a seat'],['CozyCrew','that was such a close finish'],['NightOwl','I brought snacks for the whole chat'],['ByteBuddy','the corner camera is perfect here'],['RetroFan','ggs! ✨']];
+  function dispatch(listener,event){window.dispatchEvent(new CustomEvent('onEventReceived',{detail:{listener,event}}));}
+  function init(){
+    if(typeof window.loadFontsViaLink==='function')window.loadFontsViaLink=()=>{};
+    window.dispatchEvent(new CustomEvent('onWidgetLoad',{detail:{fieldData:fields,channel:{username:'senergy_demo',id:'local-demo',providerId:'local-demo'},session:{data:{'follower-total':{count:42},'subscriber-total':{count:42}}}}}));
+  }
+  function chat(){const [who,text]=lines[chatIndex++%lines.length];dispatch('message',{data:{displayName:who,nick:who,userId:'demo-'+who,msgId:'canvas-'+(++counter),text,sanitized:'',badges:[],emotes:[]}});}
+  function alert(){dispatch(counter%3===2?'subscriber-latest':'follower-latest',{name:lines[counter%lines.length][0],displayName:lines[counter%lines.length][0],activityId:'canvas-alert-'+(++counter),amount:1});}
+  function goal(){if(typeof window.goalCurrent==='number'&&window.goalCurrent>=50)init();dispatch('follower-latest',{name:lines[counter%lines.length][0],displayName:lines[counter%lines.length][0],activityId:'canvas-goal-'+(++counter)});}
+  function freeze(){
+    // Offscreen iframes can defer their first paint. Settle entry animations so
+    // a paused style picker never presents an apparently empty chat/window.
+    document.getAnimations().forEach(animation=>{const name=animation.animationName||'';if(name&&!/out|blink|cursor/i.test(name)&&Number.isFinite(animation.effect?.getComputedTiming().endTime)){try{animation.finish();}catch{}}});
+    clock.pause();
+  }
+  function pause(){playing=false;clock.cancel(tick);clock.cancel(settle);tick=null;freeze();}
+  function step(){if(part==='chat')chat();else if(part==='alerts')alert();else if(part==='goal')goal();}
+  function queue(){clock.cancel(tick);if(!playing)return;tick=clock.later(()=>{if(!playing)return;step();queue();},part==='alerts'?6800:part==='goal'?2600:2100);}
+  function play(){playing=true;clock.cancel(settle);clock.resume();queue();}
+  function one(action){clock.cancel(settle);clock.resume();if(action==='chat'&&part==='chat')chat();if(action==='alert'&&part==='alerts'){
+    // A paused seed card must not hold new test events behind its frozen timer.
+    clock.clearPending();if(typeof window.resetAlerts==='function')window.resetAlerts();else{window.alertQueue=[];window.isShowing=false;const stage=document.querySelector('.alert-stage');if(stage)stage.replaceChildren();}alert();
+  }if(action==='goal'&&part==='goal')goal();if(!playing)settle=clock.later(freeze,reduced.matches?80:650);}
+  window.addEventListener('message',event=>{
+    if(event.source!==parent||event.data?.type!=='senergy-demo')return;
+    const action=event.data.action;
+    if(action==='play')play();else if(action==='pause')pause();else if(action==='reset')location.reload();else if(['chat','alert','goal'].includes(action))one(action);
+  });
+  reduced.addEventListener('change',pause);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+  init();
+  if(part==='chat')for(let i=0;i<9;i++)chat();
+  else if(part==='alerts')alert();
+  settle=clock.later(()=>{if(!playing)freeze();document.documentElement.dataset.demoReady='true';parent.postMessage({type:'senergy-demo-ready'},'*');},650);
+})();
+</script></body></html>

@@ -1,0 +1,126 @@
+{
+  "untouchedLabel": "Balanced sidebar \u00b7 edited",
+  "before": {
+    "game": [
+      32,
+      108,
+      1432,
+      805.5,
+      true
+    ],
+    "camera": [
+      1508,
+      64,
+      368,
+      207,
+      true
+    ],
+    "chat": [
+      1496,
+      320,
+      392,
+      652,
+      true
+    ],
+    "alerts": [
+      408,
+      128,
+      680,
+      144,
+      true
+    ],
+    "goal": [
+      408,
+      944,
+      680,
+      96,
+      true
+    ]
+  },
+  "cameraLeft": {
+    "game": [
+      456,
+      108,
+      1432,
+      805.5,
+      true
+    ],
+    "camera": [
+      48,
+      64,
+      368,
+      207,
+      true
+    ],
+    "chat": [
+      1496,
+      320,
+      392,
+      652,
+      true
+    ],
+    "alerts": [
+      408,
+      128,
+      680,
+      144,
+      true
+    ],
+    "goal": [
+      408,
+      944,
+      680,
+      96,
+      true
+    ]
+  },
+  "cameraHidden": {
+    "game": [
+      32,
+      108,
+      1432,
+      805.5,
+      true
+    ],
+    "camera": [
+      48,
+      64,
+      368,
+      207,
+      false
+    ],
+    "chat": [
+      1496,
+      320,
+      392,
+      652,
+      true
+    ],
+    "alerts": [
+      408,
+      128,
+      680,
+      144,
+      true
+    ],
+    "goal": [
+      408,
+      944,
+      680,
+      96,
+      true
+    ]
+  },
+  "closeupCameraPlayBefore": {
+    "outer": "true",
+    "inner": "true",
+    "animation": "running",
+    "time": 0
+  },
+  "closeupCameraPlayAfter": {
+    "outer": "true",
+    "inner": "true",
+    "animation": "running",
+    "time": 699.9679999969144
+  }
+}

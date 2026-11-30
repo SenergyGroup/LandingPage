@@ -1,0 +1,87 @@
+{
+  "cameraAndLabels": [
+    {
+      "domain": "gameplay",
+      "variant": "classic",
+      "cameraActions": true,
+      "undoRedo": true,
+      "unmodifiedAndStyleLabel": true
+    },
+    {
+      "domain": "gameplay",
+      "variant": "square",
+      "cameraActions": true,
+      "undoRedo": true,
+      "unmodifiedAndStyleLabel": true
+    },
+    {
+      "domain": "gameplay",
+      "variant": "top",
+      "cameraActions": true,
+      "undoRedo": true,
+      "unmodifiedAndStyleLabel": true
+    },
+    {
+      "domain": "sidebar",
+      "variant": "classic",
+      "cameraActions": true,
+      "undoRedo": true,
+      "unmodifiedAndStyleLabel": true
+    },
+    {
+      "domain": "sidebar",
+      "variant": "square",
+      "cameraActions": true,
+      "undoRedo": true,
+      "unmodifiedAndStyleLabel": true
+    },
+    {
+      "domain": "sidebar",
+      "variant": "wide",
+      "cameraActions": true,
+      "undoRedo": true,
+      "unmodifiedAndStyleLabel": true
+    },
+    {
+      "domain": "chatting",
+      "variant": "classic",
+      "cameraActions": true,
+      "undoRedo": true,
+      "unmodifiedAndStyleLabel": true
+    },
+    {
+      "domain": "chatting",
+      "variant": "square",
+      "cameraActions": true,
+      "undoRedo": true,
+      "unmodifiedAndStyleLabel": true
+    },
+    {
+      "domain": "chatting",
+      "variant": "full",
+      "cameraActions": true,
+      "undoRedo": true,
+      "unmodifiedAndStyleLabel": true
+    }
+  ],
+  "orientationExportMatches": true,
+  "mobile": [
+    {
+      "width": 320,
+      "pageOverflow": false,
+      "dialogFits": true
+    },
+    {
+      "width": 390,
+      "pageOverflow": false,
+      "dialogFits": true
+    },
+    {
+      "width": 768,
+      "pageOverflow": false,
+      "dialogFits": true
+    }
+  ],
+  "errors": [],
+  "externalRequests": []
+}

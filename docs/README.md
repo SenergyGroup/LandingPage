@@ -382,6 +382,33 @@ the automated checks intentionally do not send messages or create subscribers.
 - Ensure `KIT_API_KEY` and `KIT_FORM_ID` are set to enable confirmation emails.
 - Set `ADMIN_KEY` to enable the commission-request admin view.
 
+## Stream Setup Builder (November 30, 2026)
+
+`/stream-setup` opens the free builder in the shared desktop window manager.
+The desktop icon, Start menu, taskbar and Stream Preview all open the same app.
+Closing the window preserves edits in the current tab; refresh/tab close clears them.
+The builder offers 24 layouts across six categories, five genuine product families,
+the kits' original starting/BRB/ending scenes, and compact/full LimeLink views.
+
+Run `npm run preview` for the local review server. Production uses `node server.js`
+on the existing Render service described above. The owner authorized publication
+on November 30. See [release acceptance and deployment](stream-setup/RELEASE.md).
+Historical [OBS import evidence](stream-setup/README.md), [layout research](stream-setup/LAYOUT-RESEARCH.md)
+and [polish review](stream-setup/POLISH-REVIEW.md) remain available.
+
+Public product previews are fixed offline HTML bundles in `assets/stream-setup-demos`,
+served only by an allowlisted route. They use genuine owned product code with sample
+events, blocked network/audio access and no private runtime URLs. To refresh approved
+product sources, run `node scripts/build-stream-setup-demos.mjs` from the full local
+workspace and commit the generated bundle and manifest. Production does not need
+any parent workspace files or a build-time product source checkout.
+
+OBS downloads contain only native sources, blank Browser Source URLs and geometry.
+They contain no paid runtime/artwork. Customer setup steps, verified Windows/OBS
+version and hardware limitations are in the downloadable setup instructions.
+Builder events are bounded and local; the direct route does not load GA4.
+Existing storefront, claims, email and customer disk configuration are unchanged.
+
 ## Analytics
 
 GA4 (gtag) is included on normal pages via `formatHtml` in `server.js`, except

@@ -1,0 +1,42 @@
+{
+  "preset": "gameplay",
+  "variant": "classic",
+  "camera": "left",
+  "size": "medium",
+  "chat": true,
+  "alerts": true,
+  "goal": false,
+  "frame": true,
+  "boxes": {
+    "camera": {
+      "x": 130,
+      "y": 742,
+      "width": 500,
+      "height": 281
+    },
+    "chat": {
+      "x": 720,
+      "y": 0,
+      "width": 1200,
+      "height": 800,
+      "viewportWidth": 1200,
+      "viewportHeight": 800
+    },
+    "alerts": {
+      "x": 720,
+      "y": 48,
+      "width": 480,
+      "height": 260,
+      "viewportWidth": 480,
+      "viewportHeight": 260
+    },
+    "goal": {
+      "x": 620,
+      "y": 860,
+      "width": 680,
+      "height": 180,
+      "viewportWidth": 680,
+      "viewportHeight": 180
+    }
+  }
+}

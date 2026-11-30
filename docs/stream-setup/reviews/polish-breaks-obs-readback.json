@@ -1,0 +1,285 @@
+{
+  "testedObs": "33.0.3",
+  "platform": "Windows",
+  "method": "UI import, select collection, compare OBS saved readback",
+  "exportSha256": "ff705fd821f03d7f6be99a42efde47e6bdd0bb619490137d6e3eb8c5d0e8d2c6",
+  "scene": "Be right back",
+  "items": 17,
+  "geometryTolerancePixels": 0.02,
+  "geometryAndOrder": "PASS",
+  "visibility": "PASS",
+  "nativeTypes": "PASS",
+  "browserViewports": "PASS",
+  "emptyWidgetUrls": "PASS",
+  "nativeText": "PASS",
+  "globalAudioAbsent": "PASS",
+  "measurements": [
+    {
+      "name": "Background · background",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "bounds": {
+        "x": 1920,
+        "y": 1080
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Guide · game-guide",
+      "type": "color_source",
+      "visible": false,
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "bounds": {
+        "x": 1920,
+        "y": 1080
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Guide label · game",
+      "type": "text_gdiplus",
+      "visible": false,
+      "position": {
+        "x": 16,
+        "y": 16
+      },
+      "bounds": {
+        "x": 1888,
+        "y": 44
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Game · choose your window",
+      "type": "game_capture",
+      "visible": false,
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "bounds": {
+        "x": 1920,
+        "y": 1080
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Guide · camera-guide",
+      "type": "color_source",
+      "visible": false,
+      "position": {
+        "x": 48,
+        "y": 800
+      },
+      "bounds": {
+        "x": 400,
+        "y": 225
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Guide label · camera",
+      "type": "text_gdiplus",
+      "visible": false,
+      "position": {
+        "x": 64,
+        "y": 816
+      },
+      "bounds": {
+        "x": 368,
+        "y": 44
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Camera · choose your device",
+      "type": "dshow_input",
+      "visible": false,
+      "position": {
+        "x": 48,
+        "y": 800
+      },
+      "bounds": {
+        "x": 400,
+        "y": 225
+      },
+      "boundsType": 3,
+      "cropToBounds": true
+    },
+    {
+      "name": "Guide · chat-guide",
+      "type": "color_source",
+      "visible": false,
+      "position": {
+        "x": 1320,
+        "y": 240
+      },
+      "bounds": {
+        "x": 520,
+        "y": 600
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Guide label · chat",
+      "type": "text_gdiplus",
+      "visible": false,
+      "position": {
+        "x": 1336,
+        "y": 256
+      },
+      "bounds": {
+        "x": 488,
+        "y": 44
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "CHAT · paste your live URL",
+      "type": "browser_source",
+      "visible": false,
+      "position": {
+        "x": 1320,
+        "y": 240
+      },
+      "bounds": {
+        "x": 520,
+        "y": 600
+      },
+      "boundsType": 2,
+      "cropToBounds": false,
+      "viewport": {
+        "width": 520,
+        "height": 600
+      }
+    },
+    {
+      "name": "Guide · alerts-guide",
+      "type": "color_source",
+      "visible": false,
+      "position": {
+        "x": 388,
+        "y": 32
+      },
+      "bounds": {
+        "x": 680,
+        "y": 144
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Guide label · alerts",
+      "type": "text_gdiplus",
+      "visible": false,
+      "position": {
+        "x": 404,
+        "y": 48
+      },
+      "bounds": {
+        "x": 648,
+        "y": 44
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "ALERTS · paste your live URL",
+      "type": "browser_source",
+      "visible": false,
+      "position": {
+        "x": 388,
+        "y": 32
+      },
+      "bounds": {
+        "x": 680,
+        "y": 144
+      },
+      "boundsType": 2,
+      "cropToBounds": false,
+      "viewport": {
+        "width": 680,
+        "height": 144
+      }
+    },
+    {
+      "name": "Guide · goal-guide",
+      "type": "color_source",
+      "visible": false,
+      "position": {
+        "x": 388,
+        "y": 944
+      },
+      "bounds": {
+        "x": 680,
+        "y": 96
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Guide label · goal",
+      "type": "text_gdiplus",
+      "visible": false,
+      "position": {
+        "x": 404,
+        "y": 960
+      },
+      "bounds": {
+        "x": 648,
+        "y": 44
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "GOAL · paste your live URL",
+      "type": "browser_source",
+      "visible": false,
+      "position": {
+        "x": 388,
+        "y": 944
+      },
+      "bounds": {
+        "x": 680,
+        "y": 96
+      },
+      "boundsType": 2,
+      "cropToBounds": false,
+      "viewport": {
+        "width": 680,
+        "height": 96
+      }
+    },
+    {
+      "name": "Scene message · edit this text",
+      "type": "text_gdiplus",
+      "visible": true,
+      "position": {
+        "x": 400,
+        "y": 400
+      },
+      "bounds": {
+        "x": 1120,
+        "y": 280
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    }
+  ]
+}

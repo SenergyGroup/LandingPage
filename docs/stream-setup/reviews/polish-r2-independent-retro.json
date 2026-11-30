@@ -1,0 +1,12 @@
+{
+  "dimensions": {
+    "width": 720,
+    "height": 540,
+    "box": {
+      "width": 1280,
+      "height": 960
+    }
+  },
+  "animated": true,
+  "paused": true
+}

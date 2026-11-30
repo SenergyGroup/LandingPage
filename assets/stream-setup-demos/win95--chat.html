@@ -1,0 +1,1455 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>Windows 95 chat · sample preview</title><style>html,body{margin:0;padding:0;width:100%;height:100%;background:transparent;overflow:hidden}
+/* --- UTILITIES & VARIABLES --- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+--win-gray: #c0c0c0;
+--win-gray-light: #dfdfdf;
+--win-gray-dark: #808080;
+--win-black: #000000;
+--win-white: #ffffff;
+/* Dynamic Colors (Applies User Settings) */
+--win-blue: #000080; /* Fallback */
+--win-blue-light: #1084d0; /* Fallback */
+}
+body {
+/*
+Mapping Custom Fields to CSS Variables
+*/
+--custom-title: 'Chat.exe';
+--custom-font: '';
+
+/* Per-Role Name Colors */
+--streamer-color: #AA0000;
+--mod-color: #005C00;
+--vip-color: #660066;
+--sub-color: #00008B;
+--def-color: #000000;
+
+/* Message Layout */
+--msg-lines: 3;
+
+/* Colors and Sizes */
+--title-color: #000080;
+--field-bg: #ffffff;
+--text-color: #000000;
+--names-size: 18px;
+--font-size: 18px;
+
+/* Override standard font logic */
+font-family: 'Tahoma', 'Segoe UI', Geneva, Verdana, sans-serif;
+font-size: var(--font-size);
+background: transparent;
+color: var(--win-black);
+height: 100%;
+overflow: hidden;
+margin: 0;
+padding: 0;
+
+-webkit-font-smoothing: none;
+}
+/* Apply Custom Font to Chat Log if loaded */
+.wf-active body,
+.wf-active .se-chat-log,
+.wf-active .window {
+font-family: var(--custom-font), 'Tahoma', sans-serif;
+}
+/* --- DYNAMIC TITLE REPLACEMENT --- */
+/* This trick uses CSS to replace the text content with the Custom Field Variable */
+.text-label {
+font-size: 0 !important; /* Hide the hardcoded HTML text "Chat.exe" */
+}
+.text-label::after {
+content: var(--custom-title); /* Inject the user's title */
+display: inline-block;
+font-size: 12px; /* Default Title Size */
+white-space: nowrap;
+}
+/* Specific size adjustments */
+.title-bar-text .text-label::after {
+font-size: 12px;
+}
+.active-task .text-label::after {
+font-size: 11px;
+}
+/* --- LAYOUT: DESKTOP CONTAINER --- */
+.desktop {
+display: flex;
+flex-direction: column;
+height: 100%;
+width: 100%;
+padding: 6px;
+padding-bottom: max(6px, env(safe-area-inset-bottom));
+background: transparent;
+}
+/* --- WINDOW FRAME --- */
+.window {
+flex-grow: 1;
+display: flex;
+flex-direction: column;
+background-color: var(--win-gray);
+box-shadow: 1px 1px 0 #000;
+border-top: 2px solid var(--win-gray-light);
+border-left: 2px solid var(--win-gray-light);
+border-right: 2px solid var(--win-black);
+border-bottom: 2px solid var(--win-black);
+
+margin-bottom: 4px;
+min-height: 0;
+}
+/* --- TITLE BAR --- */
+.title-bar {
+background: var(--title-color);
+background-image: linear-gradient(90deg, transparent, rgba(255,255,255, 0.3));
+color: var(--win-white);
+padding: 2px 2px 2px 4px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+height: 22px;
+flex-shrink: 0;
+}
+.title-bar-text {
+font-weight: bold;
+font-size: 12px;
+display: flex;
+align-items: center;
+gap: 4px;
+cursor: default;
+overflow: hidden;
+white-space: nowrap;
+}
+.title-bar-controls {
+display: flex;
+gap: 2px;
+}
+.icon-app {
+display: inline-block;
+width: 16px;
+height: 16px;
+min-width: 16px;
+background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="white" d="M2 2h12v10H2z"/><path fill="gray" d="M3 3h10v8H3z"/><path fill="black" d="M4 4h8v1H4zM4 6h6v1H4zM4 8h4v1H4z"/></svg>') no-repeat center;
+}
+.win-btn {
+width: 16px;
+height: 14px;
+background: var(--win-gray);
+border-top: 1px solid var(--win-white);
+border-left: 1px solid var(--win-white);
+border-right: 1px solid var(--win-black);
+border-bottom: 1px solid var(--win-black);
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 10px;
+line-height: 1;
+color: black;
+}
+.win-btn:active {
+border-top: 1px solid var(--win-black);
+border-left: 1px solid var(--win-black);
+border-right: 1px solid var(--win-white);
+border-bottom: 1px solid var(--win-white);
+transform: translate(1px, 1px);
+}
+.symbol-min { width: 6px; height: 2px; background: black; align-self: flex-end; margin-bottom: 2px; }
+.symbol-max { width: 8px; height: 8px; border-top: 2px solid black; border: 1px solid black; border-top-width: 2px; }
+.symbol-close { font-family: sans-serif; font-weight: bold; margin-left: 1px; }
+/* --- MENU BAR --- */
+.menu-bar {
+display: flex;
+gap: 12px;
+padding: 2px 6px;
+font-size: 12px;
+color: var(--win-black);
+flex-shrink: 0;
+user-select: none;
+}
+.menu-item::first-letter { text-decoration: underline; }
+/* --- WINDOW BODY --- */
+.window-body {
+flex-grow: 1;
+background: var(--field-bg);
+margin: 2px;
+position: relative;
+overflow: hidden;
+border-top: 2px solid var(--win-gray-dark);
+border-left: 2px solid var(--win-gray-dark);
+border-right: 2px solid var(--win-gray-light);
+border-bottom: 2px solid var(--win-gray-light);
+}
+/* --- STATUS BAR --- */
+.status-bar {
+height: 20px;
+padding: 2px 4px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+font-size: 11px;
+color: var(--win-black);
+border-top: 1px solid var(--win-gray-light);
+flex-shrink: 0;
+}
+.status-handle {
+width: 12px;
+height: 12px;
+background: radial-gradient(circle at 2px 2px, var(--win-gray-dark) 1px, transparent 1px);
+background-size: 4px 4px;
+opacity: 0.5;
+}
+/* --- LOG WRAP & FADE MASK --- */
+.log-wrap {
+position: relative;
+height: 100%;
+overflow: hidden;
+}
+.log-wrap.mask-fade {
+-webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 20%);
+mask-image: linear-gradient(to bottom, transparent 0%, black 20%);
+}
+/* --- CHAT LOG --- */
+.se-chat-log {
+width: 100%;
+height: 100%;
+overflow-y: scroll;
+overflow-x: hidden;
+padding: 2px;
+display: flex;
+flex-direction: column;
+justify-content: flex-end;
+}
+.outset-border {
+border-top: 2px solid var(--win-white);
+border-left: 2px solid var(--win-white);
+border-right: 2px solid var(--win-black);
+border-bottom: 2px solid var(--win-black);
+background: var(--win-gray);
+}
+.inset-border {
+border-top: 1px solid var(--win-gray-dark);
+border-left: 1px solid var(--win-gray-dark);
+border-right: 1px solid var(--win-white);
+border-bottom: 1px solid var(--win-white);
+}
+/* --- MESSAGES --- */
+.chat-row {
+margin-bottom: 1px;
+width: 100%;
+}
+.chat-row.removing {
+animation: fadeOut {message_hide_delay}s ease forwards;
+pointer-events: none;
+}
+.chat-line {
+padding: 1px 2px;
+line-height: 1.3;
+display: flex;
+flex-wrap: wrap;
+align-items: baseline;
+}
+.chat-line:hover {
+background-color: var(--win-blue);
+color: var(--win-white) !important;
+}
+.chat-line:hover .name,
+.chat-line:hover .message,
+.chat-line:hover .pronouns,
+.chat-line:hover .separator {
+color: var(--win-white) !important;
+}
+/* --- BADGES --- */
+.badgesbox {
+display: inline;
+}
+.badge {
+height: 12px;
+width: 12px;
+margin-right: 2px;
+vertical-align: middle;
+}
+/* --- USERNAME (per-role colors) --- */
+.name {
+font-weight: 700;
+font-size: var(--names-size);
+text-transform: none;
+}
+.streamerstyle .name { color: var(--streamer-color); }
+.modstyle .name      { color: var(--mod-color); }
+.vipstyle .name      { color: var(--vip-color); }
+.substyle .name      { color: var(--sub-color); }
+.defaultstyle .name  { color: var(--def-color); }
+
+.pronouns {
+font-size: 10px;
+opacity: 0.7;
+margin-left: 2px;
+}
+.separator {
+color: var(--win-black);
+}
+/* --- MESSAGE TEXT --- */
+.message {
+word-wrap: break-word;
+color: var(--text-color);
+font-weight: 400;
+font-size: var(--font-size);
+display: -webkit-box;
+-webkit-box-orient: vertical;
+-webkit-line-clamp: var(--msg-lines);
+overflow: hidden;
+}
+/* --- TASKBAR --- */
+.taskbar {
+height: 28px;
+width: 100%;
+display: flex;
+align-items: center;
+padding: 2px;
+background: var(--win-gray);
+flex-shrink: 0;
+}
+.start-btn {
+height: 20px;
+padding: 0 6px 0 4px;
+display: flex;
+align-items: center;
+gap: 4px;
+font-weight: bold;
+font-style: italic;
+font-size: 11px;
+cursor: default;
+box-shadow: 1px 1px 0 #000;
+}
+.start-btn .icon-win {
+width: 14px;
+height: 14px;
+background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 14"><path fill="black" d="M0 0h14v14H0z"/><path fill="%23FF3300" d="M1 1h5v5H1z"/><path fill="%23339933" d="M7 1h6v5H7z"/><path fill="%230066CC" d="M1 7h5v6H1z"/><path fill="%23FFCC00" d="M7 7h6v6H7z"/></svg>') no-repeat center;
+}
+.taskbar-divider {
+width: 2px;
+height: 20px;
+margin: 0 4px;
+border-left: 1px solid var(--win-gray-dark);
+border-right: 1px solid var(--win-white);
+}
+.active-task {
+flex-grow: 1;
+width: 120px;
+height: 22px;
+background: var(--win-gray-light);
+display: flex;
+align-items: center;
+gap: 4px;
+padding-left: 6px;
+font-weight: bold;
+font-size: 11px;
+border-top: 1px solid var(--win-black);
+border-left: 1px solid var(--win-black);
+border-right: 1px solid var(--win-white);
+border-bottom: 1px solid var(--win-white);
+background-image: linear-gradient(45deg, #ddd 25%, transparent 25%, transparent 75%, #ddd 75%, #ddd),
+                  linear-gradient(45deg, #ddd 25%, transparent 25%, transparent 75%, #ddd 75%, #ddd);
+background-size: 2px 2px;
+background-position: 0 0, 1px 1px;
+}
+.system-tray {
+padding: 0 6px;
+height: 22px;
+display: flex;
+align-items: center;
+gap: 6px;
+background: var(--win-gray);
+margin-left: 4px;
+font-size: 11px;
+}
+.icon-sound {
+display: inline-block;
+width: 12px;
+height: 12px;
+background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12"><path fill="black" d="M1 4h3l3-3v10l-3-3H1V4z"/></svg>') no-repeat center;
+}
+/* --- SCROLLBARS --- */
+::-webkit-scrollbar {
+width: 16px;
+background: var(--win-gray);
+}
+::-webkit-scrollbar-button {
+background-color: var(--win-gray);
+width: 16px; height: 16px;
+border-top: 1px solid var(--win-white); border-left: 1px solid var(--win-white);
+border-right: 1px solid var(--win-black); border-bottom: 1px solid var(--win-black);
+box-shadow: inset 1px 1px 0 #dfdfdf;
+}
+::-webkit-scrollbar-track {
+background: #e0e0e0;
+background-image: linear-gradient(45deg, #fff 25%, transparent 25%, transparent 75%, #fff 75%, #fff),
+linear-gradient(45deg, #fff 25%, transparent 25%, transparent 75%, #fff 75%, #fff);
+background-size: 2px 2px;
+}
+::-webkit-scrollbar-thumb {
+background-color: var(--win-gray);
+border-top: 1px solid var(--win-white); border-left: 1px solid var(--win-white);
+border-right: 1px solid var(--win-black); border-bottom: 1px solid var(--win-black);
+}
+/* --- ENTRY ANIMATIONS --- */
+@keyframes slideSide {
+from { opacity: 0; transform: translateX(-18px); }
+to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes slideup {
+from { opacity: 0; transform: translateY(10px); }
+to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadein {
+from { opacity: 0; }
+to   { opacity: 1; }
+}
+@keyframes popup {
+from { opacity: 0; transform: scale(0.85); }
+to   { opacity: 1; transform: scale(1); }
+}
+.chat-anim.slideSide { animation: slideSide 0.25s ease forwards; }
+.chat-anim.slideup   { animation: slideup 0.25s ease forwards; }
+.chat-anim.fadein    { animation: fadein 0.3s ease forwards; }
+.chat-anim.popup     { animation: popup 0.2s ease forwards; }
+.chat-anim.instant   { animation: none; }
+.chat-anim.none      { animation: none; }
+/* --- EXIT ANIMATION --- */
+@keyframes fadeOut {
+from { opacity: 1; }
+to   { opacity: 0; }
+}
+
+
+/* === Emotes - Twitch-first pipeline (7TV / BetterTTV / FrankerFaceZ) ======
+   js.txt emits Twitch emotes as <img class="chat-emote twitch-emote"> and
+   third-party emotes as <img class="chat-emote third-party-emote">. ONE
+   --emote-size drives both, so a viewer can never tell which pipeline drew
+   which emote. Override that single variable to re-scale every emote at once.
+   `.emote` / `.emote img` is the legacy StreamElements markup, kept so the
+   sanitized-HTML fallback path still sizes correctly. */
+body {
+  --emote-size: min(calc(var(--font-size) * 2), 32px);
+}
+
+.chat-emote,
+.emote img,
+img.emote {
+  display: inline-block;
+  height: var(--emote-size);
+  width: auto;
+  vertical-align: middle;
+  image-rendering: auto;
+}
+
+/* === Inline Event Cards — system messages ===
+   The sunken panel Win95 used for status text: hard 1px bevel (dark top-left,
+   white bottom-right), gray fill, and a raised square carrying the per-event
+   accent. No radius, no shadow, nothing the era could not draw. */
+.event-row {
+  width: 100%;
+  flex: 0 0 auto;
+  padding: 1px 2px;
+}
+
+.event-card {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 5px;
+  background: var(--win-gray, #c0c0c0);
+  border-top: 1px solid var(--win-gray-dark, #808080);
+  border-left: 1px solid var(--win-gray-dark, #808080);
+  border-right: 1px solid var(--win-white, #ffffff);
+  border-bottom: 1px solid var(--win-white, #ffffff);
+  box-shadow: inset 1px 1px 0 var(--win-black, #000000), inset -1px -1px 0 var(--win-gray-light, #dfdfdf);
+}
+
+.event-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  background: var(--event-accent, var(--win-blue, #000080));
+  border-top: 1px solid var(--win-white, #ffffff);
+  border-left: 1px solid var(--win-white, #ffffff);
+  border-right: 1px solid var(--win-black, #000000);
+  border-bottom: 1px solid var(--win-black, #000000);
+  color: var(--win-white, #ffffff);
+  font-size: 11px;
+  font-weight: bold;
+  line-height: 1;
+  user-select: none;
+}
+
+.event-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--win-black, #000000);
+  font-size: var(--font-size);
+  line-height: 1.3;
+  word-wrap: break-word;
+}
+
+.event-text b { color: var(--event-accent, var(--win-blue, #000080)); font-weight: bold; }
+.event-text .event-detail { color: var(--win-gray-dark, #808080); }
+</style><style>html[data-paused=true] *,html[data-paused=true] *::before,html[data-paused=true] *::after{animation-play-state:paused!important}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.001ms!important;animation-iteration-count:1!important;transition-duration:0.001ms!important}}</style><script>
+(() => {
+  const nativeSet=window.setTimeout.bind(window),nativeClear=window.clearTimeout.bind(window);
+  const timers=new Map();let serial=0,paused=false;
+  const realNow=performance.now.bind(performance),realDate=Date.now.bind(Date);let pausedAt=0,pausedTime=0;
+  const offset=()=>pausedTime+(paused?realNow()-pausedAt:0);
+  Date.now=()=>realDate()-offset();
+  Object.defineProperty(performance,'now',{value:()=>realNow()-offset()});
+  function schedule(timer){timer.due=performance.now()+timer.remaining;timer.native=nativeSet(()=>{
+    if(!timers.has(timer.id))return;
+    if(!timer.interval)timers.delete(timer.id);
+    try{if(typeof timer.fn==='function')timer.fn(...timer.args);}finally{
+      if(timer.interval&&timers.has(timer.id)){timer.remaining=timer.delay;if(!paused)schedule(timer);}
+    }
+  },timer.remaining);}
+  function add(fn,delay,args,interval){const timer={id:++serial,fn,delay:Math.max(1,Number(delay)||0),remaining:Math.max(1,Number(delay)||0),args,interval};timers.set(timer.id,timer);if(!paused)schedule(timer);return timer.id;}
+  window.setTimeout=(fn,delay,...args)=>add(fn,delay,args,false);
+  window.setInterval=(fn,delay,...args)=>add(fn,delay,args,true);
+  window.clearTimeout=window.clearInterval=id=>{const timer=timers.get(id);if(timer){nativeClear(timer.native);timers.delete(id);}};
+  window.__senergyClock={
+    later:nativeSet,cancel:nativeClear,
+    clearPending(){timers.forEach(timer=>nativeClear(timer.native));timers.clear();},
+    pause(){if(paused)return;pausedAt=realNow();paused=true;timers.forEach(timer=>{nativeClear(timer.native);timer.remaining=Math.max(1,timer.due-performance.now());});document.documentElement.dataset.paused='true';document.getAnimations().forEach(a=>a.pause());},
+    resume(){if(!paused)return;pausedTime+=realNow()-pausedAt;paused=false;document.documentElement.dataset.paused='false';timers.forEach(schedule);document.getAnimations().forEach(a=>a.play());}
+  };
+  // Offline harness: account APIs and font loaders never contact a service.
+  window.WebFont={load(){}};
+  window.fetch=async()=>({ok:true,status:200,json:async()=>({}),text:async()=>''});
+  window.SE_API={store:{get:async()=>null,set:async()=>null}};
+})();</script></head><body><!-- Load WebFont Loader -->
+
+<div class="desktop">
+<div class="window">
+<!-- Title Bar -->
+<div class="title-bar">
+<div class="title-bar-text">
+<span class="icon-app"></span>
+<span class="text-label">Chat.exe</span>
+</div>
+<div class="title-bar-controls">
+<div class="win-btn small" aria-label="Minimize"><span class="symbol-min"></span></div>
+<div class="win-btn small" aria-label="Maximize"><span class="symbol-max"></span></div>
+<div class="win-btn small close-btn" aria-label="Close"><span class="symbol-close">×</span></div>
+</div>
+</div>
+<!-- Menu Bar -->
+<div class="menu-bar">
+    <span class="menu-item"><u>F</u>ile</span>
+    <span class="menu-item"><u>E</u>dit</span>
+    <span class="menu-item"><u>V</u>iew</span>
+    <span class="menu-item"><u>H</u>elp</span>
+</div>
+
+<!-- Main Content Area -->
+<div class="window-body inset-border">
+    <div class="log-wrap">
+        <div class="se-chat-log"></div>
+    </div>
+</div>
+
+<!-- Status Bar -->
+<div class="status-bar">
+    <div class="status-text">Connected...</div>
+    <div class="status-handle"></div>
+</div>
+</div>
+
+<!-- Taskbar -->
+<div class="taskbar outset-border">
+    <!-- Start Orb -->
+    <div class="start-btn">
+        <span class="icon-win"></span>
+        <b>Start</b>
+    </div>
+
+    <!-- Active Task Item -->
+    <div class="active-task inset-border">
+        <span class="icon-app"></span>
+        <span class="text-label">Chat.exe</span>
+    </div>
+
+    <!-- System Tray -->
+    <div class="system-tray inset-border">
+        <span class="icon-sound"></span>
+        <span id="clock">12:00 PM</span>
+    </div>
+</div>
+</div>
+<script>// ============================================================
+// Legacy Windows 95 Chat — StreamElements variant
+// ============================================================
+
+// === Helpers ===
+
+function getCssString(name) {
+  var value = getComputedStyle(document.body).getPropertyValue(name).trim();
+  return value.replace(/^['"]|['"]$/g, '');
+}
+
+function removeRowWithFade(row, duration) {
+  if (!row || row.classList.contains('removing')) return;
+  row.classList.add('removing');
+  if (row._autoFadeTimer) {
+    clearTimeout(row._autoFadeTimer);
+    row._autoFadeTimer = null;
+  }
+  setTimeout(function() {
+    if (row && row.parentNode) row.parentNode.removeChild(row);
+  }, duration || 500);
+}
+
+function scheduleAutoFade(row) {
+  if (seFields.autoFade !== 'on') return;
+  if (!row) return;
+  var delay = Math.max(1, parseInt(seFields.autoFadeSeconds, 10) || 30) * 1000;
+  row._autoFadeTimer = setTimeout(function() {
+    removeRowWithFade(row, 500);
+  }, delay);
+}
+
+// === Pronouns ===
+
+var PRONOUNS_API = 'https://pronouns.alejo.io/api';
+var pronounsList = {};
+var pronounsCache = {};
+
+function loadPronounsList() {
+  fetch(PRONOUNS_API + '/pronouns')
+    .then(function(res) { return res.ok ? res.json() : []; })
+    .then(function(data) {
+      data.forEach(function(p) { pronounsList[p.name] = p.display; });
+    })
+    .catch(function() {});
+}
+
+function getUserPronoun(username) {
+  var key = username.toLowerCase();
+  var cached = pronounsCache[key];
+  if (cached && cached.expire > Date.now()) return Promise.resolve(cached.value);
+  return fetch(PRONOUNS_API + '/users/' + key)
+    .then(function(res) { return res.ok ? res.json() : []; })
+    .then(function(data) {
+      var entry = data && data[0];
+      var pronoun = (entry && entry.pronoun_id) ? (pronounsList[entry.pronoun_id] || null) : null;
+      pronounsCache[key] = { value: pronoun, expire: Date.now() + 5 * 60 * 1000 };
+      return pronoun;
+    })
+    .catch(function() {
+      pronounsCache[key] = { value: null, expire: Date.now() + 60 * 1000 };
+      return null;
+    });
+}
+
+// === Role Detection (SE: reads badges[].type array) ===
+
+function getRoleClass(badges) {
+  if (!badges || !badges.length) return 'defaultstyle';
+  for (var i = 0; i < badges.length; i++) {
+    var t = badges[i].type;
+    if (t === 'broadcaster') return 'streamerstyle';
+    if (t === 'moderator')   return 'modstyle';
+    if (t === 'vip')         return 'vipstyle';
+    if (t === 'subscriber')  return 'substyle';
+  }
+  return 'defaultstyle';
+}
+
+// === Content Builders ===
+
+function buildBadgesHtml(badges) {
+  var html = '';
+  if (!badges) return html;
+  badges.forEach(function(b) {
+    if (b.url) html += '<img class="badge" src="' + b.url + '">';
+  });
+  return html;
+}
+
+// CRITICAL: Do NOT use SE_API.sanitize() — it is async and returns a Promise.
+// Use data.sanitized from the event payload instead.
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+// === Third-Party Emotes (7TV / BetterTTV / FrankerFaceZ) ===
+// Global emoteMap: { code -> { url, width, height, animated, provider, isChannel } }.
+// The map is rebuilt end-to-end on every refresh cycle so removed emotes drop
+// out; the previous map keeps serving renders until the new one is ready.
+
+var emoteMap = Object.create(null);
+var THIRD_PARTY_REFRESH_MS  = 15 * 60 * 1000; // borrow milaeshop's "hit on load" cadence but throttle so long streams don't hammer the CDNs
+var THIRD_PARTY_FETCH_MS    = 5000;           // per-provider timeout — a slow CDN can never block message render
+var channelInfo = { login: '', channelId: '', providerId: '' };
+
+// { provider -> priority score }. Higher wins when the same code appears in
+// more than one set. Channel sets always beat global sets regardless of provider.
+var PROVIDER_PRIORITY = { '7tv': 3, 'bttv': 2, 'ffz': 1 };
+
+function fetchJsonWithTimeout(url, timeoutMs) {
+  return new Promise(function(resolve, reject) {
+    var done = false;
+    var t = setTimeout(function() {
+      if (done) return;
+      done = true;
+      reject(new Error('timeout: ' + url));
+    }, timeoutMs);
+    fetch(url).then(function(res) {
+      if (done) return;
+      if (!res.ok) { done = true; clearTimeout(t); return reject(new Error('http ' + res.status + ' ' + url)); }
+      return res.json().then(function(data) {
+        if (done) return;
+        done = true;
+        clearTimeout(t);
+        resolve(data);
+      });
+    }).catch(function(err) {
+      if (done) return;
+      done = true;
+      clearTimeout(t);
+      reject(err);
+    });
+  });
+}
+
+function addEmoteEntry(target, code, entry) {
+  if (!code || !entry || !entry.url) return;
+  var existing = target[code];
+  if (existing) {
+    var existingScore = (existing.isChannel ? 100 : 0) + (PROVIDER_PRIORITY[existing.provider] || 0);
+    var incomingScore = (entry.isChannel   ? 100 : 0) + (PROVIDER_PRIORITY[entry.provider]   || 0);
+    if (existingScore >= incomingScore) return;
+  }
+  target[code] = entry;
+}
+
+// --- 7TV ---
+function parseSevenTvEmotes(setData, isChannel, target) {
+  if (!setData || !Array.isArray(setData.emotes)) return 0;
+  var count = 0;
+  setData.emotes.forEach(function(e) {
+    if (!e || !e.name || !e.data || !e.data.host || !e.data.host.url) return;
+    var base = e.data.host.url;
+    if (base.indexOf('//') === 0) base = 'https:' + base;
+    var pickName = '2x.webp', width, height;
+    if (Array.isArray(e.data.host.files) && e.data.host.files.length) {
+      var webp = e.data.host.files.filter(function(f) { return f && f.format === 'WEBP'; });
+      var pick = null;
+      for (var i = 0; i < webp.length && !pick; i++) if (webp[i].name === '2x.webp') pick = webp[i];
+      if (!pick) for (var j = 0; j < webp.length && !pick; j++) if (webp[j].name === '1x.webp') pick = webp[j];
+      if (!pick && webp.length) pick = webp[0];
+      if (pick) { pickName = pick.name; width = pick.width; height = pick.height; }
+    }
+    addEmoteEntry(target, e.name, {
+      url: base + '/' + pickName,
+      width: width, height: height,
+      animated: !!e.data.animated,
+      provider: '7tv', isChannel: !!isChannel
+    });
+    count++;
+  });
+  return count;
+}
+
+function load7TvInto(target) {
+  var jobs = [];
+  jobs.push(fetchJsonWithTimeout('https://7tv.io/v3/emote-sets/global', THIRD_PARTY_FETCH_MS)
+    .then(function(d) { return parseSevenTvEmotes(d, false, target); })
+    .catch(function() { return 0; }));
+  if (channelInfo.providerId) {
+    jobs.push(fetchJsonWithTimeout('https://7tv.io/v3/users/twitch/' + channelInfo.providerId, THIRD_PARTY_FETCH_MS)
+      .then(function(user) { return parseSevenTvEmotes(user && user.emote_set, true, target); })
+      .catch(function() { return 0; }));
+  }
+  return Promise.all(jobs).then(function(counts) { return counts.reduce(function(a, b) { return a + b; }, 0); });
+}
+
+// --- BetterTTV ---
+function bttvCdnUrl(id) { return 'https://cdn.betterttv.net/emote/' + id + '/2x'; }
+
+function parseBttvEmotes(arr, isChannel, target) {
+  if (!Array.isArray(arr)) return 0;
+  var count = 0;
+  arr.forEach(function(e) {
+    if (!e || !e.code || !e.id) return;
+    addEmoteEntry(target, e.code, {
+      url: bttvCdnUrl(e.id),
+      animated: !!e.animated || e.imageType === 'gif',
+      provider: 'bttv', isChannel: !!isChannel
+    });
+    count++;
+  });
+  return count;
+}
+
+function loadBttvInto(target) {
+  var jobs = [];
+  jobs.push(fetchJsonWithTimeout('https://api.betterttv.net/3/cached/emotes/global', THIRD_PARTY_FETCH_MS)
+    .then(function(d) { return parseBttvEmotes(d, false, target); })
+    .catch(function() { return 0; }));
+  if (channelInfo.providerId) {
+    jobs.push(fetchJsonWithTimeout('https://api.betterttv.net/3/cached/users/twitch/' + channelInfo.providerId, THIRD_PARTY_FETCH_MS)
+      .then(function(d) {
+        if (!d) return 0;
+        return parseBttvEmotes(d.channelEmotes, true, target) + parseBttvEmotes(d.sharedEmotes, true, target);
+      })
+      .catch(function() { return 0; }));
+  }
+  return Promise.all(jobs).then(function(counts) { return counts.reduce(function(a, b) { return a + b; }, 0); });
+}
+
+// --- FrankerFaceZ ---
+function parseFfzSets(setsObj, isChannel, target) {
+  if (!setsObj || typeof setsObj !== 'object') return 0;
+  var count = 0;
+  Object.keys(setsObj).forEach(function(k) {
+    var set = setsObj[k];
+    if (!set || !Array.isArray(set.emoticons)) return;
+    set.emoticons.forEach(function(e) {
+      if (!e || !e.name || !e.urls) return;
+      var url = e.urls['2'] || e.urls['4'] || e.urls['1'];
+      if (!url) return;
+      if (url.indexOf('//') === 0) url = 'https:' + url;
+      addEmoteEntry(target, e.name, {
+        url: url,
+        width: e.width, height: e.height,
+        animated: !!e.animated,
+        provider: 'ffz', isChannel: !!isChannel
+      });
+      count++;
+    });
+  });
+  return count;
+}
+
+function loadFfzInto(target) {
+  var jobs = [];
+  jobs.push(fetchJsonWithTimeout('https://api.frankerfacez.com/v1/set/global', THIRD_PARTY_FETCH_MS)
+    .then(function(d) { return parseFfzSets(d && d.sets, false, target); })
+    .catch(function() { return 0; }));
+  if (channelInfo.providerId) {
+    jobs.push(fetchJsonWithTimeout('https://api.frankerfacez.com/v1/room/id/' + channelInfo.providerId, THIRD_PARTY_FETCH_MS)
+      .then(function(d) { return parseFfzSets(d && d.sets, true, target); })
+      .catch(function() { return 0; }));
+  }
+  return Promise.all(jobs).then(function(counts) { return counts.reduce(function(a, b) { return a + b; }, 0); });
+}
+
+function loadThirdPartyEmotes() {
+  var next = Object.create(null);
+  var jobs = [];
+  if (seFields.enable7tv  !== 'off') jobs.push(load7TvInto(next).then(function(n) { return ['7tv',  n]; }));
+  if (seFields.enableBttv !== 'off') jobs.push(loadBttvInto(next).then(function(n) { return ['bttv', n]; }));
+  if (seFields.enableFfz  !== 'off') jobs.push(loadFfzInto(next).then(function(n) { return ['ffz',  n]; }));
+  if (!jobs.length) { emoteMap = Object.create(null); return; }
+  Promise.all(jobs).then(function(results) {
+    emoteMap = next;
+    try {
+      var line = results.map(function(r) { return r[0] + ':' + r[1]; }).join(', ');
+      console.log('[SE chat] Third-party emotes loaded — ' + line + ' (map size ' + Object.keys(emoteMap).length + ')');
+    } catch (e) { /* console may be sandboxed */ }
+  });
+}
+
+// Fallback only: overlay 3rd-party codes on HTML that ALREADY contains
+// pre-rendered emote <img> tags. Uses a detached DOM and rewrites text nodes
+// only, so Twitch <img> tags, badge URLs and every attribute are untouchable —
+// a token can never be matched inside markup, whatever the attributes contain.
+function renderThirdPartyEmotes(html) {
+  if (!html) return html;
+  var host = document.createElement('div');
+  host.innerHTML = html;
+  var walker = document.createTreeWalker(host, NodeFilter.SHOW_TEXT, null, false);
+  var textNodes = [];
+  var node;
+  while ((node = walker.nextNode())) textNodes.push(node);
+
+  textNodes.forEach(function(tn) {
+    var tokens = String(tn.nodeValue).split(/(\s+)/);
+    var frag = document.createDocumentFragment();
+    var hit = false;
+    tokens.forEach(function(tok) {
+      if (tok === '') return;
+      var e = /^\s+$/.test(tok) ? null : emoteMap[tok];
+      if (e && e.url) {
+        hit = true;
+        frag.appendChild(buildEmoteImg(tok, e.url, e.provider));
+      } else {
+        frag.appendChild(document.createTextNode(tok));
+      }
+    });
+    if (hit && tn.parentNode) tn.parentNode.replaceChild(frag, tn);
+  });
+
+  return host.innerHTML;
+}
+
+function resolveChannelIdentityAndLoad(f) {
+  // emoteChannelOverride accepts a Twitch username OR a numeric user id.
+  // Usernames are resolved to the numeric id through FrankerFaceZ's public
+  // room lookup (no key, no auth) because 7TV and BTTV both need the number.
+  var raw = String((f && f.emoteChannelOverride) || '').trim().replace(/^@/, '');
+
+  function finish() {
+    if (channelInfo.providerId) { loadThirdPartyEmotes(); return; }
+    // No providerId anywhere yet — fall back to the documented SE kappa/v2
+    // lookup (competitor pattern seen in CiariDesigns/NanaGaDesign).
+    if (channelInfo.channelId) {
+      fetchJsonWithTimeout('https://api.streamelements.com/kappa/v2/channels/' + channelInfo.channelId + '/', THIRD_PARTY_FETCH_MS)
+        .then(function(profile) {
+          if (profile && profile.providerId) channelInfo.providerId = String(profile.providerId);
+          loadThirdPartyEmotes();
+        })
+        .catch(function() { loadThirdPartyEmotes(); }); // globals-only fallback
+      return;
+    }
+    loadThirdPartyEmotes(); // globals-only fallback
+  }
+
+  if (!raw) { finish(); return; }
+  if (/^\d+$/.test(raw)) { channelInfo.providerId = raw; loadThirdPartyEmotes(); return; }
+
+  fetchJsonWithTimeout('https://api.frankerfacez.com/v1/room/' + encodeURIComponent(raw.toLowerCase()), THIRD_PARTY_FETCH_MS)
+    .then(function(d) {
+      var id = d && d.room && d.room.twitch_id;
+      if (id) channelInfo.providerId = String(id);
+      finish(); // bad username -> falls through to auto-detect, never to nothing
+    })
+    .catch(function() { finish(); });
+}
+
+// --- Emote <img> factories (one markup, two output shapes) ---------------
+// Twitch emotes get .twitch-emote, third-party get .third-party-emote; both
+// carry .chat-emote so one CSS rule can size every emote identically.
+
+function emoteClassFor(provider) {
+  return 'chat-emote ' + (provider === 'twitch' ? 'twitch-emote' : 'third-party-emote');
+}
+
+function emoteImgHtml(code, url, provider) {
+  var alt = escapeHtml(code);
+  return '<img class="' + emoteClassFor(provider) + '" data-provider="' + escapeHtml(provider)
+       + '" src="' + encodeURI(String(url)) + '" alt="' + alt + '" title="' + alt + '">';
+}
+
+function buildEmoteImg(code, url, provider) {
+  var img = document.createElement('img');
+  img.className = emoteClassFor(provider);
+  img.setAttribute('data-provider', provider);
+  img.src   = url;
+  img.alt   = code;
+  img.title = code;
+  return img;
+}
+
+// --- Twitch / platform-native emotes -------------------------------------
+// Built fresh per message from the documented data.emotes[] payload:
+//   { type, name, id, urls: { '1','2','4' }, start, end }
+// These are the streamer's own sub emotes, bit emotes and Twitch globals —
+// they take absolute priority over every third-party set.
+
+function buildTwitchEmoteMap(emotes) {
+  var m = Object.create(null);
+  if (!emotes || !emotes.length) return m;
+  for (var i = 0; i < emotes.length; i++) {
+    var e = emotes[i];
+    if (!e || !e.name) continue;
+    var url = e.urls ? (e.urls['2'] || e.urls['1'] || e.urls['4']) : e.url;
+    if (url) m[e.name] = url;
+  }
+  return m;
+}
+
+// --- Primary renderer -----------------------------------------------------
+// Whitespace-preserving token pass over the RAW message text.
+// Precedence per token: Twitch native > channel 3rd-party > global 3rd-party >
+// escaped plain text. Nothing reaches innerHTML unescaped unless it matched a
+// known emote name, so this is XSS-safe on its own.
+
+function renderMessageTokens(rawText, twitchEmotes) {
+  var native = buildTwitchEmoteMap(twitchEmotes);
+  var tokens = String(rawText == null ? '' : rawText).split(/(\s+)/);
+  var out = '';
+  for (var i = 0; i < tokens.length; i++) {
+    var tok = tokens[i];
+    if (tok === '') continue;
+    if (/^\s+$/.test(tok)) { out += tok; continue; }
+
+    if (native[tok]) {                       // 1. Twitch — always wins
+      out += emoteImgHtml(tok, native[tok], 'twitch');
+      continue;
+    }
+    var e = emoteMap[tok];                   // 2. 7TV / BTTV / FFZ
+    if (e && e.url) {
+      out += emoteImgHtml(tok, e.url, e.provider);
+      continue;
+    }
+    out += escapeHtml(tok);                  // 3. plain text
+  }
+  return out;
+}
+
+function buildMessageHtml(msg) {
+  msg = msg || {};
+  var hasNative = !!(msg.emotes && msg.emotes.length);
+  var sanitized = msg.sanitized || '';
+
+  // Fallback: a payload with no emotes[] but with pre-rendered emote markup
+  // (some non-Twitch platforms, and any future SE change). Keep that HTML and
+  // overlay third-party codes onto its text nodes only.
+  if (!hasNative && sanitized && sanitized.indexOf('<img') !== -1) {
+    return renderThirdPartyEmotes(sanitized);
+  }
+
+  // Primary: render from raw text so Twitch emotes are OURS to place first.
+  return renderMessageTokens(msg.text, msg.emotes);
+}
+
+// Font loading, layer 2: inject plain Google Fonts stylesheets. Runs
+// unconditionally — css.txt @imports cover the defaults, this covers a
+// custom font choice, and neither depends on the webfont.js script tag
+// surviving SE's HTML handling. For each family we request the bare family
+// (guaranteed to resolve) plus a best-effort weights variant (css2 rejects
+// weight requests a family doesn't have — that link just fails silently).
+function loadFontsViaLink(families) {
+  function addLink(spec) {
+    var link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = 'https://fonts.googleapis.com/css2?family=' + spec + '&display=swap';
+    document.head.appendChild(link);
+  }
+  families.forEach(function(family) {
+    var enc = encodeURIComponent(family.split(':')[0]).replace(/%20/g, '+');
+    addLink(enc);
+    if (family.indexOf(':') !== -1) addLink(enc + ':wght@400;500;600;700');
+  });
+  document.documentElement.classList.add('wf-active');
+}
+
+// === Message Limit ===
+
+function LimitMsg(container) {
+  if (seFields.msgLimit !== 'on') return;
+  var limit = parseInt(seFields.msgLimitAmount, 10) || 8;
+  var rows = container.querySelectorAll('.chat-row:not(.removing)');
+  var over = rows.length - limit;
+  for (var i = 0; i < over; i++) {
+    removeRowWithFade(rows[i], 500);
+  }
+}
+
+// === Clock ===
+
+function startClock() {
+  function update() {
+    var now = new Date();
+    var hours = now.getHours();
+    var minutes = now.getMinutes();
+    var ampm = hours >= 12 ? 'PM' : 'AM';
+    hours = hours % 12;
+    hours = hours ? hours : 12;
+    var minStr = minutes < 10 ? '0' + minutes : minutes;
+    var clockEl = document.getElementById('clock');
+    if (clockEl) clockEl.textContent = hours + ':' + minStr + ' ' + ampm;
+  }
+  update();
+  setInterval(update, 1000);
+}
+
+// === Display Message ===
+
+function displayMessage(msg) {
+  var container = document.querySelector('.se-chat-log');
+  if (!container) return;
+
+  var roleClass  = getRoleClass(msg.badges);
+  var badgesHtml = (seFields.badgesdisplay !== 'off') ? buildBadgesHtml(msg.badges) : '';
+  var msgHtml    = buildMessageHtml(msg);
+
+  var row = document.createElement('div');
+  row.className    = 'chat-row ' + roleClass;
+  row.dataset.from = msg.username;
+
+  // Win95: angle bracket username format <Username>
+  row.innerHTML = [
+    '<div class="chat-anim ' + seFields.anim + '">',
+      '<div class="chat-line">',
+        '<span class="badgesbox"><span class="badges">' + badgesHtml + '</span></span>',
+        '<span class="name">&lt;' + escapeHtml(msg.username) + '&gt;</span>',
+        '<span class="pronouns"></span>',
+        '<span class="separator">&nbsp;</span>',
+        '<span class="message">' + msgHtml + '</span>',
+      '</div>',
+    '</div>'
+  ].join('');
+
+  container.appendChild(row);
+
+  // Pronouns
+  if (seFields.pronouns === 'on') {
+    getUserPronoun(msg.username).then(function(pronoun) {
+      var el = row.querySelector('.pronouns');
+      if (el) el.textContent = pronoun ? ' (' + pronoun + ')' : '';
+    });
+  }
+
+  scheduleAutoFade(row);
+  LimitMsg(container);
+
+  var delay = seFields.smooth === 'nosmooth' ? 0 : 50;
+  setTimeout(function() {
+    container.scrollTop = container.scrollHeight;
+  }, delay);
+}
+
+// === Message Queue ===
+
+var messageQueue = [];
+var isProcessing = false;
+
+function addToQueue(msg) {
+  messageQueue.push(msg);
+  processQueue();
+}
+
+function processQueue() {
+  if (isProcessing || messageQueue.length === 0) return;
+  isProcessing = true;
+  var msg = messageQueue.shift();
+  displayMessage(msg);
+  isProcessing = false;
+  processQueue();
+}
+
+// === SE Field Store ===
+
+// === Inline Event Cards (follow / sub / tip / cheer / raid / host) ===
+// Themed to Win95: an event is a system message, so it renders as a sunken
+// gray strip with the era's beveled edges and a small exclamation block —
+// the chrome the OS itself used for notices, dropped straight into the log.
+
+function eventsEnabled() {
+  return seFields.alertsEnabled !== 'off';
+}
+
+// === Duplicate-Event Guard (REQUIRED) ===
+// The SE editor emulator (and occasionally the live socket) can deliver the
+// same event through more than one dispatch, which renders a single alert
+// twice. Remember recent event keys and skip repeats inside the window.
+// Bounded and pruned - no unbounded growth on long streams.
+
+var recentEvents = [];
+var DEDUP_MS = 4000;
+
+function isDuplicateEvent(listener, data) {
+  data = data || {};
+  var id = data.activityId || data._id || data.id || '';
+  var key = listener + '|' + (id || ((data.displayName || data.name || '') + '|' + (data.amount || '') + '|' + (data.tier || '')));
+  var now = Date.now();
+  while (recentEvents.length && now - recentEvents[0].t > DEDUP_MS) recentEvents.shift();
+  for (var i = 0; i < recentEvents.length; i++) {
+    if (recentEvents[i].k === key) return true;
+  }
+  recentEvents.push({ k: key, t: now });
+  if (recentEvents.length > 40) recentEvents.shift();
+  return false;
+}
+
+function formatAmount(data) {
+  if (data.formattedAmount) return data.formattedAmount;
+  var amt = (data.amount != null) ? data.amount : '';
+  var cur = data.currency || '';
+  if (cur) return amt + ' ' + cur;
+  return '$' + amt;
+}
+
+function tierLabel(tier) {
+  var map = { '1000': '1', '2000': '2', '3000': '3', 'prime': 'Prime' };
+  return map[tier] || '1';
+}
+
+// Returns { accent, icon, text } or null if this event should be skipped.
+function describeEvent(listener, data) {
+  data = data || {};
+  var name = escapeHtml(data.displayName || data.name || data.from || data.username || 'Someone');
+  var sender = escapeHtml(data.sender || '');
+
+  switch (listener) {
+    case 'follower-latest':
+      if (seFields.showFollows === 'off') return null;
+      return { accent: seFields.followColor, icon: '!', text: '<b>' + name + '</b> has connected.' };
+
+    case 'subscriber-latest': {
+      if (seFields.showSubs === 'off') return null;
+      // Gift bombs: SE fires one event per recipient ON TOP OF the bulk
+      // summary event - show only the bulk card, skip the per-recipient spam.
+      if (data.gifted && data.isCommunityGift && !data.bulkGifted) return null;
+      var amount = Number(data.amount) || 1;
+      var tier = tierLabel(data.tier);
+      if (data.bulkGifted && amount > 1) {
+        return { accent: seFields.subColor, icon: '!', text: '<b>' + (sender || name) + '</b> registered <span class="event-detail">' + amount + '</span> copies.' };
+      }
+      if (data.gifted) {
+        return { accent: seFields.subColor, icon: '!', text: '<b>' + (sender || 'Someone') + '</b> registered a copy for <b>' + name + '</b>.' };
+      }
+      if (amount > 1) {
+        return { accent: seFields.subColor, icon: '!', text: '<b>' + name + '</b> renewed their license <span class="event-detail">(' + amount + ' months, Tier ' + tier + ')</span>.' };
+      }
+      return { accent: seFields.subColor, icon: '!', text: '<b>' + name + '</b> registered this copy <span class="event-detail">(Tier ' + tier + ')</span>.' };
+    }
+
+    case 'tip-latest':
+      if (seFields.showTips === 'off') return null;
+      return { accent: seFields.tipColor, icon: '!', text: '<b>' + name + '</b> sent <span class="event-detail">' + escapeHtml(formatAmount(data)) + '</span>.' };
+
+    case 'cheer-latest': {
+      if (seFields.showCheers === 'off') return null;
+      var bits = Number(data.amount) || 0;
+      if (bits < (parseInt(seFields.minCheer, 10) || 0)) return null;
+      return { accent: seFields.cheerColor, icon: '!', text: '<b>' + name + '</b> cheered <span class="event-detail">' + bits + ' bits</span>.' };
+    }
+
+    case 'raid-latest': {
+      if (seFields.showRaids === 'off') return null;
+      var raiders = Number(data.amount || data.raiders) || 0;
+      if (raiders < (parseInt(seFields.minRaid, 10) || 0)) return null;
+      return { accent: seFields.raidColor, icon: '!', text: '<b>' + name + '</b> connected with <span class="event-detail">' + raiders + '</span> others.' };
+    }
+
+    case 'host-latest': {
+      if (seFields.showHosts === 'off') return null;
+      var viewers = Number(data.amount || data.viewers) || 0;
+      return { accent: seFields.raidColor, icon: '!', text: '<b>' + name + '</b> is sharing with <span class="event-detail">' + viewers + '</span> others.' };
+    }
+
+    default:
+      return null;
+  }
+}
+
+function buildEventCard(listener, data) {
+  if (!eventsEnabled()) return;
+  var info = describeEvent(listener, data);
+  if (!info) return;
+
+  var container = document.querySelector('.se-chat-log');
+  if (!container) return;
+
+  var row = document.createElement('div');
+  row.className = 'chat-row event-row';
+  row.setAttribute('data-event', listener);
+
+  row.innerHTML = [
+    '<div class="chat-anim ' + seFields.anim + '">',
+      '<div class="event-card" style="--event-accent: ' + info.accent + '">',
+        '<span class="event-icon">' + info.icon + '</span>',
+        '<span class="event-text">' + info.text + '</span>',
+      '</div>',
+    '</div>'
+  ].join('');
+
+  container.appendChild(row);
+  scheduleAutoFade(row);
+  LimitMsg(container);
+
+  var delay = seFields.smooth === 'nosmooth' ? 0 : 50;
+  setTimeout(function() { container.scrollTop = container.scrollHeight; }, delay);
+}
+
+var seFields = {
+  anim:            'instant',
+  msgLimit:        'on',
+  msgLimitAmount:  8,
+  badgesdisplay:   'on',
+  pronouns:        'off',
+  smooth:          'blank',
+  msgFade:         'off',
+  autoFade:        'off',
+  autoFadeSeconds: 30,
+  fontName:        '',
+  // Third-party emotes (REQUIRED - keep these wired)
+  enable7tv:       'on',
+  enableBttv:      'on',
+  enableFfz:       'on',
+  emoteChannelOverride: '',
+  // Events (REQUIRED - keep these wired)
+  alertsEnabled:   'on',
+  showFollows:     'on',
+  showSubs:        'on',
+  showTips:        'on',
+  showCheers:      'on',
+  showRaids:       'on',
+  showHosts:       'off',
+  minCheer:        0,
+  minRaid:         0,
+  followColor:     '#005C00',
+  subColor:        '#660066',
+  tipColor:        '#AA0000',
+  cheerColor:      '#00008B',
+  raidColor:       '#804000',
+};
+
+// === onWidgetLoad ===
+
+window.addEventListener('onWidgetLoad', function(obj) {
+  var f = obj.detail.fieldData;
+
+  seFields.anim            = f.anim            !== undefined ? f.anim            : seFields.anim;
+  seFields.msgLimit        = f.msgLimit        !== undefined ? f.msgLimit        : seFields.msgLimit;
+  seFields.msgLimitAmount  = f.msgLimitAmount  !== undefined ? f.msgLimitAmount  : seFields.msgLimitAmount;
+  seFields.badgesdisplay   = f.badgesdisplay   !== undefined ? f.badgesdisplay   : seFields.badgesdisplay;
+  seFields.pronouns        = f.pronouns        !== undefined ? f.pronouns        : seFields.pronouns;
+  seFields.smooth          = f.smooth          !== undefined ? f.smooth          : seFields.smooth;
+  seFields.msgFade         = f.msgFade         !== undefined ? f.msgFade         : seFields.msgFade;
+  seFields.autoFade        = f.autoFade        !== undefined ? f.autoFade        : seFields.autoFade;
+  seFields.autoFadeSeconds = f.autoFadeSeconds !== undefined ? f.autoFadeSeconds : seFields.autoFadeSeconds;
+  seFields.fontName        = f.fontName        || '';
+
+  // Third-party emotes
+  seFields.enable7tv            = f.enable7tv            !== undefined ? f.enable7tv            : seFields.enable7tv;
+  seFields.enableBttv           = f.enableBttv           !== undefined ? f.enableBttv           : seFields.enableBttv;
+  seFields.enableFfz            = f.enableFfz            !== undefined ? f.enableFfz            : seFields.enableFfz;
+  seFields.emoteChannelOverride = f.emoteChannelOverride !== undefined ? f.emoteChannelOverride : seFields.emoteChannelOverride;
+
+  // Events
+  seFields.alertsEnabled   = f.alertsEnabled   !== undefined ? f.alertsEnabled   : seFields.alertsEnabled;
+  seFields.showFollows     = f.showFollows     !== undefined ? f.showFollows     : seFields.showFollows;
+  seFields.showSubs        = f.showSubs        !== undefined ? f.showSubs        : seFields.showSubs;
+  seFields.showTips        = f.showTips        !== undefined ? f.showTips        : seFields.showTips;
+  seFields.showCheers      = f.showCheers      !== undefined ? f.showCheers      : seFields.showCheers;
+  seFields.showRaids       = f.showRaids       !== undefined ? f.showRaids       : seFields.showRaids;
+  seFields.showHosts       = f.showHosts       !== undefined ? f.showHosts       : seFields.showHosts;
+  seFields.minCheer        = f.minCheer        !== undefined ? f.minCheer        : seFields.minCheer;
+  seFields.minRaid         = f.minRaid         !== undefined ? f.minRaid         : seFields.minRaid;
+  seFields.followColor     = f.followColor     !== undefined ? f.followColor     : seFields.followColor;
+  seFields.subColor        = f.subColor        !== undefined ? f.subColor        : seFields.subColor;
+  seFields.tipColor        = f.tipColor        !== undefined ? f.tipColor        : seFields.tipColor;
+  seFields.cheerColor      = f.cheerColor      !== undefined ? f.cheerColor      : seFields.cheerColor;
+  seFields.raidColor       = f.raidColor       !== undefined ? f.raidColor       : seFields.raidColor;
+
+  // Font loading
+  if (seFields.fontName) {
+    // Layered font loading: css.txt @imports (layer 1) + link injection
+    // (layer 2) + WebFont when its script tag survived SE's HTML handling
+    // (layer 3). WebFont MUST stay guarded - an unguarded call to a blocked
+    // Google script throws and kills the rest of onWidgetLoad (emotes, fade
+    // mask, pronouns) with it.
+    var families = [seFields.fontName + ':300,400,500,600,700,800,900'];
+    loadFontsViaLink(families);
+    if (typeof WebFont !== 'undefined') {
+      try {
+        WebFont.load({
+          google: { families: families },
+          active: function() { document.documentElement.classList.add('wf-active'); }
+        });
+      } catch (e) { /* layers 1+2 already cover loading */ }
+    }
+  }
+
+  // Fade mask
+  if (seFields.msgFade === 'on') {
+    var wrap = document.querySelector('.log-wrap');
+    if (wrap) wrap.classList.add('mask-fade');
+  }
+
+  // Pronouns preload
+  if (seFields.pronouns === 'on') {
+    loadPronounsList();
+  }
+
+  // Taskbar clock
+  startClock();
+
+  // Third-party emote channel identity (7TV / BTTV / FFZ).
+  // obj.detail.channel.{username,id} are guaranteed; providerId may be absent,
+  // in which case resolveChannelIdentityAndLoad() falls back to the SE
+  // kappa/v2 channel profile for the numeric Twitch id.
+  var chan = (obj.detail && obj.detail.channel) || {};
+  channelInfo.login      = chan.username   ? String(chan.username)   : '';
+  channelInfo.channelId  = chan.id         ? String(chan.id)         : '';
+  channelInfo.providerId = chan.providerId ? String(chan.providerId) : '';
+  resolveChannelIdentityAndLoad(f);
+  setInterval(loadThirdPartyEmotes, THIRD_PARTY_REFRESH_MS);
+});
+
+// === onEventReceived (SE) ===
+
+window.addEventListener('onEventReceived', function(obj) {
+  if (!obj.detail) return;
+  var listener = obj.detail.listener;
+
+  // Alert events -> inline event cards (deduped - see isDuplicateEvent)
+  if (typeof listener === 'string' && listener.indexOf('latest') !== -1) {
+    if (isDuplicateEvent(listener, obj.detail.event)) return;
+    buildEventCard(listener, obj.detail.event);
+    return;
+  }
+
+  if (listener !== 'message') return;
+  var data = obj.detail.event.data;
+  if (!data) return;
+
+  addToQueue({
+    username:  data.displayName || data.nick || '',
+    text:      data.text      || '',
+    sanitized: data.sanitized || '',
+    badges:    data.badges    || [],
+    emotes:    data.emotes    || []
+  });
+});
+</script><script>
+(() => {
+  const fields={"msgAlign":"end","anim":"instant","smooth":"blank","msgFade":"off","msgLimit":"on","msgLimitAmount":18,"autoFade":"off","autoFadeSeconds":30,"linesamount":3,"pronouns":"off","badgesdisplay":"on","streamercol":"#AA0000","modcol":"#005C00","vipcol":"#660066","subcol":"#00008B","defcol":"#000000","textColor":"#000000","fieldBgColor":"#ffffff","titleColor":"#000080","windowTitle":"Chat.exe","fontName":"","namesSize":18,"fontSize":18,"namesBold":"700","msgBold":"400","upper":"none","enable7tv":"off","enableBttv":"off","enableFfz":"off","emoteChannelOverride":"","alertsEnabled":"off","showFollows":"on","showSubs":"on","showTips":"on","showCheers":"on","showRaids":"on","showHosts":"off","minCheer":0,"minRaid":0,"followColor":"#005C00","subColor":"#660066","tipColor":"#AA0000","cheerColor":"#00008B","raidColor":"#804000","soundEnabled":"off","showClock":"off","showSheen":"off","followSoundUrl":"","subSoundUrl":"","tipSoundUrl":"","cheerSoundUrl":"","raidSoundUrl":"","warningName":"RetroStreamer","uiScale":1},part="chat",clock=window.__senergyClock;
+  let playing=false,tick=null,settle=null,counter=0,chatIndex=0;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const lines=[['PixelPal','hey everyone!'],['CozyCrew','this layout feels so good'],['NightOwl','one more round?'],['ByteBuddy','one more is always the plan'],['RetroFan','just got here — hi chat!'],['PixelPal','welcome in, we saved you a seat'],['CozyCrew','that was such a close finish'],['NightOwl','I brought snacks for the whole chat'],['ByteBuddy','the corner camera is perfect here'],['RetroFan','ggs! ✨']];
+  function dispatch(listener,event){window.dispatchEvent(new CustomEvent('onEventReceived',{detail:{listener,event}}));}
+  function init(){
+    if(typeof window.loadFontsViaLink==='function')window.loadFontsViaLink=()=>{};
+    window.dispatchEvent(new CustomEvent('onWidgetLoad',{detail:{fieldData:fields,channel:{username:'senergy_demo',id:'local-demo',providerId:'local-demo'},session:{data:{'follower-total':{count:42},'subscriber-total':{count:42}}}}}));
+  }
+  function chat(){const [who,text]=lines[chatIndex++%lines.length];dispatch('message',{data:{displayName:who,nick:who,userId:'demo-'+who,msgId:'canvas-'+(++counter),text,sanitized:'',badges:[],emotes:[]}});}
+  function alert(){dispatch(counter%3===2?'subscriber-latest':'follower-latest',{name:lines[counter%lines.length][0],displayName:lines[counter%lines.length][0],activityId:'canvas-alert-'+(++counter),amount:1});}
+  function goal(){if(typeof window.goalCurrent==='number'&&window.goalCurrent>=50)init();dispatch('follower-latest',{name:lines[counter%lines.length][0],displayName:lines[counter%lines.length][0],activityId:'canvas-goal-'+(++counter)});}
+  function freeze(){
+    // Offscreen iframes can defer their first paint. Settle entry animations so
+    // a paused style picker never presents an apparently empty chat/window.
+    document.getAnimations().forEach(animation=>{const name=animation.animationName||'';if(name&&!/out|blink|cursor/i.test(name)&&Number.isFinite(animation.effect?.getComputedTiming().endTime)){try{animation.finish();}catch{}}});
+    clock.pause();
+  }
+  function pause(){playing=false;clock.cancel(tick);clock.cancel(settle);tick=null;freeze();}
+  function step(){if(part==='chat')chat();else if(part==='alerts')alert();else if(part==='goal')goal();}
+  function queue(){clock.cancel(tick);if(!playing)return;tick=clock.later(()=>{if(!playing)return;step();queue();},part==='alerts'?6800:part==='goal'?2600:2100);}
+  function play(){playing=true;clock.cancel(settle);clock.resume();queue();}
+  function one(action){clock.cancel(settle);clock.resume();if(action==='chat'&&part==='chat')chat();if(action==='alert'&&part==='alerts'){
+    // A paused seed card must not hold new test events behind its frozen timer.
+    clock.clearPending();if(typeof window.resetAlerts==='function')window.resetAlerts();else{window.alertQueue=[];window.isShowing=false;const stage=document.querySelector('.alert-stage');if(stage)stage.replaceChildren();}alert();
+  }if(action==='goal'&&part==='goal')goal();if(!playing)settle=clock.later(freeze,reduced.matches?80:650);}
+  window.addEventListener('message',event=>{
+    if(event.source!==parent||event.data?.type!=='senergy-demo')return;
+    const action=event.data.action;
+    if(action==='play')play();else if(action==='pause')pause();else if(action==='reset')location.reload();else if(['chat','alert','goal'].includes(action))one(action);
+  });
+  reduced.addEventListener('change',pause);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+  init();
+  if(part==='chat')for(let i=0;i<9;i++)chat();
+  else if(part==='alerts')alert();
+  settle=clock.later(()=>{if(!playing)freeze();document.documentElement.dataset.demoReady='true';parent.postMessage({type:'senergy-demo-ready'},'*');},650);
+})();
+</script></body></html>

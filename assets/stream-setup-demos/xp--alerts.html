@@ -1,0 +1,1016 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>Windows XP alerts · sample preview</title><style>html,body{margin:0;padding:0;width:100%;height:100%;background:transparent;overflow:hidden}/* ============================================================
+   WINDOWS XP — ALERT POPUPS (StreamElements) — css.txt
+   Kit: windows-xp · hero: sku-legacy-02-windowsxp · Phase 0
+
+   Every alert renders as an XP system-tray BALLOON: yellow-cream
+   rounded rect, 1px dark border, bold Tahoma title + body line,
+   original pixel icon, SVG pointer tail rising from the corner.
+   Big events (raid, 5+ gift subs) render as a small LUNA DIALOG:
+   blue glass-gradient title bar, red close button, beige body,
+   OK button. Theme variants: Luna Blue / Olive / Silver.
+
+   Hero design tokens (sku-legacy-02-windowsxp): beige #ECE9D8,
+   blue #245edb, dark border #00138C, highlight #316ac5, title
+   gradient 180deg with #3f8cf3 band at 9%, btn gradient
+   #53a3ff→#0054e3, close gradient #ff8e81→#e8462f; Tahoma body,
+   Trebuchet MS bold 13px titles with 1px text-shadow; window
+   radius 8px 8px 0 0, 2px 2px 10px shadow.
+
+   Token syntax identical to StreamLabs/SE chat: {fieldName}
+   ============================================================ */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  /* === Layout fields === */
+  --ui-scale:   var(--xp-uiScale);
+  --font-size:  var(--xp-fontSize-px);
+
+  /* === Balloon colors (fields) === */
+  --text-color: var(--xp-textColor);
+  --card-bg:    var(--xp-cardBgColor);
+  --title-fg:   var(--xp-titleTextColor);
+
+  --custom-font: var(--xp-fontName);
+
+  /* === XP chrome constants (hero tokens) === */
+  --xp-beige:      #ECE9D8;
+  --xp-blue:       #245edb;
+  --xp-blue-band:  #3f8cf3;
+  --xp-blue-dark:  #00138C;
+  --xp-highlight:  #316ac5;
+  --balloon-border: #4A4A40;
+
+  background: transparent;
+  font-family: 'Tahoma', 'Segoe UI', Geneva, Verdana, sans-serif;
+  font-size: var(--font-size);
+  color: #000;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wf-active body { font-family: var(--custom-font), 'Tahoma', 'Segoe UI', Geneva, Verdana, sans-serif; }
+
+/* === Stage ===
+   Position is field-driven: the popup parks in one corner/edge of the
+   browser source (default bottom-right — the tray corner).
+   justify-content = horizontal, align-items = vertical. */
+.alert-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: var(--xp-posH);
+  align-items: var(--xp-posV);
+  padding: 14px;
+  overflow: hidden;
+}
+
+/* === Popup shell === */
+.event-row {
+  flex: 0 0 auto;
+  zoom: var(--ui-scale);
+  max-width: 100%;
+  /* room for the balloon's pointer tail below the card */
+  padding-bottom: 15px;
+}
+
+.event-card {
+  position: relative;
+  min-width: min(250px, 100%);
+  max-width: min(400px, 100%);
+  overflow-wrap: anywhere;
+  /* drop-shadow (not box-shadow) so the tail casts the same soft XP shadow */
+  filter: drop-shadow(2px 2px 6px rgba(0, 0, 0, 0.28));
+}
+
+/* ============================================================
+   SURFACE 1 — TRAY BALLOON (yellow-cream, pointer tail)
+   ============================================================ */
+
+.event-card.is-balloon {
+  background: var(--card-bg);
+  border: 1px solid var(--balloon-border);
+  border-radius: 7px;
+  padding: 2px 0 4px;
+}
+
+/* Balloon head: icon + bold Tahoma title + close x (flat, no gradient) */
+.is-balloon .event-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 8px 0 10px;
+  background: transparent;
+}
+
+.is-balloon .event-title {
+  flex: 1 1 auto;
+  color: var(--title-fg);
+  font-weight: 700;
+  font-size: var(--font-size);
+  line-height: 1.25;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.balloon-close {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  width: 15px;
+  height: 15px;
+  line-height: 13px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: 'Tahoma', sans-serif;
+  color: #6B6B5F;
+  border-radius: 2px;
+  user-select: none;
+}
+
+.is-balloon .event-icon {
+  flex: 0 0 auto;
+  width: calc(var(--font-size) + 5px);
+  height: calc(var(--font-size) + 5px);
+  color: var(--event-accent, var(--xp-highlight));
+}
+
+.event-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Body line indented under the title (icon width + gap) */
+.is-balloon .event-body {
+  padding: 4px 12px 8px calc(var(--font-size) + 22px);
+}
+
+.event-text {
+  color: var(--text-color);
+  font-size: var(--font-size);
+  line-height: 1.45;
+  word-wrap: break-word;
+}
+
+.event-text b { color: var(--event-accent, var(--xp-highlight)); font-weight: 700; }
+.event-text .event-detail { opacity: 0.72; }
+
+/* Pointer tail (inline SVG built in js.txt; fill/stroke use CSS vars) */
+.balloon-tail {
+  position: absolute;
+  bottom: -14px;
+  width: 26px;
+  height: 15px;
+}
+
+.balloon-tail.tail-right { right: 18px; }
+.balloon-tail.tail-left  { left: 18px; transform: scaleX(-1); }
+
+/* ============================================================
+   SURFACE 2 — LUNA DIALOG (big events: raid, 5+ gift subs)
+   ============================================================ */
+
+.event-card.is-dialog {
+  min-width: 300px;
+  background: var(--xp-beige);
+  border: 1px solid var(--xp-blue-dark);
+  border-radius: 8px 8px 0 0;
+  padding: 3px;
+}
+
+/* Blue plastic title bar with the 9% glass highlight band */
+.is-dialog .event-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 3px 4px 3px 6px;
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(180deg, var(--xp-blue) 0%, var(--xp-blue-band) 9%, var(--xp-blue) 18%, var(--xp-blue) 100%);
+}
+
+.is-dialog .event-title {
+  flex: 1 1 auto;
+  color: #ffffff;
+  font-family: 'Trebuchet MS', 'Tahoma', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.5);
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dlg-icon {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+}
+
+.dlg-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Red close button (hero .close-btn treatment) */
+.dlg-close {
+  flex: 0 0 auto;
+  width: 21px;
+  height: 21px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #ff8e81 0%, #e8462f 100%);
+  border: 1px solid #ffffff;
+  border-radius: 3px;
+  box-shadow: inset 0 0 2px rgba(255, 255, 255, 0.8);
+}
+
+.dlg-close-x {
+  color: #ffffff;
+  font-family: sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1;
+  margin-top: -2px;
+  filter: drop-shadow(0px 1px 0px rgba(0, 0, 0, 0.5));
+}
+
+.dlg-body {
+  background: var(--xp-beige);
+  padding: 10px 10px 8px;
+}
+
+.is-dialog .event-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 2px 2px 8px;
+}
+
+.is-dialog .event-icon {
+  flex: 0 0 auto;
+  width: calc(var(--font-size) + 16px);
+  height: calc(var(--font-size) + 16px);
+  color: var(--event-accent, var(--xp-highlight));
+}
+
+.dlg-lines {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.dlg-head {
+  color: #000;
+  font-weight: 700;
+  font-size: var(--font-size);
+}
+
+.is-dialog .event-text { color: #000; }
+
+.dlg-buttons {
+  display: flex;
+  justify-content: center;
+  padding: 2px 0 3px;
+}
+
+/* Luna push button (non-interactive prop — pure chrome) */
+.dlg-btn {
+  min-width: 66px;
+  text-align: center;
+  padding: 3px 16px 4px;
+  font-size: calc(var(--font-size) - 2px);
+  color: #000;
+  background: linear-gradient(180deg, #ffffff 0%, #f2f0e4 55%, #dcd8c8 100%);
+  border: 1px solid #003C74;
+  border-radius: 3px;
+  box-shadow: inset -1px -1px 2px rgba(160, 160, 140, 0.5), inset 1px 1px 2px #ffffff, 0 0 0 1px rgba(49, 106, 197, 0.35);
+}
+
+/* === Theme variants (Luna dialog chrome only — tray balloons were cream
+   in every XP theme, so the balloon stays identical) === */
+
+.theme-olive.is-dialog { border-color: #4A5A33; }
+.theme-olive.is-dialog .event-titlebar {
+  background: linear-gradient(180deg, #82955E 0%, #A5B47E 9%, #82955E 18%, #82955E 100%);
+}
+.theme-olive .dlg-btn { border-color: #5A6B3B; box-shadow: inset -1px -1px 2px rgba(160, 160, 140, 0.5), inset 1px 1px 2px #ffffff, 0 0 0 1px rgba(122, 143, 88, 0.4); }
+
+.theme-silver.is-dialog { border-color: #5C5E73; }
+.theme-silver.is-dialog .event-titlebar {
+  background: linear-gradient(180deg, #A5A8BC 0%, #D0D2E2 9%, #A5A8BC 18%, #A5A8BC 100%);
+}
+.theme-silver .dlg-btn { border-color: #61637B; box-shadow: inset -1px -1px 2px rgba(150, 150, 160, 0.5), inset 1px 1px 2px #ffffff, 0 0 0 1px rgba(140, 143, 165, 0.4); }
+
+/* === Entrance Animations === */
+.event-card.anim-slideup   { animation: alertSlideUp 0.3s ease-out; }
+.event-card.anim-slideSide { animation: alertSlideSide 0.3s ease-out; }
+.event-card.anim-fadein    { animation: alertFadeIn 0.35s linear; }
+.event-card.anim-popup     { animation: alertPop 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+
+/* === Exit === */
+.event-row.removing .event-card {
+  animation: alertFadeOut 0.4s ease forwards;
+  pointer-events: none;
+}
+
+@keyframes alertSlideUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes alertSlideSide {
+  from { opacity: 0; transform: translateX(-24px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes alertFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes alertPop {
+  from { opacity: 0; transform: scale(0.7); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes alertFadeOut {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .event-card { animation: none !important; }
+}
+
+.theme-silver.is-dialog .event-title { color:#1e2430; text-shadow:0 1px rgba(255,255,255,.5); }
+</style><style>html[data-paused=true] *,html[data-paused=true] *::before,html[data-paused=true] *::after{animation-play-state:paused!important}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.001ms!important;animation-iteration-count:1!important;transition-duration:0.001ms!important}}</style><script>
+(() => {
+  const nativeSet=window.setTimeout.bind(window),nativeClear=window.clearTimeout.bind(window);
+  const timers=new Map();let serial=0,paused=false;
+  const realNow=performance.now.bind(performance),realDate=Date.now.bind(Date);let pausedAt=0,pausedTime=0;
+  const offset=()=>pausedTime+(paused?realNow()-pausedAt:0);
+  Date.now=()=>realDate()-offset();
+  Object.defineProperty(performance,'now',{value:()=>realNow()-offset()});
+  function schedule(timer){timer.due=performance.now()+timer.remaining;timer.native=nativeSet(()=>{
+    if(!timers.has(timer.id))return;
+    if(!timer.interval)timers.delete(timer.id);
+    try{if(typeof timer.fn==='function')timer.fn(...timer.args);}finally{
+      if(timer.interval&&timers.has(timer.id)){timer.remaining=timer.delay;if(!paused)schedule(timer);}
+    }
+  },timer.remaining);}
+  function add(fn,delay,args,interval){const timer={id:++serial,fn,delay:Math.max(1,Number(delay)||0),remaining:Math.max(1,Number(delay)||0),args,interval};timers.set(timer.id,timer);if(!paused)schedule(timer);return timer.id;}
+  window.setTimeout=(fn,delay,...args)=>add(fn,delay,args,false);
+  window.setInterval=(fn,delay,...args)=>add(fn,delay,args,true);
+  window.clearTimeout=window.clearInterval=id=>{const timer=timers.get(id);if(timer){nativeClear(timer.native);timers.delete(id);}};
+  window.__senergyClock={
+    later:nativeSet,cancel:nativeClear,
+    clearPending(){timers.forEach(timer=>nativeClear(timer.native));timers.clear();},
+    pause(){if(paused)return;pausedAt=realNow();paused=true;timers.forEach(timer=>{nativeClear(timer.native);timer.remaining=Math.max(1,timer.due-performance.now());});document.documentElement.dataset.paused='true';document.getAnimations().forEach(a=>a.pause());},
+    resume(){if(!paused)return;pausedTime+=realNow()-pausedAt;paused=false;document.documentElement.dataset.paused='false';timers.forEach(schedule);document.getAnimations().forEach(a=>a.play());}
+  };
+  // Offline harness: account APIs and font loaders never contact a service.
+  window.WebFont={load(){}};
+  window.fetch=async()=>({ok:true,status:200,json:async()=>({}),text:async()=>''});
+  window.SE_API={store:{get:async()=>null,set:async()=>null}};
+})();</script></head><body>
+
+<!-- ALERT STAGE: XP tray balloons / Luna dialogs are built entirely in js.txt (buildEventCard). -->
+<div class="alert-stage"></div>
+<script>// ============================================================
+// WINDOWS XP — ALERT POPUPS (StreamElements) — js.txt
+// Kit: windows-xp · hero: sku-legacy-02-windowsxp · Phase 0
+//
+// One SE widget covering ALL alert events (follow / sub / tip /
+// cheer / raid / host), themed as XP system-tray BALLOON
+// notifications: a yellow-cream rounded balloon with a pointer
+// tail, bold Tahoma title + body line, and an original pixel
+// icon per event. Big events (raid, 5+ gift subs) can render as
+// a small Luna DIALOG instead (blue glass title bar, beige body,
+// red close button, OK button).
+//
+// Event vocabulary (family voice):
+//   follow → logon      "{name} has logged on"
+//   sub    → update     "Update installed successfully: {name}"
+//                       resub months = "Service Pack {N} streak"
+//   gifts  → installer  "Installing {count} updates for the channel…"
+//   tip    → transfer   "Transfer complete: {amount} from {name}"
+//   cheer  → bits       "{name} sent {amount} bits"
+//   raid   → network    "{count} new users have connected" (Luna dialog)
+//   host   → remote     "Incoming remote connection: {name}"
+//
+// IP guardrails: no Windows flag, no Microsoft wordmarks, no Bliss,
+// no sampled XP audio. All icons are original inline SVG pixel art;
+// all chimes are original WebAudio synth voicings.
+//
+// Contract (enforced by tools/se_alert_check.py + release_check.py):
+//   - Route all *-latest listeners through describeEvent()/buildEventCard()
+//   - Keep class names .event-row / .event-card / .event-icon / .event-text
+//     and the --event-accent CSS hook
+//   - Keep the 🔔 | Events field names (alertsEnabled, show*, *Color)
+//
+// Design rules baked in (competitor gaps — keep them):
+//   - Bounded queue (maxQueue) — surges drop the OLDEST alerts, never block
+//   - One card at a time, holdSeconds + gapSeconds pacing
+//   - No remote dependencies; sound is WebAudio-synthesized by default
+//   - prefers-reduced-motion collapses animation to fade
+//   - Every timer is cleared; every node is removed after exit
+// ============================================================
+
+// === Helpers ===
+
+function escapeHtml(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function tierLabel(tier) {
+  var map = { '1000': '1', '2000': '2', '3000': '3', 'prime': 'Prime' };
+  return map[tier] || '1';
+}
+
+function formatAmount(data) {
+  if (data.formattedAmount) return data.formattedAmount;
+  var amt = (data.amount != null) ? data.amount : '';
+  var cur = data.currency || '';
+  if (cur) return amt + ' ' + cur;
+  return '$' + amt;
+}
+
+// Balloon title: buyer-editable field with a family-voice fallback.
+function balloonTitle(key, fallback) {
+  var v = seFields[key];
+  if (v == null || String(v).replace(/\s+/g, '') === '') return fallback;
+  return escapeHtml(v);
+}
+
+// === Field Store ===
+// CSS-only fields (position, scale, balloon colors) are handled by SE's
+// {token} substitution in css.txt — only JS-branching fields live here.
+
+var seFields = {
+  anim:          'slideup',
+  holdSeconds:   6,
+  gapSeconds:    1,
+  maxQueue:      12,
+  fontName:      'Tahoma',
+  // XP style
+  xpTheme:       'luna',      // luna | olive | silver (Luna dialog chrome)
+  tailSide:      'right',     // right | left | none (balloon pointer tail)
+  dialogBig:     'on',        // Luna dialog for raids + 5+ gift bombs
+  followTitle:   'New user logged on',
+  subTitle:      'Update installed',
+  tipTitle:      'Transfer complete',
+  cheerTitle:    'Bits received',
+  raidTitle:     'New connections',
+  hostTitle:     'Remote connection',
+  // Events (REQUIRED — keep these wired)
+  alertsEnabled: 'on',
+  showFollows:   'on',
+  showSubs:      'on',
+  showTips:      'on',
+  showCheers:    'on',
+  showRaids:     'on',
+  showHosts:     'off',
+  minCheer:      0,
+  minRaid:       0,
+  followColor:   '#316AC5',
+  subColor:      '#3C9E33',
+  tipColor:      '#E8A000',
+  cheerColor:    '#E8641B',
+  raidColor:     '#CC3B3B',
+  // Sound
+  soundEnabled:  'on',
+  soundVolume:   0.6,
+  followSoundUrl: '',
+  subSoundUrl:    '',
+  tipSoundUrl:    '',
+  cheerSoundUrl:  '',
+  raidSoundUrl:   ''
+};
+
+// === Sound (WebAudio synth by default, optional uploaded sound per event) ===
+// XP-era tray voicings, all ORIGINAL compositions — soft mallet "bloom"
+// two-tone for follows, rising triad for subs, bright double-blips for
+// tips/cheers, long upward sweep for raids. NO sampled Microsoft audio,
+// no recognizable melodies, no audio files shipped.
+
+var audioCtx = null;
+
+function getAudioCtx() {
+  if (!audioCtx) {
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx) audioCtx = new Ctx();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(function() {});
+  }
+  return audioCtx;
+}
+
+// Each pattern: { wave, gain, steps: [[freqHz, startOffsetSec, durationSec, sweepToHz?], ...] }
+// A 4th step value sweeps the oscillator frequency across the step duration.
+var CHIME_PATTERNS = {
+  follow: { wave: 'sine',     gain: 1.0, steps: [[587, 0, 0.34], [784, 0.14, 0.50]] },                     // soft two-tone mallet bloom
+  sub:    { wave: 'triangle', gain: 1.0, steps: [[523, 0, 0.16], [659, 0.16, 0.16], [784, 0.32, 0.36]] },  // rising triad (update installed)
+  tip:    { wave: 'triangle', gain: 1.0, steps: [[1047, 0, 0.07], [1397, 0.10, 0.18]] },                   // double-blip (transfer complete)
+  cheer:  { wave: 'square',   gain: 0.7, steps: [[1319, 0, 0.06], [1760, 0.10, 0.15]] },                   // bright double-beep (bits)
+  raid:   { wave: 'sine',     gain: 1.0, steps: [[392, 0, 0.75, 1568], [1568, 0.76, 0.28]] }               // long upward sweep (netjoin)
+};
+
+function playChime(kind) {
+  var ctx = getAudioCtx();
+  if (!ctx) return;
+  var pattern = CHIME_PATTERNS[kind] || CHIME_PATTERNS.follow;
+  var vol = Math.max(0, Math.min(1, Number(seFields.soundVolume) || 0));
+  if (vol === 0) return;
+
+  function schedule() {
+    var now = ctx.currentTime + 0.02;
+    var peak = vol * 0.26 * (pattern.gain || 1);
+    pattern.steps.forEach(function(step) {
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = pattern.wave || 'sine';
+      osc.frequency.setValueAtTime(step[0], now + step[1]);
+      if (step[3]) {
+        osc.frequency.exponentialRampToValueAtTime(step[3], now + step[1] + step[2]);
+      }
+      gain.gain.setValueAtTime(0.0001, now + step[1]);
+      gain.gain.exponentialRampToValueAtTime(peak, now + step[1] + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + step[1] + step[2]);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + step[1]);
+      osc.stop(now + step[1] + step[2] + 0.05);
+    });
+  }
+
+  // OBS cold-start / just-unlocked contexts: wait for the context to actually
+  // run before scheduling, otherwise the whole pattern lands in the past and
+  // plays as silence. If no gesture has unlocked the context yet (SE editor),
+  // resume() never resolves and the chime is skipped - visuals are unaffected.
+  if (ctx.state === 'running') { schedule(); return; }
+  ctx.resume().then(schedule).catch(function() {});
+}
+
+function playAlertSound(soundKey) {
+  if (seFields.soundEnabled !== 'on') return;
+  var customUrl = seFields[soundKey + 'SoundUrl'];
+  if (customUrl) {
+    try {
+      var audio = new Audio(customUrl);
+      audio.volume = Math.max(0, Math.min(1, Number(seFields.soundVolume) || 0));
+      audio.play().catch(function() {});
+      return;
+    } catch (e) { /* fall through to synth */ }
+  }
+  playChime(soundKey);
+}
+
+// One-time gesture unlock for browser autoplay policies. The SE editor keeps
+// the widget iframe's AudioContext suspended until the iframe itself receives
+// a gesture, so Emulate previews can be silent - OBS browser sources allow
+// autoplay, so chimes play live without any interaction.
+function unlockAudio() {
+  var ctx = getAudioCtx();
+  if (ctx && ctx.state === 'suspended') ctx.resume().catch(function() {});
+}
+window.addEventListener('pointerdown', unlockAudio);
+window.addEventListener('keydown', unlockAudio);
+
+// === Original pixel icons (inline SVG — no image assets, no MS artwork) ===
+// Icons tint through currentColor, which .event-icon binds to --event-accent.
+
+var ICONS = {
+  // info circle with gloss band — logon balloon
+  info: '<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+        '<circle cx="8" cy="8" r="7" fill="currentColor"/>' +
+        '<circle cx="8" cy="8" r="6.5" fill="none" stroke="rgba(0,0,0,0.25)" stroke-width="1"/>' +
+        '<ellipse cx="8" cy="4.6" rx="4.2" ry="2.1" fill="rgba(255,255,255,0.38)"/>' +
+        '<rect x="7" y="4" width="2" height="2" fill="#ffffff"/>' +
+        '<rect x="7" y="7" width="2" height="5" fill="#ffffff"/></svg>',
+  // arrow dropping into a tray — update installed (shield-free on purpose)
+  update: '<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+        '<circle cx="8" cy="8" r="7" fill="currentColor"/>' +
+        '<circle cx="8" cy="8" r="6.5" fill="none" stroke="rgba(0,0,0,0.25)" stroke-width="1"/>' +
+        '<ellipse cx="8" cy="4.6" rx="4.2" ry="2.1" fill="rgba(255,255,255,0.38)"/>' +
+        '<rect x="7" y="3.4" width="2" height="4.4" fill="#ffffff"/>' +
+        '<path d="M4.6 7.8h6.8L8 11.6z" fill="#ffffff"/>' +
+        '<rect x="4.6" y="12.2" width="6.8" height="1.3" fill="#ffffff"/></svg>',
+  // flying paper with motion lines — transfer complete
+  paper: '<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+        '<path d="M5 1h5.6L14 4.4V15H5z" fill="#ffffff" stroke="#4A4A40" stroke-width="1" stroke-linejoin="round"/>' +
+        '<path d="M10.6 1v3.4H14z" fill="#DCD8C8" stroke="#4A4A40" stroke-width="1" stroke-linejoin="round"/>' +
+        '<rect x="6.5" y="7" width="5" height="1" fill="currentColor"/>' +
+        '<rect x="6.5" y="9" width="5" height="1" fill="currentColor"/>' +
+        '<rect x="6.5" y="11" width="3.4" height="1" fill="currentColor"/>' +
+        '<rect x="0" y="4" width="3" height="1" fill="currentColor" opacity="0.75"/>' +
+        '<rect x="1" y="7" width="2" height="1" fill="currentColor" opacity="0.5"/>' +
+        '<rect x="0" y="10" width="3" height="1" fill="currentColor" opacity="0.3"/></svg>',
+  // faceted gem — bits
+  gem: '<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+        '<path d="M8 1L15 6.5 8 15 1 6.5z" fill="currentColor"/>' +
+        '<path d="M8 1L15 6.5 8 15 1 6.5z" fill="none" stroke="rgba(0,0,0,0.3)" stroke-width="1" stroke-linejoin="round"/>' +
+        '<path d="M8 1L15 6.5 11.4 6.5z" fill="rgba(255,255,255,0.4)"/>' +
+        '<path d="M1 6.5h14M8 1L4.6 6.5 8 15l3.4-8.5L8 1" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="0.8"/></svg>',
+  // two networked monitors — new users have connected
+  network: '<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" aria-hidden="true">' +
+        '<rect x="8" y="1" width="7" height="5" fill="#4A4A40"/>' +
+        '<rect x="9" y="2" width="5" height="3" fill="currentColor"/>' +
+        '<rect x="11" y="6" width="1" height="1" fill="#4A4A40"/>' +
+        '<rect x="1" y="5" width="10" height="8" fill="#4A4A40"/>' +
+        '<rect x="2" y="6" width="8" height="6" fill="#F4F2E8"/>' +
+        '<rect x="3" y="7" width="6" height="4" fill="currentColor"/>' +
+        '<rect x="5" y="13" width="2" height="1" fill="#4A4A40"/>' +
+        '<rect x="3" y="14" width="6" height="1" fill="#4A4A40"/></svg>',
+  // monitor with an incoming arrow — remote connection
+  remote: '<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" aria-hidden="true">' +
+        '<rect x="5" y="2" width="10" height="9" fill="#4A4A40"/>' +
+        '<rect x="6" y="3" width="8" height="7" fill="#F4F2E8"/>' +
+        '<rect x="7" y="4" width="6" height="5" fill="currentColor"/>' +
+        '<rect x="8" y="11" width="2" height="1" fill="#4A4A40"/>' +
+        '<rect x="6" y="12" width="6" height="1" fill="#4A4A40"/>' +
+        '<rect x="0" y="6" width="4" height="2" fill="#4A4A40"/>' +
+        '<path d="M4 4l4 3-4 3z" fill="#4A4A40" shape-rendering="auto"/></svg>'
+};
+
+// === Event Description ===
+// Returns { accent, icon, title, text, soundKey, surface, dialogTitle } or
+// null to skip. All wording is XP system-notification grammar — the family
+// voice. surface: 'balloon' (default) or 'dialog' (Luna window, big events).
+
+function describeEvent(listener, data) {
+  data = data || {};
+  var name = escapeHtml(data.displayName || data.name || data.from || data.username || 'A user');
+  var sender = escapeHtml(data.sender || '');
+  var bigDialog = (seFields.dialogBig !== 'off');
+
+  switch (listener) {
+    case 'follower-latest':
+      if (seFields.showFollows === 'off') return null;
+      return { accent: seFields.followColor, icon: ICONS.info,
+               title: balloonTitle('followTitle', 'New user logged on'),
+               text: '<b>' + name + '</b> has logged on',
+               soundKey: 'follow', surface: 'balloon' };
+
+    case 'subscriber-latest': {
+      if (seFields.showSubs === 'off') return null;
+      if (data.isCommunityGift && !data.bulkGifted) return null;
+      var amount = Number(data.amount) || 1;
+      var tier = tierLabel(data.tier);
+      if (data.bulkGifted && amount > 1) {
+        return { accent: seFields.subColor, icon: ICONS.update,
+                 title: 'Installing updates',
+                 text: 'Installing <span class="event-detail">' + amount + ' updates</span> for the channel&hellip; Gifted by <b>' + (sender || name) + '</b>',
+                 soundKey: 'sub',
+                 surface: (bigDialog && amount >= 5) ? 'dialog' : 'balloon',
+                 dialogTitle: 'Software Updates' };
+      }
+      if (data.gifted) {
+        return { accent: seFields.subColor, icon: ICONS.update,
+                 title: balloonTitle('subTitle', 'Update installed'),
+                 text: '<b>' + (sender || 'A user') + '</b> pushed a gift update to <b>' + name + '</b>',
+                 soundKey: 'sub', surface: 'balloon' };
+      }
+      if (amount > 1) {
+        return { accent: seFields.subColor, icon: ICONS.update,
+                 title: balloonTitle('subTitle', 'Update installed'),
+                 text: 'Update installed successfully: <b>' + name + '</b> <span class="event-detail">(Service Pack ' + amount + ' streak · Tier ' + tier + ')</span>',
+                 soundKey: 'sub', surface: 'balloon' };
+      }
+      return { accent: seFields.subColor, icon: ICONS.update,
+               title: balloonTitle('subTitle', 'Update installed'),
+               text: 'Update installed successfully: <b>' + name + '</b> <span class="event-detail">(Tier ' + tier + ')</span>',
+               soundKey: 'sub', surface: 'balloon' };
+    }
+
+    case 'tip-latest':
+      if (seFields.showTips === 'off') return null;
+      return { accent: seFields.tipColor, icon: ICONS.paper,
+               title: balloonTitle('tipTitle', 'Transfer complete'),
+               text: 'Transfer complete: <span class="event-detail">' + escapeHtml(formatAmount(data)) + '</span> from <b>' + name + '</b>',
+               soundKey: 'tip', surface: 'balloon' };
+
+    case 'cheer-latest': {
+      if (seFields.showCheers === 'off') return null;
+      var bits = Number(data.amount) || 0;
+      if (bits < (parseInt(seFields.minCheer, 10) || 0)) return null;
+      return { accent: seFields.cheerColor, icon: ICONS.gem,
+               title: balloonTitle('cheerTitle', 'Bits received'),
+               text: '<b>' + name + '</b> sent <span class="event-detail">' + bits + ' bits</span>',
+               soundKey: 'cheer', surface: 'balloon' };
+    }
+
+    case 'raid-latest': {
+      if (seFields.showRaids === 'off') return null;
+      var raiders = Number(data.amount || data.raiders) || 0;
+      if (raiders < (parseInt(seFields.minRaid, 10) || 0)) return null;
+      return { accent: seFields.raidColor, icon: ICONS.network,
+               title: balloonTitle('raidTitle', 'New connections'),
+               text: '<span class="event-detail">' + raiders + '</span> new users have connected. Raid from <b>' + name + '</b>',
+               soundKey: 'raid',
+               surface: bigDialog ? 'dialog' : 'balloon',
+               dialogTitle: 'Network Connections' };
+    }
+
+    case 'host-latest': {
+      if (seFields.showHosts === 'off') return null;
+      var viewers = Number(data.amount || data.viewers) || 0;
+      return { accent: seFields.raidColor, icon: ICONS.remote,
+               title: balloonTitle('hostTitle', 'Remote connection'),
+               text: 'Incoming remote connection: <b>' + name + '</b> <span class="event-detail">(' + viewers + ' viewers)</span>',
+               soundKey: 'raid', surface: 'balloon' };
+    }
+
+    default:
+      return null;
+  }
+}
+
+// === Card Builder ===
+// Builds the XP surface: a cream tray balloon (icon + bold title + close x,
+// body line, SVG pointer tail) or a Luna dialog (glass-gradient title bar,
+// red close button, beige body, OK button) for big events. Keeps .event-row /
+// .event-card / .event-icon / .event-text and --event-accent.
+
+function buildEventCard(listener, data) {
+  var info = describeEvent(listener, data);
+  if (!info) return null;
+
+  var row = document.createElement('div');
+  row.className = 'event-row';
+  row.setAttribute('data-event', listener);
+
+  var themeClass = 'theme-' + (seFields.xpTheme || 'luna');
+
+  if (info.surface === 'dialog') {
+    row.innerHTML = [
+      '<div class="event-card is-dialog ' + themeClass + ' anim-' + seFields.anim + '" style="--event-accent: ' + info.accent + '">',
+        '<div class="event-titlebar">',
+          '<span class="dlg-icon">' + info.icon + '</span>',
+          '<span class="event-title">' + (info.dialogTitle || info.title) + '</span>',
+          '<span class="dlg-close"><span class="dlg-close-x">&times;</span></span>',
+        '</div>',
+        '<div class="dlg-body">',
+          '<div class="event-body">',
+            '<span class="event-icon">' + info.icon + '</span>',
+            '<span class="dlg-lines">',
+              '<span class="dlg-head">' + info.title + '</span>',
+              '<span class="event-text">' + info.text + '</span>',
+            '</span>',
+          '</div>',
+          '<div class="dlg-buttons"><span class="dlg-btn">OK</span></div>',
+        '</div>',
+      '</div>'
+    ].join('');
+  } else {
+    var tail = '';
+    if (seFields.tailSide !== 'none') {
+      tail = '<svg class="balloon-tail tail-' + (seFields.tailSide === 'left' ? 'left' : 'right') + '" viewBox="0 0 26 15" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+             '<path d="M2 0L24 0 18 13z" fill="var(--card-bg)" stroke="var(--balloon-border)" stroke-width="1" stroke-linejoin="round"/>' +
+             '<rect x="2.5" y="0" width="21" height="1.6" fill="var(--card-bg)"/></svg>';
+    }
+    row.innerHTML = [
+      '<div class="event-card is-balloon ' + themeClass + ' anim-' + seFields.anim + '" style="--event-accent: ' + info.accent + '">',
+        '<div class="event-titlebar">',
+          '<span class="event-icon">' + info.icon + '</span>',
+          '<span class="event-title">' + info.title + '</span>',
+          '<span class="balloon-close">&times;</span>',
+        '</div>',
+        '<div class="event-body">',
+          '<span class="event-text">' + info.text + '</span>',
+        '</div>',
+        tail,
+      '</div>'
+    ].join('');
+  }
+
+  row._soundKey = info.soundKey;
+  return row;
+}
+
+// === Duplicate-Event Guard ===
+// The SE editor emulator (and occasionally the live socket) can deliver the
+// same event through more than one dispatch, which made single alerts play
+// twice back-to-back. Remember recent event keys and skip repeats inside the
+// window. Bounded and pruned - no unbounded growth on long streams.
+var recentEvents = [];
+var DEDUP_MS = 4000;
+
+function isDuplicateEvent(listener, data) {
+  data = data || {};
+  var id = data.activityId || data._id || data.id || '';
+  var key = listener + '|' + (id || ((data.displayName || data.name || '') + '|' + (data.amount || '') + '|' + (data.tier || '')));
+  var now = Date.now();
+  while (recentEvents.length && now - recentEvents[0].t > DEDUP_MS) recentEvents.shift();
+  for (var i = 0; i < recentEvents.length; i++) {
+    if (recentEvents[i].k === key) return true;
+  }
+  recentEvents.push({ k: key, t: now });
+  if (recentEvents.length > 40) recentEvents.shift();
+  return false;
+}
+
+// === Bounded Alert Queue ===
+// One card on screen at a time. Surges drop the OLDEST queued alerts so the
+// stream always shows recent activity and never builds an unbounded backlog.
+
+var alertQueue = [];
+var isShowing = false;
+var EXIT_MS = 400;
+var alertTimers = [];
+function alertTimeout(fn, ms) {
+  var timer = setTimeout(function() {
+    alertTimers = alertTimers.filter(function(t) { return t !== timer; });
+    fn();
+  }, ms);
+  alertTimers.push(timer);
+}
+function resetAlerts() {
+  alertTimers.forEach(clearTimeout);
+  alertTimers = [];
+  alertQueue.length = 0;
+  recentEvents.length = 0;
+  isShowing = false;
+  var stage = document.querySelector('.alert-stage');
+  if (stage) stage.replaceChildren();
+}
+window.addEventListener('pagehide', resetAlerts);
+
+function enqueueAlert(listener, data) {
+  if (seFields.alertsEnabled === 'off') return;
+  // Cheap pre-check so disabled/filtered events never occupy queue slots.
+  if (!describeEvent(listener, data)) return;
+  if (isDuplicateEvent(listener, data)) return;
+  alertQueue.push({ listener: listener, data: data });
+  var max = Math.max(1, parseInt(seFields.maxQueue, 10) || 12);
+  while (alertQueue.length > max) alertQueue.shift();
+  processAlertQueue();
+}
+
+function processAlertQueue() {
+  if (isShowing || alertQueue.length === 0) return;
+  var item = alertQueue.shift();
+  var row = buildEventCard(item.listener, item.data);
+  if (!row) { processAlertQueue(); return; }
+
+  var stage = document.querySelector('.alert-stage');
+  if (!stage) return;
+
+  isShowing = true;
+  stage.appendChild(row);
+  fitAlertRow();
+  playAlertSound(row._soundKey);
+
+  var holdMs = Math.max(1, Number(seFields.holdSeconds) || 6) * 1000;
+  var gapMs = Math.max(0, Number(seFields.gapSeconds) || 0) * 1000;
+
+  alertTimeout(function() {
+    row.classList.add('removing');
+    alertTimeout(function() {
+      if (row.parentNode) row.parentNode.removeChild(row);
+      alertTimeout(function() {
+        isShowing = false;
+        processAlertQueue();
+      }, gapMs);
+    }, EXIT_MS);
+  }, holdMs);
+}
+
+// Keep the selected size whenever it fits; smaller browser sources safely
+// reduce the complete popup, including its pointer tail, instead of cropping.
+function fitAlertRow() {
+  var row = document.querySelector('.alert-stage .event-row');
+  if (!row) return;
+  var desired = parseFloat(getComputedStyle(document.body).getPropertyValue('--ui-scale')) || 1;
+  row.style.zoom = desired;
+  var bounds = row.getBoundingClientRect();
+  var fit = Math.min(1, (innerWidth - 28) / bounds.width, (innerHeight - 28) / bounds.height);
+  row.style.zoom = Math.max(0.1, desired * fit);
+}
+window.addEventListener('resize', fitAlertRow);
+
+// === Test hook (used by tools/alert_preview.py and manual debugging) ===
+
+window.__senergyTestFire = function(listener, data) {
+  enqueueAlert(listener, data || { name: 'TestBuddy', amount: 5, tier: '1000' });
+};
+
+// === onWidgetLoad ===
+
+// Era-correct system fonts skip the Google Fonts loader entirely.
+var SYSTEM_FONTS = ['tahoma', 'verdana', 'trebuchet ms', 'arial', 'segoe ui', 'ms sans serif'];
+
+// Field styles are applied directly; SE CSS interpolation is optional.
+var XP_STYLE_FIELDS = {"uiScale": {"key": "uiScale", "value": 1, "unit": "", "quoted": false, "min": 0.5, "max": 3}, "fontSize-px": {"key": "fontSize", "value": 13, "unit": "px", "quoted": false, "min": 10, "max": 30}, "textColor": {"key": "textColor", "value": "#000000", "unit": "", "quoted": false}, "cardBgColor": {"key": "cardBgColor", "value": "#FFFFE1", "unit": "", "quoted": false}, "titleTextColor": {"key": "titleTextColor", "value": "#000000", "unit": "", "quoted": false}, "fontName": {"key": "fontName", "value": "Tahoma", "unit": "", "quoted": true}, "posH": {"key": "posH", "value": "flex-end", "unit": "", "quoted": false, "options": ["flex-start", "center", "flex-end"]}, "posV": {"key": "posV", "value": "flex-end", "unit": "", "quoted": false, "options": ["flex-start", "center", "flex-end"]}};
+function applyFieldStyles(fields) {
+  fields = fields || {};
+  Object.keys(XP_STYLE_FIELDS).forEach(function(name) {
+    var spec = XP_STYLE_FIELDS[name];
+    var value = fields[spec.key] !== undefined ? fields[spec.key] : spec.value;
+    if (spec.min !== undefined) {
+      value = Number(value);
+      if (!Number.isFinite(value)) value = Number(spec.value);
+      value = Math.max(spec.min, Math.min(spec.max, value));
+    }
+    if (spec.options && spec.options.indexOf(String(value)) === -1) value = spec.value;
+    document.body.style.setProperty('--xp-' + name, spec.quoted ? JSON.stringify(String(value)) : String(value) + spec.unit);
+  });
+  (document.querySelector('.scene-stage') || document.body).style.setProperty('--xp-background', fields.bgMode === 'transparent' ? 'var(--bg-transparent)' : 'var(--bg-solid)');
+  document.body.style.setProperty('--xp-effects', fields.bgMode === 'transparent' ? '0' : '1');
+  document.documentElement.classList.toggle('wf-active', !!fields.fontName);
+}
+
+window.addEventListener('onWidgetLoad', function(obj) {
+  resetAlerts();
+  applyFieldStyles((obj.detail && obj.detail.fieldData) || {});
+  var f = (obj.detail && obj.detail.fieldData) || {};
+
+  Object.keys(seFields).forEach(function(key) {
+    if (f[key] !== undefined) seFields[key] = f[key];
+  });
+
+  // Font loading — default Tahoma is a system font, so no webfont request.
+  if (seFields.fontName) {
+    if (SYSTEM_FONTS.indexOf(String(seFields.fontName).toLowerCase()) !== -1) {
+      document.documentElement.classList.add('wf-active');
+    } else if (typeof WebFont !== 'undefined') {
+      WebFont.load({
+        google: { families: [seFields.fontName + ':300,400,500,600,700,800,900'] },
+        active: function() { document.documentElement.classList.add('wf-active'); }
+      });
+    }
+  }
+
+  // Reduced motion → collapse entrance animation to fade
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    seFields.anim = 'fadein';
+  }
+});
+
+// === onEventReceived ===
+// Standalone alert widget: only *-latest listeners matter here.
+
+window.addEventListener('onEventReceived', function(obj) {
+  if (!obj.detail) return;
+  var listener = obj.detail.listener;
+  if (typeof listener === 'string' && listener.indexOf('latest') !== -1) {
+    enqueueAlert(listener, obj.detail.event);
+  }
+});
+</script><script>
+(() => {
+  const fields={"alertsEnabled":"on","holdSeconds":4.2,"gapSeconds":0.5,"maxQueue":3,"anim":"slideup","posH":"flex-end","posV":"flex-end","uiScale":1,"xpTheme":"luna","tailSide":"right","dialogBig":"on","followTitle":"New user logged on","subTitle":"Update installed","tipTitle":"Transfer complete","cheerTitle":"Bits received","raidTitle":"New connections","hostTitle":"Remote connection","showFollows":"on","showSubs":"on","showTips":"on","showCheers":"on","showRaids":"on","showHosts":"off","minCheer":0,"minRaid":0,"followColor":"#316AC5","subColor":"#3C9E33","tipColor":"#E8A000","cheerColor":"#E8641B","raidColor":"#CC3B3B","soundEnabled":"off","soundVolume":0.6,"followSoundUrl":"","subSoundUrl":"","tipSoundUrl":"","cheerSoundUrl":"","raidSoundUrl":"","textColor":"#000000","cardBgColor":"#FFFFE1","titleTextColor":"#000000","fontName":"","fontSize":18,"enable7tv":"off","enableBttv":"off","enableFfz":"off","pronouns":"off","autoFade":"off","showClock":"off","showSheen":"off"},part="alerts",clock=window.__senergyClock;
+  let playing=false,tick=null,settle=null,counter=0,chatIndex=0;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const lines=[['PixelPal','hey everyone!'],['CozyCrew','this layout feels so good'],['NightOwl','one more round?'],['ByteBuddy','one more is always the plan'],['RetroFan','just got here — hi chat!'],['PixelPal','welcome in, we saved you a seat'],['CozyCrew','that was such a close finish'],['NightOwl','I brought snacks for the whole chat'],['ByteBuddy','the corner camera is perfect here'],['RetroFan','ggs! ✨']];
+  function dispatch(listener,event){window.dispatchEvent(new CustomEvent('onEventReceived',{detail:{listener,event}}));}
+  function init(){
+    if(typeof window.loadFontsViaLink==='function')window.loadFontsViaLink=()=>{};
+    window.dispatchEvent(new CustomEvent('onWidgetLoad',{detail:{fieldData:fields,channel:{username:'senergy_demo',id:'local-demo',providerId:'local-demo'},session:{data:{'follower-total':{count:42},'subscriber-total':{count:42}}}}}));
+  }
+  function chat(){const [who,text]=lines[chatIndex++%lines.length];dispatch('message',{data:{displayName:who,nick:who,userId:'demo-'+who,msgId:'canvas-'+(++counter),text,sanitized:'',badges:[],emotes:[]}});}
+  function alert(){dispatch(counter%3===2?'subscriber-latest':'follower-latest',{name:lines[counter%lines.length][0],displayName:lines[counter%lines.length][0],activityId:'canvas-alert-'+(++counter),amount:1});}
+  function goal(){if(typeof window.goalCurrent==='number'&&window.goalCurrent>=50)init();dispatch('follower-latest',{name:lines[counter%lines.length][0],displayName:lines[counter%lines.length][0],activityId:'canvas-goal-'+(++counter)});}
+  function freeze(){
+    // Offscreen iframes can defer their first paint. Settle entry animations so
+    // a paused style picker never presents an apparently empty chat/window.
+    document.getAnimations().forEach(animation=>{const name=animation.animationName||'';if(name&&!/out|blink|cursor/i.test(name)&&Number.isFinite(animation.effect?.getComputedTiming().endTime)){try{animation.finish();}catch{}}});
+    clock.pause();
+  }
+  function pause(){playing=false;clock.cancel(tick);clock.cancel(settle);tick=null;freeze();}
+  function step(){if(part==='chat')chat();else if(part==='alerts')alert();else if(part==='goal')goal();}
+  function queue(){clock.cancel(tick);if(!playing)return;tick=clock.later(()=>{if(!playing)return;step();queue();},part==='alerts'?6800:part==='goal'?2600:2100);}
+  function play(){playing=true;clock.cancel(settle);clock.resume();queue();}
+  function one(action){clock.cancel(settle);clock.resume();if(action==='chat'&&part==='chat')chat();if(action==='alert'&&part==='alerts'){
+    // A paused seed card must not hold new test events behind its frozen timer.
+    clock.clearPending();if(typeof window.resetAlerts==='function')window.resetAlerts();else{window.alertQueue=[];window.isShowing=false;const stage=document.querySelector('.alert-stage');if(stage)stage.replaceChildren();}alert();
+  }if(action==='goal'&&part==='goal')goal();if(!playing)settle=clock.later(freeze,reduced.matches?80:650);}
+  window.addEventListener('message',event=>{
+    if(event.source!==parent||event.data?.type!=='senergy-demo')return;
+    const action=event.data.action;
+    if(action==='play')play();else if(action==='pause')pause();else if(action==='reset')location.reload();else if(['chat','alert','goal'].includes(action))one(action);
+  });
+  reduced.addEventListener('change',pause);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+  init();
+  if(part==='chat')for(let i=0;i<9;i++)chat();
+  else if(part==='alerts')alert();
+  settle=clock.later(()=>{if(!playing)freeze();document.documentElement.dataset.demoReady='true';parent.postMessage({type:'senergy-demo-ready'},'*');},650);
+})();
+</script></body></html>

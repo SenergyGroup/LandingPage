@@ -1,0 +1,495 @@
+{
+  "testedObs": "33.0.3",
+  "platform": "Windows",
+  "method": "UI import, select collection, compare OBS saved readback",
+  "exportSha256": "912ad8fb2317bb72625dbb8fa339af076026f71c082d1af1bb33ed33ad45f4f1",
+  "items": 32,
+  "geometryTolerancePixels": 0.02,
+  "geometryAndOrder": "PASS",
+  "visibility": "PASS",
+  "nativeTypes": "PASS",
+  "emptyWidgetUrls": "PASS",
+  "globalAudioAbsent": "PASS",
+  "measurements": [
+    {
+      "name": "Background · background",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "bounds": {
+        "x": 1920,
+        "y": 1080
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Guide · game-guide",
+      "type": "color_source",
+      "visible": false,
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "bounds": {
+        "x": 1920,
+        "y": 1080
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Guide label · game",
+      "type": "text_gdiplus",
+      "visible": false,
+      "position": {
+        "x": 16,
+        "y": 16
+      },
+      "bounds": {
+        "x": 1888,
+        "y": 44
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Game · choose your window",
+      "type": "game_capture",
+      "visible": false,
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "bounds": {
+        "x": 1920,
+        "y": 1080
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Frame · camera-frame-top",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 84,
+        "y": 128
+      },
+      "bounds": {
+        "x": 1288,
+        "y": 4
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Frame · camera-frame-bottom",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 84,
+        "y": 852
+      },
+      "bounds": {
+        "x": 1288,
+        "y": 4
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Frame · camera-frame-left",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 84,
+        "y": 132
+      },
+      "bounds": {
+        "x": 4,
+        "y": 720
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Frame · camera-frame-right",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 1368,
+        "y": 132
+      },
+      "bounds": {
+        "x": 4,
+        "y": 720
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Guide · camera-guide",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 88,
+        "y": 132
+      },
+      "bounds": {
+        "x": 1280,
+        "y": 720
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Guide label · camera",
+      "type": "text_gdiplus",
+      "visible": true,
+      "position": {
+        "x": 104,
+        "y": 148
+      },
+      "bounds": {
+        "x": 1248,
+        "y": 44
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Camera · choose your device",
+      "type": "dshow_input",
+      "visible": true,
+      "position": {
+        "x": 88,
+        "y": 132
+      },
+      "bounds": {
+        "x": 1280,
+        "y": 720
+      },
+      "boundsType": 3,
+      "cropToBounds": true
+    },
+    {
+      "name": "Frame · chat-frame-top",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 1476,
+        "y": 156
+      },
+      "bounds": {
+        "x": 400,
+        "y": 4
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Frame · chat-frame-bottom",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 1476,
+        "y": 812
+      },
+      "bounds": {
+        "x": 400,
+        "y": 4
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Frame · chat-frame-left",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 1476,
+        "y": 160
+      },
+      "bounds": {
+        "x": 4,
+        "y": 652
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Frame · chat-frame-right",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 1872,
+        "y": 160
+      },
+      "bounds": {
+        "x": 4,
+        "y": 652
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Guide · chat-guide",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 1480,
+        "y": 160
+      },
+      "bounds": {
+        "x": 392,
+        "y": 652
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Guide label · chat",
+      "type": "text_gdiplus",
+      "visible": true,
+      "position": {
+        "x": 1496,
+        "y": 176
+      },
+      "bounds": {
+        "x": 360,
+        "y": 44
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "CHAT · paste your live URL",
+      "type": "browser_source",
+      "visible": true,
+      "position": {
+        "x": 1480,
+        "y": 160
+      },
+      "bounds": {
+        "x": 392,
+        "y": 652
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Frame · alerts-frame-top",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 384,
+        "y": 28
+      },
+      "bounds": {
+        "x": 688,
+        "y": 4
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Frame · alerts-frame-bottom",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 384,
+        "y": 176
+      },
+      "bounds": {
+        "x": 688,
+        "y": 4
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Frame · alerts-frame-left",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 384,
+        "y": 32
+      },
+      "bounds": {
+        "x": 4,
+        "y": 144
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Frame · alerts-frame-right",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 1068,
+        "y": 32
+      },
+      "bounds": {
+        "x": 4,
+        "y": 144
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Guide · alerts-guide",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 388,
+        "y": 32
+      },
+      "bounds": {
+        "x": 680,
+        "y": 144
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Guide label · alerts",
+      "type": "text_gdiplus",
+      "visible": true,
+      "position": {
+        "x": 404,
+        "y": 48
+      },
+      "bounds": {
+        "x": 648,
+        "y": 44
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "ALERTS · paste your live URL",
+      "type": "browser_source",
+      "visible": true,
+      "position": {
+        "x": 388,
+        "y": 32
+      },
+      "bounds": {
+        "x": 680,
+        "y": 144
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Frame · goal-frame-top",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 384,
+        "y": 940
+      },
+      "bounds": {
+        "x": 688,
+        "y": 4
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Frame · goal-frame-bottom",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 384,
+        "y": 1040
+      },
+      "bounds": {
+        "x": 688,
+        "y": 4
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Frame · goal-frame-left",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 384,
+        "y": 944
+      },
+      "bounds": {
+        "x": 4,
+        "y": 96
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Frame · goal-frame-right",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 1068,
+        "y": 944
+      },
+      "bounds": {
+        "x": 4,
+        "y": 96
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Guide · goal-guide",
+      "type": "color_source",
+      "visible": true,
+      "position": {
+        "x": 388,
+        "y": 944
+      },
+      "bounds": {
+        "x": 680,
+        "y": 96
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "Guide label · goal",
+      "type": "text_gdiplus",
+      "visible": true,
+      "position": {
+        "x": 404,
+        "y": 960
+      },
+      "bounds": {
+        "x": 648,
+        "y": 44
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    },
+    {
+      "name": "GOAL · paste your live URL",
+      "type": "browser_source",
+      "visible": true,
+      "position": {
+        "x": 388,
+        "y": 944
+      },
+      "bounds": {
+        "x": 680,
+        "y": 96
+      },
+      "boundsType": 2,
+      "cropToBounds": false
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "layouts": 9,
+  "families": 4,
+  "desktop": [
+    1440,
+    1100
+  ],
+  "phone": [
+    390,
+    844
+  ],
+  "pointer_move": true,
+  "numeric_resize": true,
+  "keyboard_nudge": true,
+  "repeated_keyboard_resize": true,
+  "aspect_ratio_at_limits": true,
+  "independent_frames": true,
+  "source_closeup": true,
+  "undo_redo": true,
+  "viewport_vs_bounds": true,
+  "native_dynamic_chat_play_pause": true,
+  "individual_event": true,
+  "custom_export_geometry": true,
+  "hidden_sources": true,
+  "clean_preview": true,
+  "deep_link": true,
+  "reduced_motion": true,
+  "console_errors": [],
+  "external_requests": []
+}

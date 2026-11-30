@@ -1,0 +1,637 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>Windows XP ending · sample preview</title><style>html,body{margin:0;padding:0;width:100%;height:100%;background:transparent;overflow:hidden}/* ============================================================
+   WINDOWS XP KIT — ENDING SCENE (SE full-canvas scene) — css.txt
+   Kit: windows-xp · hero: sku-legacy-02-windowsxp
+   Token syntax identical to SL/SE: {fieldName}
+
+   Log-off / shutdown moment. Family tokens from the hero chat widget:
+   blue #245edb / dark #00138C depth range, #3f8cf3 glass band,
+   taskbar gradient (180deg #245edb → #3f8cf3 at 9% → #245edb at 18%),
+   green start-pill gradient, Tahoma body / Trebuchet MS + Franklin-
+   Gothic-ish titles. Amber warmth as the shutdown accent (per brief).
+
+   Scenes run for HOURS — every animation is transform/opacity only
+   and loops cleanly: vignette breath ~11s, dot-crawl ~1.8s, shimmer
+   sweep, one taskbar sheen every ~14s.
+   ============================================================ */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  --ui-scale:       var(--xp-uiScale);
+  --bg-color:       var(--xp-bgColor);
+  --panel-bg:       var(--xp-panelBg);
+  --text-color:     var(--xp-textColor);
+  --accent:         var(--xp-accentColor);
+  --headline-color: var(--xp-headlineColor);
+  --title-size:     var(--xp-titleSize-px);
+  --font-size:      var(--xp-fontSize-px);
+  --custom-font:    var(--xp-fontName);
+  --xp-blue:        #245edb;
+  --xp-blue-dark:   #00138C;
+  --xp-glass:       #3f8cf3;
+
+  background: transparent;
+  font-family: 'Tahoma', 'Segoe UI', Geneva, Verdana, sans-serif;
+  color: var(--text-color);
+  font-size: var(--font-size);
+  -webkit-font-smoothing: antialiased;
+}
+
+.wf-active body { font-family: var(--custom-font), 'Tahoma', 'Segoe UI', Geneva, Verdana, sans-serif; }
+
+/* === Stage — the dimming shutdown backdrop === */
+/* bgMode token: "solid" paints the dimmed blue radial gradient,
+   "transparent" lets the streamer layer the scene over their own
+   background. The vignette follows the same switch (--fx-*). */
+.scene-stage {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  background: var(--xp-background, var(--bg-solid));
+}
+.scene-stage {
+  --bg-solid: radial-gradient(ellipse at 50% 42%,
+    var(--bg-color) 0%,
+    #0A1D66 58%,
+    #04103F 100%);
+  --bg-transparent: transparent;
+  --fx-solid: 1;
+  --fx-transparent: 0;
+}
+
+/* === Vignette breathing (opacity-only, ~11s) === */
+.xp-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 44%,
+    rgba(2, 8, 40, 0) 38%,
+    rgba(2, 8, 40, 0.45) 74%,
+    rgba(1, 4, 24, 0.75) 100%);
+  opacity: calc(var(--xp-effects, 1) * 0.8);
+  animation: xpVignetteBreath 11s ease-in-out infinite;
+  will-change: opacity;
+}
+
+/* === Auto-fit design canvas (fixed 1920x1080) === */
+.scene-canvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1920px;
+  height: 1080px;
+  transform: translate(-50%, -50%) scale(var(--fit-scale, 1));
+  z-index: 1;
+}
+
+/* === Centered shutdown card === */
+.scene-panel {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  transform: translate(-50%, -50%) scale(var(--ui-scale));
+  transform-origin: center;
+  width: 1040px;
+  padding: 64px 76px 56px 76px;
+  text-align: center;
+  border-radius: 12px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 34%),
+    var(--panel-bg);
+  border: 1px solid var(--accent);
+  box-shadow: 0 0 70px rgba(0, 8, 50, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.scene-eyebrow {
+  font-size: calc(var(--font-size) - 1px);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text-color);
+  opacity: 0.65;
+  margin-bottom: 22px;
+}
+.scene-eyebrow:empty { display: none; }
+
+.scene-title {
+  font-family: 'Franklin Gothic Medium', 'Trebuchet MS', 'Tahoma', sans-serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: var(--title-size);
+  line-height: 1.15;
+  letter-spacing: 0.5px;
+  color: var(--headline-color);
+  text-shadow: 0 0 26px rgba(245, 194, 67, 0.35), 0 2px 6px rgba(0, 5, 30, 0.6);
+  margin-bottom: 20px;
+}
+
+.scene-subtitle {
+  font-size: calc(var(--font-size) + 5px);
+  color: var(--text-color);
+  opacity: 0.85;
+  margin-bottom: 40px;
+}
+.scene-subtitle:empty { display: none; }
+
+/* --- Status line with dot-crawl ellipsis --- */
+.scene-status {
+  font-size: calc(var(--font-size) + 1px);
+  min-height: calc(var(--font-size) * 1.6);
+  color: var(--text-color);
+  opacity: 0.8;
+  margin-bottom: 22px;
+}
+
+.dot-crawl span {
+  display: inline-block;
+  animation: xpDotCrawl 1.8s steps(1) infinite;
+}
+.dot-crawl span:nth-child(2) { animation-delay: 0.3s; }
+.dot-crawl span:nth-child(3) { animation-delay: 0.6s; }
+
+/* --- "logging off" progress shimmer --- */
+.scene-progress {
+  width: 440px;
+  height: 10px;
+  margin: 0 auto;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(140, 180, 255, 0.25);
+  overflow: hidden;
+  position: relative;
+}
+
+.scene-progress-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 30%;
+  border-radius: 5px;
+  background: linear-gradient(90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(198, 219, 255, 0.55) 50%,
+    rgba(255, 255, 255, 0) 100%);
+  animation: xpShimmer var(--xp-progressSeconds-s) linear infinite;
+  will-change: transform;
+}
+
+/* === Taskbar-style socials row === */
+/* Sits on .scene-stage (NOT inside .scene-canvas): always the real bottom
+   edge, always full width. Sizes multiply by --fit-scale so the bar stays
+   proportional to the fit-scaled card at any layer size. */
+.xp-taskbar {
+  --tbs: calc(var(--xp-taskbarScale) * var(--fit-scale, 1));
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  z-index: 5;
+  height: calc(34px * var(--tbs));
+  display: flex;
+  align-items: center;
+  gap: calc(5px * var(--tbs));
+  padding-right: calc(4px * var(--tbs));
+  overflow: hidden;
+  background: linear-gradient(180deg,
+    var(--xp-blue) 0%,
+    var(--xp-glass) 9%,
+    var(--xp-blue) 18%,
+    var(--xp-blue) 100%);
+  border-top: 2px solid rgba(255, 255, 255, 0.3);
+}
+.xp-taskbar.hidden { display: none; }
+
+/* One gentle sheen sweeping the whole bar every ~14s */
+.xp-taskbar::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0;
+  left: 0;
+  width: 18%;
+  background: linear-gradient(105deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.16) 50%,
+    rgba(255, 255, 255, 0) 100%);
+  transform: translateX(-140%);
+  animation: xpTaskSheen 14s linear infinite;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* Green start-style pill (power glyph — original art, no flag) */
+.task-start {
+  height: calc(34px * var(--tbs));
+  display: flex;
+  align-items: center;
+  gap: calc(6px * var(--tbs));
+  padding: 0 calc(14px * var(--tbs)) 0 calc(10px * var(--tbs));
+  flex-shrink: 0;
+  font-family: 'Trebuchet MS', 'Tahoma', sans-serif;
+  font-weight: bold;
+  font-style: italic;
+  font-size: calc(15px * var(--tbs));
+  color: #FFFFFF;
+  text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.5);
+  background: linear-gradient(180deg, #3C9E33 0%, #5BC146 10%, #3C9E33 20%, #3C9E33 100%);
+  border-radius: 0 10px 10px 0;
+  box-shadow: 2px 0 5px rgba(0, 0, 0, 0.3);
+  white-space: nowrap;
+}
+
+.task-power {
+  display: inline-flex;
+  width: calc(15px * var(--tbs));
+  height: calc(15px * var(--tbs));
+  flex-shrink: 0;
+  filter: drop-shadow(1px 1px 1px rgba(0, 0, 0, 0.3));
+}
+.task-power svg { width: 100%; height: 100%; }
+
+/* Socials as running-task buttons */
+.task-buttons {
+  display: flex;
+  align-items: center;
+  gap: calc(5px * var(--tbs));
+  overflow: hidden;
+  min-width: 0;
+}
+
+.task-btn {
+  height: calc(25px * var(--tbs));
+  display: inline-flex;
+  align-items: center;
+  padding: 0 calc(12px * var(--tbs));
+  font-size: calc(11.5px * var(--tbs));
+  color: #FFFFFF;
+  background: #1e52b7;
+  border: 1px solid #0f3b91;
+  border-radius: 2px;
+  box-shadow: inset 0 0 3px rgba(0, 0, 0, 0.3);
+  opacity: 0.95;
+  white-space: nowrap;
+}
+
+.task-spacer { flex: 1 1 auto; }
+
+/* System tray with the clock */
+.task-tray {
+  height: calc(34px * var(--tbs));
+  display: flex;
+  align-items: center;
+  padding: 0 calc(12px * var(--tbs));
+  flex-shrink: 0;
+  font-size: calc(11.5px * var(--tbs));
+  color: #FFFFFF;
+  background: #1290e8;
+  border-left: 1px solid rgba(0, 0, 0, 0.3);
+  box-shadow: inset 1px 0 2px rgba(0, 0, 0, 0.2);
+}
+.task-tray:empty, .task-tray.hidden { display: none; }
+
+/* === Keyframes (transform/opacity only — cheap for long runs) === */
+@keyframes xpVignetteBreath {
+  0%, 100% { opacity: calc(var(--xp-effects, 1) * 0.62); }
+  50%      { opacity: calc(var(--xp-effects, 1) * 0.92); }
+}
+@keyframes xpDotCrawl {
+  0%, 24%   { opacity: 0; }
+  25%, 100% { opacity: 1; }
+}
+@keyframes xpShimmer {
+  0%   { transform: translateX(-110%); }
+  100% { transform: translateX(390%); }
+}
+@keyframes xpTaskSheen {
+  0%   { transform: translateX(-140%); }
+  12%  { transform: translateX(660%); }
+  100% { transform: translateX(660%); }
+}
+
+/* Reduced motion: freeze ambient loops */
+.reduced-motion .scene-progress-fill,
+.reduced-motion .xp-vignette,
+.reduced-motion .dot-crawl span,
+.reduced-motion .xp-taskbar::after {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-progress-fill, .xp-vignette, .dot-crawl span, .xp-taskbar::after {
+    animation: none !important;
+  }
+}
+
+/* XP shutdown band and typography, matched to the Welcome scene. */
+.scene-stage { background:var(--xp-background, var(--bg-solid)); }
+.scene-panel { border:0; border-radius:0; background:transparent; box-shadow:none; }
+.scene-title { font-style:normal; text-shadow:1px 2px 3px rgba(0,0,0,.3); }
+.scene-stage::before { content:''; position:absolute; inset:12% 0 23%; border-top:1px solid rgba(255,255,255,.25); border-bottom:1px solid rgba(255,255,255,.25); background:var(--panel-bg); opacity:var(--xp-effects,1); }
+.scene-title, .scene-subtitle { overflow-wrap:anywhere; }
+</style><style>html[data-paused=true] *,html[data-paused=true] *::before,html[data-paused=true] *::after{animation-play-state:paused!important}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.001ms!important;animation-iteration-count:1!important;transition-duration:0.001ms!important}}</style><script>
+(() => {
+  const nativeSet=window.setTimeout.bind(window),nativeClear=window.clearTimeout.bind(window);
+  const timers=new Map();let serial=0,paused=false;
+  const realNow=performance.now.bind(performance),realDate=Date.now.bind(Date);let pausedAt=0,pausedTime=0;
+  const offset=()=>pausedTime+(paused?realNow()-pausedAt:0);
+  Date.now=()=>realDate()-offset();
+  Object.defineProperty(performance,'now',{value:()=>realNow()-offset()});
+  function schedule(timer){timer.due=performance.now()+timer.remaining;timer.native=nativeSet(()=>{
+    if(!timers.has(timer.id))return;
+    if(!timer.interval)timers.delete(timer.id);
+    try{if(typeof timer.fn==='function')timer.fn(...timer.args);}finally{
+      if(timer.interval&&timers.has(timer.id)){timer.remaining=timer.delay;if(!paused)schedule(timer);}
+    }
+  },timer.remaining);}
+  function add(fn,delay,args,interval){const timer={id:++serial,fn,delay:Math.max(1,Number(delay)||0),remaining:Math.max(1,Number(delay)||0),args,interval};timers.set(timer.id,timer);if(!paused)schedule(timer);return timer.id;}
+  window.setTimeout=(fn,delay,...args)=>add(fn,delay,args,false);
+  window.setInterval=(fn,delay,...args)=>add(fn,delay,args,true);
+  window.clearTimeout=window.clearInterval=id=>{const timer=timers.get(id);if(timer){nativeClear(timer.native);timers.delete(id);}};
+  window.__senergyClock={
+    later:nativeSet,cancel:nativeClear,
+    clearPending(){timers.forEach(timer=>nativeClear(timer.native));timers.clear();},
+    pause(){if(paused)return;pausedAt=realNow();paused=true;timers.forEach(timer=>{nativeClear(timer.native);timer.remaining=Math.max(1,timer.due-performance.now());});document.documentElement.dataset.paused='true';document.getAnimations().forEach(a=>a.pause());},
+    resume(){if(!paused)return;pausedTime+=realNow()-pausedAt;paused=false;document.documentElement.dataset.paused='false';timers.forEach(schedule);document.getAnimations().forEach(a=>a.play());}
+  };
+  // Offline harness: account APIs and font loaders never contact a service.
+  window.WebFont={load(){}};
+  window.fetch=async()=>({ok:true,status:200,json:async()=>({}),text:async()=>''});
+  window.SE_API={store:{get:async()=>null,set:async()=>null}};
+})();</script></head><body>
+
+<!-- WINDOWS XP KIT — ENDING SCENE (full-canvas SE scene)
+     Kit: windows-xp · hero: sku-legacy-02-windowsxp
+     Reskin sibling of sku-xp-02-starting-soon — same token set,
+     different scene grammar.
+
+     The log-off / shutdown moment: the blue gradient dims toward the
+     edges with a slow vignette breath, a centered card reads the homage
+     line "It is now safe to end your stream" in warm amber, a
+     "logging off" dot-crawl runs on the status line with a soft
+     progress shimmer beneath, and the streamer's socials render as
+     original taskbar-style buttons along the bottom.
+
+     The taskbar sits on .scene-stage (NOT inside the canvas) so it
+     always hugs the real bottom edge at any layer size/aspect
+     (messenger-kit pitfall); its sizes multiply by --fit-scale via
+     taskbarScale. The card lives in the auto-fit 1920x1080
+     .scene-canvas. No flags, no wordmarks — original art only. -->
+<div class="scene-stage">
+
+  <!-- Slow vignette breathing (solid-bg mode only) -->
+  <div class="xp-vignette"></div>
+
+  <div class="scene-canvas">
+    <div class="scene-panel">
+      <div class="scene-eyebrow"></div>
+      <div class="scene-title"></div>
+      <div class="scene-subtitle"></div>
+
+      <div class="scene-status"><span class="scene-status-text"></span><span class="dot-crawl"><span>.</span><span>.</span><span>.</span></span></div>
+
+      <!-- "logging off…" progress shimmer -->
+      <div class="scene-progress"><div class="scene-progress-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- Taskbar-style socials row (stage-anchored, fit-scaled) -->
+  <div class="xp-taskbar">
+    <div class="task-start">
+      <span class="task-power">
+        <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M8 1.6v6" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+          <path d="M4.2 3.9a5.4 5.4 0 1 0 7.6 0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="task-start-label"></span>
+    </div>
+    <div class="task-buttons"></div>
+    <div class="task-spacer"></div>
+    <div class="task-tray"><span class="scene-clock"></span></div>
+  </div>
+</div>
+<script>// ============================================================
+// WINDOWS XP KIT — ENDING SCENE (SE full-canvas scene) — js.txt
+// Kit: windows-xp · hero: sku-legacy-02-windowsxp
+// Reskin sibling of sku-xp-02-starting-soon / sku-xp-03-brb-scene.
+//
+// Ambient scene, no event handling. JS fills the field-driven text
+// (eyebrow, homage headline, sub-line — sub-line supports a
+// {streamer} placeholder), cycles the status lines beside the CSS
+// dot-crawl, builds the taskbar-style social buttons, and ticks the
+// optional tray clock. All motion is CSS.
+//
+// Scenes run for HOURS in OBS: every timer is cleared before it is
+// re-armed, there is no DOM growth (social buttons are built once at
+// load), and all animation is CSS transform/opacity. Reduced-motion
+// freezes the ambient loops.
+// ============================================================
+
+var seFields = {
+  eyebrowText:    'Stream complete',
+  sceneTitle:     'Logging off…',
+  sceneSubtitle:  'Thanks for hanging out. See you next time.',
+  streamerName:   'StreamerName',
+  statusMessages: 'Saving your settings|Logging off|Closing chat windows|Stream will end shortly',
+  cycleSeconds:   5,
+  showProgress:   'on',
+  showTaskbar:    'on',
+  startLabel:     'Shutting down',
+  socialLinks:    '@yourhandle|discord.gg/yourserver|youtube.com/@you',
+  showClock:      'on',
+  clock24h:       'off',
+  fontName:       ''
+};
+
+var statusTimer = null;
+var clockTimer = null;
+
+function setText(sel, value) {
+  var el = document.querySelector(sel);
+  if (el) el.textContent = value == null ? '' : String(value);
+}
+
+// {streamer} placeholder → streamer name (textContent only, XSS-safe)
+function fillStreamer(text) {
+  return String(text == null ? '' : text)
+    .split('{streamer}')
+    .join(String(seFields.streamerName || ''));
+}
+
+// === Cycling status line (the CSS dot-crawl supplies the ellipsis) ===
+
+function startStatusCycle() {
+  if (statusTimer) { clearInterval(statusTimer); statusTimer = null; }
+  var raw = String(seFields.statusMessages || '').trim();
+  var items = raw ? raw.split('|').map(function(s) { return s.trim(); }).filter(Boolean) : [];
+  var statusRow = document.querySelector('.scene-status');
+  if (!items.length) { if (statusRow) statusRow.style.display = 'none'; return; }
+  if (statusRow) statusRow.style.display = '';
+  var i = 0;
+  setText('.scene-status-text', items[0]);
+  if (items.length === 1) return;
+  var ms = Math.max(2, Number(seFields.cycleSeconds) || 5) * 1000;
+  statusTimer = setInterval(function() {
+    i = (i + 1) % items.length;
+    setText('.scene-status-text', items[i]);
+  }, ms);
+}
+
+// === Taskbar socials (built once at load — no DOM growth) ===
+
+function buildTaskbar() {
+  var bar = document.querySelector('.xp-taskbar');
+  if (!bar) return;
+  if (seFields.showTaskbar !== 'on') { bar.classList.add('hidden'); return; }
+  bar.classList.remove('hidden');
+
+  setText('.task-start-label', seFields.startLabel);
+
+  var wrap = document.querySelector('.task-buttons');
+  if (!wrap) return;
+  while (wrap.firstChild) wrap.removeChild(wrap.firstChild);
+  var raw = String(seFields.socialLinks || '').trim();
+  var items = raw ? raw.split('|').map(function(s) { return s.trim(); }).filter(Boolean) : [];
+  items.slice(0, 6).forEach(function(label) {
+    var btn = document.createElement('span');
+    btn.className = 'task-btn';
+    btn.textContent = label; // textContent — XSS-safe
+    wrap.appendChild(btn);
+  });
+}
+
+// === Tray clock (optional) ===
+
+function startClock() {
+  var el = document.querySelector('.scene-clock');
+  var tray = document.querySelector('.task-tray');
+  if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
+  if (!el) return;
+  if (seFields.showClock !== 'on') { if (tray) tray.classList.add('hidden'); return; }
+  if (tray) tray.classList.remove('hidden');
+  function tick() {
+    var d = new Date();
+    var h = d.getHours();
+    var m = ('0' + d.getMinutes()).slice(-2);
+    if (seFields.clock24h === 'on') {
+      el.textContent = ('0' + h).slice(-2) + ':' + m;
+    } else {
+      var ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      el.textContent = h + ':' + m + ' ' + ampm;
+    }
+  }
+  tick();
+  clockTimer = setInterval(tick, 15000);
+}
+
+// === Auto-fit: scale the 1920x1080 design canvas to the actual layer ===
+
+function fitCanvas() {
+  var w = window.innerWidth || 1920;
+  var h = window.innerHeight || 1080;
+  var scale = Math.min(w / 1920, h / 1080);
+  document.body.style.setProperty('--fit-scale', String(scale));
+}
+window.addEventListener('resize', fitCanvas);
+
+// === onWidgetLoad ===
+
+// Field styles are applied directly; SE CSS interpolation is optional.
+var XP_STYLE_FIELDS = {"uiScale": {"key": "uiScale", "value": 1, "unit": "", "quoted": false, "min": 0.5, "max": 2}, "bgColor": {"key": "bgColor", "value": "#16368F", "unit": "", "quoted": false}, "panelBg": {"key": "panelBg", "value": "#12307E", "unit": "", "quoted": false}, "textColor": {"key": "textColor", "value": "#E8EDFF", "unit": "", "quoted": false}, "accentColor": {"key": "accentColor", "value": "#4E7BE0", "unit": "", "quoted": false}, "headlineColor": {"key": "headlineColor", "value": "#FFFFFF", "unit": "", "quoted": false}, "titleSize-px": {"key": "titleSize", "value": 64, "unit": "px", "quoted": false, "min": 36, "max": 120}, "fontSize-px": {"key": "fontSize", "value": 20, "unit": "px", "quoted": false, "min": 12, "max": 40}, "fontName": {"key": "fontName", "value": "", "unit": "", "quoted": true}, "progressSeconds-s": {"key": "progressSeconds", "value": 3, "unit": "s", "quoted": false, "min": 1.5, "max": 10}, "taskbarScale": {"key": "taskbarScale", "value": 1.5, "unit": "", "quoted": false, "min": 0.6, "max": 2}};
+function applyFieldStyles(fields) {
+  fields = fields || {};
+  Object.keys(XP_STYLE_FIELDS).forEach(function(name) {
+    var spec = XP_STYLE_FIELDS[name];
+    var value = fields[spec.key] !== undefined ? fields[spec.key] : spec.value;
+    if (spec.min !== undefined) {
+      value = Number(value);
+      if (!Number.isFinite(value)) value = Number(spec.value);
+      value = Math.max(spec.min, Math.min(spec.max, value));
+    }
+    if (spec.options && spec.options.indexOf(String(value)) === -1) value = spec.value;
+    document.body.style.setProperty('--xp-' + name, spec.quoted ? JSON.stringify(String(value)) : String(value) + spec.unit);
+  });
+  (document.querySelector('.scene-stage') || document.body).style.setProperty('--xp-background', fields.bgMode === 'transparent' ? 'var(--bg-transparent)' : 'var(--bg-solid)');
+  document.body.style.setProperty('--xp-effects', fields.bgMode === 'transparent' ? '0' : '1');
+  document.documentElement.classList.toggle('wf-active', !!fields.fontName);
+}
+
+window.addEventListener('onWidgetLoad', function(obj) {
+  applyFieldStyles((obj.detail && obj.detail.fieldData) || {});
+  fitCanvas();
+  var f = (obj.detail && obj.detail.fieldData) || {};
+  Object.keys(seFields).forEach(function(key) {
+    if (f[key] !== undefined) seFields[key] = f[key];
+  });
+
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('reduced-motion');
+  }
+
+  setText('.scene-eyebrow', seFields.eyebrowText);
+  setText('.scene-title', fillStreamer(seFields.sceneTitle));
+  setText('.scene-subtitle', fillStreamer(seFields.sceneSubtitle));
+
+  var progress = document.querySelector('.scene-progress');
+  if (progress) progress.style.display = (seFields.showProgress === 'on') ? '' : 'none';
+
+  buildTaskbar();
+  startStatusCycle();
+  startClock();
+
+  if (seFields.fontName && typeof WebFont !== 'undefined') {
+    WebFont.load({
+      google: { families: [seFields.fontName + ':300,400,500,600,700,800,900'] },
+      active: function() { document.documentElement.classList.add('wf-active'); }
+    });
+  }
+});
+</script><script>
+(() => {
+  const fields={"eyebrowText":"Stream complete","sceneTitle":"Logging off…","sceneSubtitle":"Thanks for hanging out. See you next time.","streamerName":"StreamerName","statusMessages":"Saving your settings|Logging off|Closing chat windows|Stream will end shortly","cycleSeconds":5,"showProgress":"on","progressSeconds":3,"showTaskbar":"on","startLabel":"Shutting down","socialLinks":"@yourhandle|discord.gg/yourserver|youtube.com/@you","taskbarScale":1.5,"showClock":"off","clock24h":"off","bgMode":"solid","bgColor":"#16368F","panelBg":"#12307E","textColor":"#E8EDFF","headlineColor":"#FFFFFF","accentColor":"#4E7BE0","uiScale":1,"fontName":"","titleSize":64,"fontSize":20,"enable7tv":"off","enableBttv":"off","enableFfz":"off","pronouns":"off","autoFade":"off","soundEnabled":"off","showSheen":"off","followSoundUrl":"","subSoundUrl":"","tipSoundUrl":"","cheerSoundUrl":"","raidSoundUrl":""},part="ending",clock=window.__senergyClock;
+  let playing=false,tick=null,settle=null,counter=0,chatIndex=0;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const lines=[['PixelPal','hey everyone!'],['CozyCrew','this layout feels so good'],['NightOwl','one more round?'],['ByteBuddy','one more is always the plan'],['RetroFan','just got here — hi chat!'],['PixelPal','welcome in, we saved you a seat'],['CozyCrew','that was such a close finish'],['NightOwl','I brought snacks for the whole chat'],['ByteBuddy','the corner camera is perfect here'],['RetroFan','ggs! ✨']];
+  function dispatch(listener,event){window.dispatchEvent(new CustomEvent('onEventReceived',{detail:{listener,event}}));}
+  function init(){
+    if(typeof window.loadFontsViaLink==='function')window.loadFontsViaLink=()=>{};
+    window.dispatchEvent(new CustomEvent('onWidgetLoad',{detail:{fieldData:fields,channel:{username:'senergy_demo',id:'local-demo',providerId:'local-demo'},session:{data:{'follower-total':{count:42},'subscriber-total':{count:42}}}}}));
+  }
+  function chat(){const [who,text]=lines[chatIndex++%lines.length];dispatch('message',{data:{displayName:who,nick:who,userId:'demo-'+who,msgId:'canvas-'+(++counter),text,sanitized:'',badges:[],emotes:[]}});}
+  function alert(){dispatch(counter%3===2?'subscriber-latest':'follower-latest',{name:lines[counter%lines.length][0],displayName:lines[counter%lines.length][0],activityId:'canvas-alert-'+(++counter),amount:1});}
+  function goal(){if(typeof window.goalCurrent==='number'&&window.goalCurrent>=50)init();dispatch('follower-latest',{name:lines[counter%lines.length][0],displayName:lines[counter%lines.length][0],activityId:'canvas-goal-'+(++counter)});}
+  function freeze(){
+    // Offscreen iframes can defer their first paint. Settle entry animations so
+    // a paused style picker never presents an apparently empty chat/window.
+    document.getAnimations().forEach(animation=>{const name=animation.animationName||'';if(name&&!/out|blink|cursor/i.test(name)&&Number.isFinite(animation.effect?.getComputedTiming().endTime)){try{animation.finish();}catch{}}});
+    clock.pause();
+  }
+  function pause(){playing=false;clock.cancel(tick);clock.cancel(settle);tick=null;freeze();}
+  function step(){if(part==='chat')chat();else if(part==='alerts')alert();else if(part==='goal')goal();}
+  function queue(){clock.cancel(tick);if(!playing)return;tick=clock.later(()=>{if(!playing)return;step();queue();},part==='alerts'?6800:part==='goal'?2600:2100);}
+  function play(){playing=true;clock.cancel(settle);clock.resume();queue();}
+  function one(action){clock.cancel(settle);clock.resume();if(action==='chat'&&part==='chat')chat();if(action==='alert'&&part==='alerts'){
+    // A paused seed card must not hold new test events behind its frozen timer.
+    clock.clearPending();if(typeof window.resetAlerts==='function')window.resetAlerts();else{window.alertQueue=[];window.isShowing=false;const stage=document.querySelector('.alert-stage');if(stage)stage.replaceChildren();}alert();
+  }if(action==='goal'&&part==='goal')goal();if(!playing)settle=clock.later(freeze,reduced.matches?80:650);}
+  window.addEventListener('message',event=>{
+    if(event.source!==parent||event.data?.type!=='senergy-demo')return;
+    const action=event.data.action;
+    if(action==='play')play();else if(action==='pause')pause();else if(action==='reset')location.reload();else if(['chat','alert','goal'].includes(action))one(action);
+  });
+  reduced.addEventListener('change',pause);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+  init();
+  if(part==='chat')for(let i=0;i<9;i++)chat();
+  else if(part==='alerts')alert();
+  settle=clock.later(()=>{if(!playing)freeze();document.documentElement.dataset.demoReady='true';parent.postMessage({type:'senergy-demo-ready'},'*');},650);
+})();
+</script></body></html>

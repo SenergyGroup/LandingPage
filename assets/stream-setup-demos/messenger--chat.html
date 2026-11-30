@@ -1,0 +1,1472 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>Retro Messenger chat · sample preview</title><style>html,body{margin:0;padding:0;width:100%;height:100%;background:transparent;overflow:hidden}*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --aim-bg: #c0c0c0;
+}
+
+body {
+  --custom-title: 'RetroStreamer - Instant Message';
+  --custom-font: '';
+
+  --title-color: #000080;
+  --field-bg: #ffffff;
+  --text-color: #000000;
+  --self-name-color: #c51d1d;
+  --font-size: 18px;
+  --ui-scale: 1;
+
+  --streamer-color: #c51d1d;
+  --mod-color: #00822a;
+  --vip-color: #9b59b6;
+  --sub-color: #1f6fbf;
+  --def-color: #1f43bf;
+  --names-size: 18px;
+  --names-bold: 700;
+  --msg-bold: 400;
+  --msg-lines: 3;
+
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: transparent;
+
+  /* Forcing rigid anti-aliasing off for the authentic chunky pixel look */
+  font-family: var(--custom-font), "MS Sans Serif", Arial, sans-serif;
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: grayscale;
+  font-smooth: never;
+  text-rendering: crispEdges;
+}
+
+/* Base Stage / Sizing */
+.aim-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+/* This multiplies everything in the box proportionally to solve the "too small" issue without breaking proportions */
+.aim-window-wrapper {
+  transform: scale(var(--ui-scale));
+  transform-origin: top left;
+  width: calc(100% / var(--ui-scale));
+  height: calc(100% / var(--ui-scale));
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+}
+
+/* Classic Windows 98 Border */
+.aim-window {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--aim-bg);
+  border-top: 1px solid #dfdfdf;
+  border-left: 1px solid #dfdfdf;
+  border-right: 1px solid #000000;
+  border-bottom: 1px solid #000000;
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #808080;
+  overflow: hidden;
+}
+
+/* Title bar */
+.aim-titlebar {
+  height: 18px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1px 2px;
+  margin: 2px;
+  background: var(--title-color);
+  color: #ffffff;
+}
+
+.aim-title-left {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.aim-app-icon {
+  width: 14px;
+  height: 14px;
+}
+
+.text-label::after {
+  content: var(--custom-title);
+  display: inline-block;
+  font-size: 11px;
+  font-weight: bold;
+  line-height: 1;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+/* Window Buttons */
+.aim-title-right {
+  display: flex;
+  gap: 2px;
+}
+
+.aim-win-btn {
+  width: 16px;
+  height: 14px;
+  background: var(--aim-bg);
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid #ffffff;
+  border-right: 1px solid #000000;
+  border-bottom: 1px solid #000000;
+  box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.aim-win-btn:active {
+  border-top: 1px solid #808080;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
+  box-shadow: inset 1px 1px 0 #000000;
+}
+.aim-win-btn:active svg {
+  transform: translate(1px, 1px);
+}
+
+/* Menubar */
+.aim-menubar {
+  height: 20px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 6px;
+  font-size: 11px;
+  color: #000;
+}
+
+.aim-menu-item {
+  margin-right: 10px;
+}
+
+.aim-menu-spacer {
+  flex-grow: 1;
+}
+
+.buddy-name-label {
+  color: #c51d1d;
+  font-weight: bold;
+}
+
+/* Chat Area - Win9x Sunken field */
+.aim-chat-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 2px 4px;
+  background: var(--field-bg);
+  /* The authentic 3D inset */
+  border-top: 1px solid #808080;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
+  box-shadow: inset 1px 1px 0 #000000, inset -1px -1px 0 #dfdfdf;
+  overflow: hidden;
+}
+
+/* Log wrapper — fills chat area, provides mask-fade anchor */
+.log-wrap {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+.log-wrap.mask-fade {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%);
+}
+
+.se-chat-log {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+/* Chat lines */
+.chat-row {
+  width: 100%;
+  margin: 0;
+  padding: 1px 0;
+}
+
+.chat-anim {
+  width: 100%;
+}
+
+.chat-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  font-size: var(--font-size);
+  line-height: 1.2;
+  color: var(--text-color);
+  word-wrap: break-word;
+  word-break: break-word;
+}
+
+.badgesbox {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.badges {
+  vertical-align: middle;
+}
+
+.badge {
+  width: 13px;
+  height: 13px;
+  margin-right: 2px;
+  vertical-align: -2px;
+}
+
+.name {
+  font-size: var(--names-size, var(--font-size));
+  font-weight: var(--names-bold, bold);
+  text-transform: none;
+  flex-shrink: 0;
+}
+
+.pronouns {
+  font-size: 0.85em;
+  opacity: 0.65;
+  margin: 0 2px;
+  flex-shrink: 0;
+}
+
+.separator {
+  flex-shrink: 0;
+}
+
+.message {
+  font-size: var(--font-size);
+  font-weight: var(--msg-bold, 400);
+  color: var(--text-color);
+  display: -webkit-box;
+  -webkit-line-clamp: var(--msg-lines, 3);
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-wrap: break-word;
+  word-break: break-word;
+}
+
+/* Role name colors */
+.streamerstyle .name { color: var(--streamer-color) !important; }
+.modstyle      .name { color: var(--mod-color) !important; }
+.vipstyle      .name { color: var(--vip-color) !important; }
+.substyle      .name { color: var(--sub-color) !important; }
+.defaultstyle  .name { color: var(--def-color) !important; }
+
+/* Footer toolbar */
+.aim-toolbar {
+  height: 24px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+  margin-bottom: 4px;
+  font-family: Arial, sans-serif;
+}
+
+.tb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  color: #000;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.tb-btn:hover {
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid #ffffff;
+  border-right: 1px solid #808080;
+  border-bottom: 1px solid #808080;
+}
+
+.tb-blue {
+  color: #000080;
+}
+
+.tb-link {
+  color: #0000EE;
+  text-decoration: underline;
+  font-size: 11px;
+  padding: 0 4px;
+}
+
+.tb-sep {
+  width: 2px;
+  height: 16px;
+  background: #808080;
+  border-right: 1px solid #ffffff;
+  margin: 0 4px;
+}
+
+/* Inline Event Cards — AOL "OnlineHost" system notices
+   (follow / sub / tip / cheer / raid / host). Themed to read like the classic
+   AIM chatroom system line: faint highlight band, the gray "OnlineHost:"
+   sender, and an italic notice. Per-event color rides on --event-accent. */
+.event-row {
+  width: 100%;
+  margin: 0;
+  padding: 1px 0;
+}
+
+.event-card {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 2px 5px;
+  font-size: var(--font-size);
+  line-height: 1.25;
+  background: rgba(0, 0, 128, 0.07);
+  border-left: 2px solid var(--event-accent, #000080);
+}
+
+.event-host {
+  flex: 0 0 auto;
+  font-weight: bold;
+  color: #808080;
+  white-space: nowrap;
+}
+
+.event-text {
+  flex: 1 1 auto;
+  color: var(--text-color, #000000);
+  font-style: italic;
+  word-wrap: break-word;
+  word-break: break-word;
+}
+
+.event-text b {
+  color: var(--event-accent, #000080);
+  font-weight: bold;
+  font-style: normal;
+}
+
+.event-text .event-detail {
+  color: #404040;
+  font-style: normal;
+}
+
+/* Classic Win98 Scrollbar */
+::-webkit-scrollbar {
+  width: 16px;
+  background: #dfdfdf;
+}
+
+::-webkit-scrollbar-track {
+  background: #dfdfdf;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c0c0c0;
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid #ffffff;
+  border-right: 1px solid #000000;
+  border-bottom: 1px solid #000000;
+  box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf;
+}
+
+/* Entry animations */
+.chat-anim.slideSide { animation: aimSlideSide 0.2s ease; }
+.chat-anim.slideup   { animation: aimSlideUp 0.2s ease; }
+.chat-anim.fadein    { animation: aimFadeIn 0.2s ease; }
+.chat-anim.popup     { animation: aimPopup 0.15s ease; }
+.chat-anim.instant,
+.chat-anim.none      { animation: none; }
+
+@keyframes aimSlideSide {
+  from { transform: translateX(-16px); opacity: 0; }
+  to   { transform: translateX(0);     opacity: 1; }
+}
+
+@keyframes aimSlideUp {
+  from { transform: translateY(12px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+@keyframes aimFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes aimPopup {
+  from { transform: scale(0.85); opacity: 0; }
+  to   { transform: scale(1);    opacity: 1; }
+}
+
+/* Message exit animation */
+.chat-row.removing {
+  animation: fadeOut 0.4s ease forwards;
+  pointer-events: none;
+}
+
+@keyframes fadeOut {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+
+/* === Emotes - Twitch-first pipeline (7TV / BetterTTV / FrankerFaceZ) ======
+   js.txt emits Twitch emotes as <img class="chat-emote twitch-emote"> and
+   third-party emotes as <img class="chat-emote third-party-emote">. ONE
+   --emote-size drives both, so a viewer can never tell which pipeline drew
+   which emote. Override that single variable to re-scale every emote at once.
+   `.emote` / `.emote img` is the legacy StreamElements markup, kept so the
+   sanitized-HTML fallback path still sizes correctly. */
+body {
+  --emote-size: min(calc(var(--font-size) * 2), 32px);
+}
+
+.chat-emote,
+.emote img,
+img.emote {
+  display: inline-block;
+  height: var(--emote-size);
+  width: auto;
+  vertical-align: middle;
+  image-rendering: auto;
+}
+</style><style>html[data-paused=true] *,html[data-paused=true] *::before,html[data-paused=true] *::after{animation-play-state:paused!important}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.001ms!important;animation-iteration-count:1!important;transition-duration:0.001ms!important}}</style><script>
+(() => {
+  const nativeSet=window.setTimeout.bind(window),nativeClear=window.clearTimeout.bind(window);
+  const timers=new Map();let serial=0,paused=false;
+  const realNow=performance.now.bind(performance),realDate=Date.now.bind(Date);let pausedAt=0,pausedTime=0;
+  const offset=()=>pausedTime+(paused?realNow()-pausedAt:0);
+  Date.now=()=>realDate()-offset();
+  Object.defineProperty(performance,'now',{value:()=>realNow()-offset()});
+  function schedule(timer){timer.due=performance.now()+timer.remaining;timer.native=nativeSet(()=>{
+    if(!timers.has(timer.id))return;
+    if(!timer.interval)timers.delete(timer.id);
+    try{if(typeof timer.fn==='function')timer.fn(...timer.args);}finally{
+      if(timer.interval&&timers.has(timer.id)){timer.remaining=timer.delay;if(!paused)schedule(timer);}
+    }
+  },timer.remaining);}
+  function add(fn,delay,args,interval){const timer={id:++serial,fn,delay:Math.max(1,Number(delay)||0),remaining:Math.max(1,Number(delay)||0),args,interval};timers.set(timer.id,timer);if(!paused)schedule(timer);return timer.id;}
+  window.setTimeout=(fn,delay,...args)=>add(fn,delay,args,false);
+  window.setInterval=(fn,delay,...args)=>add(fn,delay,args,true);
+  window.clearTimeout=window.clearInterval=id=>{const timer=timers.get(id);if(timer){nativeClear(timer.native);timers.delete(id);}};
+  window.__senergyClock={
+    later:nativeSet,cancel:nativeClear,
+    clearPending(){timers.forEach(timer=>nativeClear(timer.native));timers.clear();},
+    pause(){if(paused)return;pausedAt=realNow();paused=true;timers.forEach(timer=>{nativeClear(timer.native);timer.remaining=Math.max(1,timer.due-performance.now());});document.documentElement.dataset.paused='true';document.getAnimations().forEach(a=>a.pause());},
+    resume(){if(!paused)return;pausedTime+=realNow()-pausedAt;paused=false;document.documentElement.dataset.paused='false';timers.forEach(schedule);document.getAnimations().forEach(a=>a.play());}
+  };
+  // Offline harness: account APIs and font loaders never contact a service.
+  window.WebFont={load(){}};
+  window.fetch=async()=>({ok:true,status:200,json:async()=>({}),text:async()=>''});
+  window.SE_API={store:{get:async()=>null,set:async()=>null}};
+})();</script></head><body>
+
+<!-- BEGIN_CORE_CHAT_LOG_CONTAINER -->
+<div class="aim-stage">
+  <div class="aim-window-wrapper">
+    <div class="aim-window">
+      <div class="aim-titlebar">
+        <div class="aim-title-left">
+          <div class="aim-app-icon">
+            <svg width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges">
+              <rect x="0" y="0" width="16" height="16" fill="var(--title-color)" />
+              <rect x="2" y="3" width="12" height="8" fill="#ffff00" stroke="#000" stroke-width="1" />
+              <rect x="5" y="11" width="2" height="2" fill="#ffff00" />
+              <polygon points="5,11 5,14 8,11" fill="#ffff00" stroke="#000" stroke-width="1"/>
+              <line x1="4" y1="6" x2="12" y2="6" stroke="#000" stroke-width="1"/>
+              <line x1="4" y1="8" x2="9" y2="8" stroke="#000" stroke-width="1"/>
+            </svg>
+          </div>
+          <div class="aim-title-text text-label"></div>
+        </div>
+
+        <div class="aim-title-right">
+          <div class="aim-win-btn btn-min" aria-label="Minimize">
+            <svg width="10" height="10" viewBox="0 0 10 10" shape-rendering="crispEdges">
+              <rect x="2" y="7" width="6" height="2" fill="#000"/>
+            </svg>
+          </div>
+          <div class="aim-win-btn btn-max" aria-label="Maximize">
+            <svg width="10" height="10" viewBox="0 0 10 10" shape-rendering="crispEdges">
+              <rect x="1" y="1" width="8" height="8" fill="none" stroke="#000" stroke-width="1"/>
+              <rect x="1" y="1" width="8" height="2" fill="#000"/>
+            </svg>
+          </div>
+          <div class="aim-win-btn btn-close" aria-label="Close">
+            <svg width="10" height="10" viewBox="0 0 10 10" shape-rendering="crispEdges">
+              <path d="M1,1 L3,1 L5,3 L7,1 L9,1 L9,2 L6,5 L9,8 L9,9 L7,9 L5,7 L3,9 L1,9 L1,8 L4,5 L1,2 Z" fill="#000"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="aim-menubar">
+        <span class="aim-menu-item"><u>F</u>ile</span>
+        <span class="aim-menu-item"><u>E</u>dit</span>
+        <span class="aim-menu-item"><u>I</u>nsert</span>
+        <span class="aim-menu-spacer"></span>
+        <span class="aim-warning"><span class="buddy-name-label">RetroStreamer</span>'s Warning Level: 0%</span>
+      </div>
+
+      <div class="aim-chat-wrap">
+        <div class="log-wrap">
+          <div class="se-chat-log"></div>
+        </div>
+      </div>
+
+      <div class="aim-toolbar">
+        <span class="tb-btn tb-blue" style="font-size:14px; font-weight:bold;">A</span>
+        <span class="tb-btn tb-blue" style="font-size:10px; font-weight:bold;">A</span>
+        <span class="tb-sep"></span>
+        <span class="tb-btn" style="font-weight:bold;">A</span>
+        <span class="tb-btn" style="font-style:italic; font-weight:bold;">A</span>
+        <span class="tb-btn" style="font-weight:bold;">B</span>
+        <span class="tb-btn" style="font-weight:bold;">/</span>
+        <span class="tb-btn" style="text-decoration:underline; font-weight:bold;">U</span>
+        <span class="tb-sep"></span>
+        <span class="tb-link">link</span>
+        <span class="tb-sep"></span>
+        <span class="tb-btn" aria-hidden="true">
+          <svg class="tb-svg" width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges">
+            <rect x="1" y="2" width="14" height="12" fill="#fff" stroke="#000" stroke-width="1"/>
+            <polygon points="2,13 8,6 14,13" fill="#808080" />
+            <rect x="10" y="4" width="3" height="3" fill="#ffff00" stroke="#000" stroke-width="1"/>
+          </svg>
+        </span>
+        <span class="tb-btn" aria-hidden="true">
+          <svg class="tb-svg" width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges">
+            <rect x="1" y="4" width="14" height="9" fill="#fff" stroke="#000" stroke-width="1"/>
+            <polyline points="1,4 8,9 15,4" fill="none" stroke="#000" stroke-width="1"/>
+          </svg>
+        </span>
+        <span class="tb-btn" aria-hidden="true">
+          <svg class="tb-svg" width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges">
+            <circle cx="8" cy="8" r="6" fill="#ffff00" stroke="#000" stroke-width="1" />
+            <rect x="4" y="6" width="4" height="3" fill="#000"/>
+            <rect x="8" y="6" width="4" height="3" fill="#000"/>
+            <line x1="3" y1="6" x2="13" y2="6" stroke="#000" stroke-width="1"/>
+            <path d="M 6 11 Q 8 13 10 11" fill="none" stroke="#000" stroke-width="1" />
+          </svg>
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- END_CORE_CHAT_LOG_CONTAINER -->
+<script>// ============================================================
+// Legacy AOL Chat — StreamElements js.txt
+//
+// EMOTES — TWITCH FIRST, THEN 7TV / BetterTTV / FrankerFaceZ:
+//   A Twitch emote ALWAYS beats a third-party emote of the same name.
+//   Messages render from the documented data.text + data.emotes[] payload via
+//   renderMessageTokens(); third-party sets only fill in tokens Twitch did not
+//   claim. data.sanitized is a FALLBACK ONLY - it is undocumented and arrives
+//   empty from the SE emulator and from our preview harnesses. Contract:
+//   workflows/create_se_variant.md §5f.
+//
+//   Do NOT use SE_API.sanitize() either - it is async, returns a Promise, and
+//   renders as "[object Promise]" in innerHTML.
+// ============================================================
+
+// === Helpers ===
+
+function getCssString(name) {
+  var value = getComputedStyle(document.body).getPropertyValue(name).trim();
+  return value.replace(/^['"]|['"]$/g, '');
+}
+
+function removeRowWithFade(row, duration) {
+  if (!row || row.classList.contains('removing')) return;
+  row.classList.add('removing');
+  if (row._autoFadeTimer) {
+    clearTimeout(row._autoFadeTimer);
+    row._autoFadeTimer = null;
+  }
+  setTimeout(function() {
+    if (row && row.parentNode) row.parentNode.removeChild(row);
+  }, duration || 500);
+}
+
+function scheduleAutoFade(row) {
+  if (seFields.autoFade !== 'on') return;
+  if (!row) return;
+  var delay = Math.max(1, parseInt(seFields.autoFadeSeconds, 10) || 30) * 1000;
+  row._autoFadeTimer = setTimeout(function() {
+    removeRowWithFade(row, 500);
+  }, delay);
+}
+
+// === Pronouns ===
+
+var PRONOUNS_API = 'https://pronouns.alejo.io/api';
+var pronounsList = {};
+var pronounsCache = {};
+
+function loadPronounsList() {
+  fetch(PRONOUNS_API + '/pronouns')
+    .then(function(res) { return res.ok ? res.json() : []; })
+    .then(function(data) {
+      data.forEach(function(p) { pronounsList[p.name] = p.display; });
+    })
+    .catch(function() {});
+}
+
+function getUserPronoun(username) {
+  var key = username.toLowerCase();
+  var cached = pronounsCache[key];
+  if (cached && cached.expire > Date.now()) return Promise.resolve(cached.value);
+  return fetch(PRONOUNS_API + '/users/' + key)
+    .then(function(res) { return res.ok ? res.json() : []; })
+    .then(function(data) {
+      var entry = data && data[0];
+      var pronoun = (entry && entry.pronoun_id) ? (pronounsList[entry.pronoun_id] || null) : null;
+      pronounsCache[key] = { value: pronoun, expire: Date.now() + 5 * 60 * 1000 };
+      return pronoun;
+    })
+    .catch(function() {
+      pronounsCache[key] = { value: null, expire: Date.now() + 60 * 1000 };
+      return null;
+    });
+}
+
+// === Role Detection (SE: reads badges[].type array) ===
+
+function getRoleClass(badges) {
+  if (!badges || !badges.length) return 'defaultstyle';
+  for (var i = 0; i < badges.length; i++) {
+    var t = badges[i].type;
+    if (t === 'broadcaster') return 'streamerstyle';
+    if (t === 'moderator')   return 'modstyle';
+    if (t === 'vip')         return 'vipstyle';
+    if (t === 'subscriber')  return 'substyle';
+  }
+  return 'defaultstyle';
+}
+
+// === Message Queue ===
+
+var messageQueue = [];
+var isProcessing = false;
+
+function addToQueue(msg) {
+  messageQueue.push(msg);
+  processQueue();
+}
+
+function processQueue() {
+  if (isProcessing || messageQueue.length === 0) return;
+  isProcessing = true;
+  var msg = messageQueue.shift();
+  displayMessage(msg);
+  isProcessing = false;
+  processQueue();
+}
+
+// === Content Builders ===
+
+function buildBadgesHtml(badges) {
+  var html = '';
+  if (!badges) return html;
+  badges.forEach(function(b) {
+    if (b.url) html += '<img class="badge" src="' + b.url + '">';
+  });
+  return html;
+}
+
+// CRITICAL: Do NOT use SE_API.sanitize() — it is async and returns a Promise.
+// Use data.sanitized directly — SE provides it XSS-safe with emotes as <img>.
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+// === Third-Party Emotes (7TV / BetterTTV / FrankerFaceZ) ===
+// Global emoteMap: { code -> { url, width, height, animated, provider, isChannel } }.
+// The map is rebuilt end-to-end on every refresh cycle so removed emotes drop
+// out; the previous map keeps serving renders until the new one is ready.
+
+var emoteMap = Object.create(null);
+var THIRD_PARTY_REFRESH_MS  = 15 * 60 * 1000; // borrow milaeshop's "hit on load" cadence but throttle so long streams don't hammer the CDNs
+var THIRD_PARTY_FETCH_MS    = 5000;           // per-provider timeout — a slow CDN can never block message render
+var channelInfo = { login: '', channelId: '', providerId: '' };
+
+// { provider -> priority score }. Higher wins when the same code appears in
+// more than one set. Channel sets always beat global sets regardless of provider.
+var PROVIDER_PRIORITY = { '7tv': 3, 'bttv': 2, 'ffz': 1 };
+
+function fetchJsonWithTimeout(url, timeoutMs) {
+  return new Promise(function(resolve, reject) {
+    var done = false;
+    var t = setTimeout(function() {
+      if (done) return;
+      done = true;
+      reject(new Error('timeout: ' + url));
+    }, timeoutMs);
+    fetch(url).then(function(res) {
+      if (done) return;
+      if (!res.ok) { done = true; clearTimeout(t); return reject(new Error('http ' + res.status + ' ' + url)); }
+      return res.json().then(function(data) {
+        if (done) return;
+        done = true;
+        clearTimeout(t);
+        resolve(data);
+      });
+    }).catch(function(err) {
+      if (done) return;
+      done = true;
+      clearTimeout(t);
+      reject(err);
+    });
+  });
+}
+
+function addEmoteEntry(target, code, entry) {
+  if (!code || !entry || !entry.url) return;
+  var existing = target[code];
+  if (existing) {
+    var existingScore = (existing.isChannel ? 100 : 0) + (PROVIDER_PRIORITY[existing.provider] || 0);
+    var incomingScore = (entry.isChannel   ? 100 : 0) + (PROVIDER_PRIORITY[entry.provider]   || 0);
+    if (existingScore >= incomingScore) return;
+  }
+  target[code] = entry;
+}
+
+// --- 7TV ---
+function parseSevenTvEmotes(setData, isChannel, target) {
+  if (!setData || !Array.isArray(setData.emotes)) return 0;
+  var count = 0;
+  setData.emotes.forEach(function(e) {
+    if (!e || !e.name || !e.data || !e.data.host || !e.data.host.url) return;
+    var base = e.data.host.url;
+    if (base.indexOf('//') === 0) base = 'https:' + base;
+    var pickName = '2x.webp', width, height;
+    if (Array.isArray(e.data.host.files) && e.data.host.files.length) {
+      var webp = e.data.host.files.filter(function(f) { return f && f.format === 'WEBP'; });
+      var pick = null;
+      for (var i = 0; i < webp.length && !pick; i++) if (webp[i].name === '2x.webp') pick = webp[i];
+      if (!pick) for (var j = 0; j < webp.length && !pick; j++) if (webp[j].name === '1x.webp') pick = webp[j];
+      if (!pick && webp.length) pick = webp[0];
+      if (pick) { pickName = pick.name; width = pick.width; height = pick.height; }
+    }
+    addEmoteEntry(target, e.name, {
+      url: base + '/' + pickName,
+      width: width, height: height,
+      animated: !!e.data.animated,
+      provider: '7tv', isChannel: !!isChannel
+    });
+    count++;
+  });
+  return count;
+}
+
+function load7TvInto(target) {
+  var jobs = [];
+  jobs.push(fetchJsonWithTimeout('https://7tv.io/v3/emote-sets/global', THIRD_PARTY_FETCH_MS)
+    .then(function(d) { return parseSevenTvEmotes(d, false, target); })
+    .catch(function() { return 0; }));
+  if (channelInfo.providerId) {
+    jobs.push(fetchJsonWithTimeout('https://7tv.io/v3/users/twitch/' + channelInfo.providerId, THIRD_PARTY_FETCH_MS)
+      .then(function(user) { return parseSevenTvEmotes(user && user.emote_set, true, target); })
+      .catch(function() { return 0; }));
+  }
+  return Promise.all(jobs).then(function(counts) { return counts.reduce(function(a, b) { return a + b; }, 0); });
+}
+
+// --- BetterTTV ---
+function bttvCdnUrl(id) { return 'https://cdn.betterttv.net/emote/' + id + '/2x'; }
+
+function parseBttvEmotes(arr, isChannel, target) {
+  if (!Array.isArray(arr)) return 0;
+  var count = 0;
+  arr.forEach(function(e) {
+    if (!e || !e.code || !e.id) return;
+    addEmoteEntry(target, e.code, {
+      url: bttvCdnUrl(e.id),
+      animated: !!e.animated || e.imageType === 'gif',
+      provider: 'bttv', isChannel: !!isChannel
+    });
+    count++;
+  });
+  return count;
+}
+
+function loadBttvInto(target) {
+  var jobs = [];
+  jobs.push(fetchJsonWithTimeout('https://api.betterttv.net/3/cached/emotes/global', THIRD_PARTY_FETCH_MS)
+    .then(function(d) { return parseBttvEmotes(d, false, target); })
+    .catch(function() { return 0; }));
+  if (channelInfo.providerId) {
+    jobs.push(fetchJsonWithTimeout('https://api.betterttv.net/3/cached/users/twitch/' + channelInfo.providerId, THIRD_PARTY_FETCH_MS)
+      .then(function(d) {
+        if (!d) return 0;
+        return parseBttvEmotes(d.channelEmotes, true, target) + parseBttvEmotes(d.sharedEmotes, true, target);
+      })
+      .catch(function() { return 0; }));
+  }
+  return Promise.all(jobs).then(function(counts) { return counts.reduce(function(a, b) { return a + b; }, 0); });
+}
+
+// --- FrankerFaceZ ---
+function parseFfzSets(setsObj, isChannel, target) {
+  if (!setsObj || typeof setsObj !== 'object') return 0;
+  var count = 0;
+  Object.keys(setsObj).forEach(function(k) {
+    var set = setsObj[k];
+    if (!set || !Array.isArray(set.emoticons)) return;
+    set.emoticons.forEach(function(e) {
+      if (!e || !e.name || !e.urls) return;
+      var url = e.urls['2'] || e.urls['4'] || e.urls['1'];
+      if (!url) return;
+      if (url.indexOf('//') === 0) url = 'https:' + url;
+      addEmoteEntry(target, e.name, {
+        url: url,
+        width: e.width, height: e.height,
+        animated: !!e.animated,
+        provider: 'ffz', isChannel: !!isChannel
+      });
+      count++;
+    });
+  });
+  return count;
+}
+
+function loadFfzInto(target) {
+  var jobs = [];
+  jobs.push(fetchJsonWithTimeout('https://api.frankerfacez.com/v1/set/global', THIRD_PARTY_FETCH_MS)
+    .then(function(d) { return parseFfzSets(d && d.sets, false, target); })
+    .catch(function() { return 0; }));
+  if (channelInfo.providerId) {
+    jobs.push(fetchJsonWithTimeout('https://api.frankerfacez.com/v1/room/id/' + channelInfo.providerId, THIRD_PARTY_FETCH_MS)
+      .then(function(d) { return parseFfzSets(d && d.sets, true, target); })
+      .catch(function() { return 0; }));
+  }
+  return Promise.all(jobs).then(function(counts) { return counts.reduce(function(a, b) { return a + b; }, 0); });
+}
+
+function loadThirdPartyEmotes() {
+  var next = Object.create(null);
+  var jobs = [];
+  if (seFields.enable7tv  !== 'off') jobs.push(load7TvInto(next).then(function(n) { return ['7tv',  n]; }));
+  if (seFields.enableBttv !== 'off') jobs.push(loadBttvInto(next).then(function(n) { return ['bttv', n]; }));
+  if (seFields.enableFfz  !== 'off') jobs.push(loadFfzInto(next).then(function(n) { return ['ffz',  n]; }));
+  if (!jobs.length) { emoteMap = Object.create(null); return; }
+  Promise.all(jobs).then(function(results) {
+    emoteMap = next;
+    try {
+      var line = results.map(function(r) { return r[0] + ':' + r[1]; }).join(', ');
+      console.log('[SE chat] Third-party emotes loaded — ' + line + ' (map size ' + Object.keys(emoteMap).length + ')');
+    } catch (e) { /* console may be sandboxed */ }
+  });
+}
+
+// Fallback only: overlay 3rd-party codes on HTML that ALREADY contains
+// pre-rendered emote <img> tags. Uses a detached DOM and rewrites text nodes
+// only, so Twitch <img> tags, badge URLs and every attribute are untouchable —
+// a token can never be matched inside markup, whatever the attributes contain.
+function renderThirdPartyEmotes(html) {
+  if (!html) return html;
+  var host = document.createElement('div');
+  host.innerHTML = html;
+  var walker = document.createTreeWalker(host, NodeFilter.SHOW_TEXT, null, false);
+  var textNodes = [];
+  var node;
+  while ((node = walker.nextNode())) textNodes.push(node);
+
+  textNodes.forEach(function(tn) {
+    var tokens = String(tn.nodeValue).split(/(\s+)/);
+    var frag = document.createDocumentFragment();
+    var hit = false;
+    tokens.forEach(function(tok) {
+      if (tok === '') return;
+      var e = /^\s+$/.test(tok) ? null : emoteMap[tok];
+      if (e && e.url) {
+        hit = true;
+        frag.appendChild(buildEmoteImg(tok, e.url, e.provider));
+      } else {
+        frag.appendChild(document.createTextNode(tok));
+      }
+    });
+    if (hit && tn.parentNode) tn.parentNode.replaceChild(frag, tn);
+  });
+
+  return host.innerHTML;
+}
+
+function resolveChannelIdentityAndLoad(f) {
+  // emoteChannelOverride accepts a Twitch username OR a numeric user id.
+  // Usernames are resolved to the numeric id through FrankerFaceZ's public
+  // room lookup (no key, no auth) because 7TV and BTTV both need the number.
+  var raw = String((f && f.emoteChannelOverride) || '').trim().replace(/^@/, '');
+
+  function finish() {
+    if (channelInfo.providerId) { loadThirdPartyEmotes(); return; }
+    // No providerId anywhere yet — fall back to the documented SE kappa/v2
+    // lookup (competitor pattern seen in CiariDesigns/NanaGaDesign).
+    if (channelInfo.channelId) {
+      fetchJsonWithTimeout('https://api.streamelements.com/kappa/v2/channels/' + channelInfo.channelId + '/', THIRD_PARTY_FETCH_MS)
+        .then(function(profile) {
+          if (profile && profile.providerId) channelInfo.providerId = String(profile.providerId);
+          loadThirdPartyEmotes();
+        })
+        .catch(function() { loadThirdPartyEmotes(); }); // globals-only fallback
+      return;
+    }
+    loadThirdPartyEmotes(); // globals-only fallback
+  }
+
+  if (!raw) { finish(); return; }
+  if (/^\d+$/.test(raw)) { channelInfo.providerId = raw; loadThirdPartyEmotes(); return; }
+
+  fetchJsonWithTimeout('https://api.frankerfacez.com/v1/room/' + encodeURIComponent(raw.toLowerCase()), THIRD_PARTY_FETCH_MS)
+    .then(function(d) {
+      var id = d && d.room && d.room.twitch_id;
+      if (id) channelInfo.providerId = String(id);
+      finish(); // bad username -> falls through to auto-detect, never to nothing
+    })
+    .catch(function() { finish(); });
+}
+
+// --- Emote <img> factories (one markup, two output shapes) ---------------
+// Twitch emotes get .twitch-emote, third-party get .third-party-emote; both
+// carry .chat-emote so one CSS rule can size every emote identically.
+
+function emoteClassFor(provider) {
+  return 'chat-emote ' + (provider === 'twitch' ? 'twitch-emote' : 'third-party-emote');
+}
+
+function emoteImgHtml(code, url, provider) {
+  var alt = escapeHtml(code);
+  return '<img class="' + emoteClassFor(provider) + '" data-provider="' + escapeHtml(provider)
+       + '" src="' + encodeURI(String(url)) + '" alt="' + alt + '" title="' + alt + '">';
+}
+
+function buildEmoteImg(code, url, provider) {
+  var img = document.createElement('img');
+  img.className = emoteClassFor(provider);
+  img.setAttribute('data-provider', provider);
+  img.src   = url;
+  img.alt   = code;
+  img.title = code;
+  return img;
+}
+
+// --- Twitch / platform-native emotes -------------------------------------
+// Built fresh per message from the documented data.emotes[] payload:
+//   { type, name, id, urls: { '1','2','4' }, start, end }
+// These are the streamer's own sub emotes, bit emotes and Twitch globals —
+// they take absolute priority over every third-party set.
+
+function buildTwitchEmoteMap(emotes) {
+  var m = Object.create(null);
+  if (!emotes || !emotes.length) return m;
+  for (var i = 0; i < emotes.length; i++) {
+    var e = emotes[i];
+    if (!e || !e.name) continue;
+    var url = e.urls ? (e.urls['2'] || e.urls['1'] || e.urls['4']) : e.url;
+    if (url) m[e.name] = url;
+  }
+  return m;
+}
+
+// --- Primary renderer -----------------------------------------------------
+// Whitespace-preserving token pass over the RAW message text.
+// Precedence per token: Twitch native > channel 3rd-party > global 3rd-party >
+// escaped plain text. Nothing reaches innerHTML unescaped unless it matched a
+// known emote name, so this is XSS-safe on its own.
+
+function renderMessageTokens(rawText, twitchEmotes) {
+  var native = buildTwitchEmoteMap(twitchEmotes);
+  var tokens = String(rawText == null ? '' : rawText).split(/(\s+)/);
+  var out = '';
+  for (var i = 0; i < tokens.length; i++) {
+    var tok = tokens[i];
+    if (tok === '') continue;
+    if (/^\s+$/.test(tok)) { out += tok; continue; }
+
+    if (native[tok]) {                       // 1. Twitch — always wins
+      out += emoteImgHtml(tok, native[tok], 'twitch');
+      continue;
+    }
+    var e = emoteMap[tok];                   // 2. 7TV / BTTV / FFZ
+    if (e && e.url) {
+      out += emoteImgHtml(tok, e.url, e.provider);
+      continue;
+    }
+    out += escapeHtml(tok);                  // 3. plain text
+  }
+  return out;
+}
+
+function buildMessageHtml(msg) {
+  msg = msg || {};
+  var hasNative = !!(msg.emotes && msg.emotes.length);
+  var sanitized = msg.sanitized || '';
+
+  // Fallback: a payload with no emotes[] but with pre-rendered emote markup
+  // (some non-Twitch platforms, and any future SE change). Keep that HTML and
+  // overlay third-party codes onto its text nodes only.
+  if (!hasNative && sanitized && sanitized.indexOf('<img') !== -1) {
+    return renderThirdPartyEmotes(sanitized);
+  }
+
+  // Primary: render from raw text so Twitch emotes are OURS to place first.
+  return renderMessageTokens(msg.text, msg.emotes);
+}
+
+// Font loading, layer 2: inject plain Google Fonts stylesheets. Runs
+// unconditionally — css.txt @imports cover the defaults, this covers a
+// custom font choice, and neither depends on the webfont.js script tag
+// surviving SE's HTML handling. For each family we request the bare family
+// (guaranteed to resolve) plus a best-effort weights variant (css2 rejects
+// weight requests a family doesn't have — that link just fails silently).
+function loadFontsViaLink(families) {
+  function addLink(spec) {
+    var link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = 'https://fonts.googleapis.com/css2?family=' + spec + '&display=swap';
+    document.head.appendChild(link);
+  }
+  families.forEach(function(family) {
+    var enc = encodeURIComponent(family.split(':')[0]).replace(/%20/g, '+');
+    addLink(enc);
+    if (family.indexOf(':') !== -1) addLink(enc + ':wght@400;500;600;700');
+  });
+  document.documentElement.classList.add('wf-active');
+}
+
+// === Message Limit ===
+
+function LimitMsg(container) {
+  if (seFields.msgLimit !== 'on') return;
+  var limit = parseInt(seFields.msgLimitAmount, 10) || 8;
+  var rows = container.querySelectorAll('.chat-row:not(.removing)');
+  var over = rows.length - limit;
+  for (var i = 0; i < over; i++) {
+    removeRowWithFade(rows[i], 500);
+  }
+}
+
+// === Display Message ===
+
+function displayMessage(msg) {
+  var container = document.querySelector('.se-chat-log');
+  if (!container) return;
+
+  var roleClass  = getRoleClass(msg.badges);
+  var badgesHtml = (seFields.badgesdisplay !== 'off') ? buildBadgesHtml(msg.badges) : '';
+  var msgHtml    = buildMessageHtml(msg);
+
+  var row = document.createElement('div');
+  row.className      = 'chat-row ' + roleClass;
+  row.dataset.from   = msg.username;
+  row.dataset.id     = msg.msgId || '';
+  row.dataset.userid = msg.userId || '';
+
+  row.innerHTML = [
+    '<div class="chat-anim ' + seFields.anim + '">',
+      '<div class="chat-line">',
+        '<div class="badgesbox"><span class="badges">' + badgesHtml + '</span></div>',
+        '<span class="name">' + escapeHtml(msg.username) + '</span>',
+        '<span class="pronouns"></span>',
+        '<span class="separator"> : </span>',
+        '<span class="message">' + msgHtml + '</span>',
+      '</div>',
+    '</div>'
+  ].join('');
+
+  container.appendChild(row);
+
+  // Pronouns
+  if (seFields.pronouns === 'on') {
+    getUserPronoun(msg.username).then(function(pronoun) {
+      var el = row.querySelector('.pronouns');
+      if (el) el.textContent = pronoun ? ' (' + pronoun + ')' : '';
+    });
+  }
+
+  // Auto-fade
+  scheduleAutoFade(row);
+
+  // Enforce message limit
+  LimitMsg(container);
+
+  // Scroll to bottom
+  var delay = seFields.smooth === 'nosmooth' ? 0 : 50;
+  setTimeout(function() {
+    container.scrollTop = container.scrollHeight;
+  }, delay);
+}
+
+// === Inline Event Cards — AOL "OnlineHost" system notices ===
+// Themed to AIM/AOL: alerts read like the classic chatroom system line
+// ("has signed on", "has entered the room"). The card chrome is styled in
+// css.txt (.event-card / .event-host / .event-text + --event-accent).
+
+function eventsEnabled() {
+  return seFields.alertsEnabled !== 'off';
+}
+
+// === Duplicate-Event Guard (REQUIRED) ===
+// The SE editor emulator (and occasionally the live socket) can deliver the
+// same event through more than one dispatch, which renders a single alert as
+// two identical OnlineHost lines. Remember recent event keys and skip repeats
+// inside the window. Bounded and pruned - no unbounded growth on long streams.
+
+var recentEvents = [];
+var DEDUP_MS = 4000;
+
+function isDuplicateEvent(listener, data) {
+  data = data || {};
+  var id = data.activityId || data._id || data.id || '';
+  var key = listener + '|' + (id || ((data.displayName || data.name || '') + '|' + (data.amount || '') + '|' + (data.tier || '')));
+  var now = Date.now();
+  while (recentEvents.length && now - recentEvents[0].t > DEDUP_MS) recentEvents.shift();
+  for (var i = 0; i < recentEvents.length; i++) {
+    if (recentEvents[i].k === key) return true;
+  }
+  recentEvents.push({ k: key, t: now });
+  if (recentEvents.length > 40) recentEvents.shift();
+  return false;
+}
+
+function formatAmount(data) {
+  if (data.formattedAmount) return data.formattedAmount;
+  var amt = (data.amount != null) ? data.amount : '';
+  var cur = data.currency || '';
+  if (cur) return amt + ' ' + cur;
+  return '$' + amt;
+}
+
+function tierLabel(tier) {
+  var map = { '1000': '1', '2000': '2', '3000': '3', 'prime': 'Prime' };
+  return map[tier] || '1';
+}
+
+// Returns { accent, text } or null if this event should be skipped.
+function describeEvent(listener, data) {
+  data = data || {};
+  var name = escapeHtml(data.displayName || data.name || data.from || data.username || 'A user');
+  var sender = escapeHtml(data.sender || '');
+
+  switch (listener) {
+    case 'follower-latest':
+      if (seFields.showFollows === 'off') return null;
+      return { accent: seFields.followColor, text: '<b>' + name + '</b> has signed on.' };
+
+    case 'subscriber-latest': {
+      if (seFields.showSubs === 'off') return null;
+      // Gift bombs: SE fires one event per recipient ON TOP OF the bulk
+      // summary event - show only the bulk line, skip the per-recipient spam.
+      if (data.gifted && data.isCommunityGift && !data.bulkGifted) return null;
+      var amount = Number(data.amount) || 1;
+      var tier = tierLabel(data.tier);
+      if (data.bulkGifted && amount > 1) {
+        return { accent: seFields.subColor, text: '<b>' + (sender || name) + '</b> gifted <span class="event-detail">' + amount + '</span> memberships to the room.' };
+      }
+      if (data.gifted) {
+        return { accent: seFields.subColor, text: '<b>' + (sender || 'Someone') + '</b> sent <b>' + name + '</b> a membership.' };
+      }
+      if (amount > 1) {
+        return { accent: seFields.subColor, text: '<b>' + name + '</b> renewed for <span class="event-detail">' + amount + ' months (Tier ' + tier + ')</span>.' };
+      }
+      return { accent: seFields.subColor, text: '<b>' + name + '</b> is now a member <span class="event-detail">(Tier ' + tier + ')</span>.' };
+    }
+
+    case 'tip-latest':
+      if (seFields.showTips === 'off') return null;
+      return { accent: seFields.tipColor, text: '<b>' + name + '</b> sent a gift: <span class="event-detail">' + escapeHtml(formatAmount(data)) + '</span>.' };
+
+    case 'cheer-latest': {
+      if (seFields.showCheers === 'off') return null;
+      var bits = Number(data.amount) || 0;
+      if (bits < (parseInt(seFields.minCheer, 10) || 0)) return null;
+      return { accent: seFields.cheerColor, text: '<b>' + name + '</b> cheered <span class="event-detail">' + bits + ' bits</span>.' };
+    }
+
+    case 'raid-latest': {
+      if (seFields.showRaids === 'off') return null;
+      var raiders = Number(data.amount || data.raiders) || 0;
+      if (raiders < (parseInt(seFields.minRaid, 10) || 0)) return null;
+      return { accent: seFields.raidColor, text: '<b>' + name + '</b> has entered the room with <span class="event-detail">' + raiders + '</span>.' };
+    }
+
+    case 'host-latest': {
+      if (seFields.showHosts === 'off') return null;
+      var viewers = Number(data.amount || data.viewers) || 0;
+      return { accent: seFields.raidColor, text: '<b>' + name + '</b> is hosting with <span class="event-detail">' + viewers + '</span>.' };
+    }
+
+    default:
+      return null;
+  }
+}
+
+function buildEventCard(listener, data) {
+  if (!eventsEnabled()) return;
+  var info = describeEvent(listener, data);
+  if (!info) return;
+
+  var container = document.querySelector('.se-chat-log');
+  if (!container) return;
+
+  var row = document.createElement('div');
+  row.className = 'chat-row event-row';
+  row.setAttribute('data-event', listener);
+
+  row.innerHTML = [
+    '<div class="chat-anim ' + seFields.anim + '">',
+      '<div class="event-card" style="--event-accent: ' + info.accent + '">',
+        '<span class="event-host">OnlineHost:</span>',
+        '<span class="event-text">' + info.text + '</span>',
+      '</div>',
+    '</div>'
+  ].join('');
+
+  container.appendChild(row);
+  scheduleAutoFade(row);
+  LimitMsg(container);
+
+  var delay = seFields.smooth === 'nosmooth' ? 0 : 50;
+  setTimeout(function() { container.scrollTop = container.scrollHeight; }, delay);
+}
+
+// === SE Field Store ===
+// Only fields that JS logic branches on. CSS-only fields (titleColor, fieldBgColor,
+// uiScale, warningName, warningLevel, upper, etc.) are handled by {token} substitution.
+
+var seFields = {
+  anim:            'fadein',
+  msgLimit:        'on',
+  msgLimitAmount:  8,
+  badgesdisplay:   'on',
+  pronouns:        'off',
+  smooth:          'blank',
+  msgFade:         'on',
+  autoFade:        'off',
+  autoFadeSeconds: 30,
+  fontName:        '',
+  // Events
+  alertsEnabled:   'on',
+  showFollows:     'on',
+  showSubs:        'on',
+  showTips:        'on',
+  showCheers:      'on',
+  showRaids:       'on',
+  showHosts:       'off',
+  minCheer:        0,
+  minRaid:         0,
+  followColor:     '#00822a',
+  subColor:        '#9b59b6',
+  tipColor:        '#c51d1d',
+  cheerColor:      '#1f6fbf',
+  raidColor:       '#d18a00',
+  // Third-party emotes (REQUIRED - keep these wired)
+  enable7tv:       'on',
+  enableBttv:      'on',
+  enableFfz:       'on',
+  emoteChannelOverride: ''
+};
+
+// === onWidgetLoad ===
+
+window.addEventListener('onWidgetLoad', function(obj) {
+  var f = obj.detail.fieldData;
+
+  seFields.anim            = f.anim            !== undefined ? f.anim            : seFields.anim;
+  seFields.msgLimit        = f.msgLimit        !== undefined ? f.msgLimit        : seFields.msgLimit;
+  seFields.msgLimitAmount  = f.msgLimitAmount  !== undefined ? f.msgLimitAmount  : seFields.msgLimitAmount;
+  seFields.badgesdisplay   = f.badgesdisplay   !== undefined ? f.badgesdisplay   : seFields.badgesdisplay;
+  seFields.pronouns        = f.pronouns        !== undefined ? f.pronouns        : seFields.pronouns;
+  seFields.smooth          = f.smooth          !== undefined ? f.smooth          : seFields.smooth;
+  seFields.msgFade         = f.msgFade         !== undefined ? f.msgFade         : seFields.msgFade;
+  seFields.autoFade        = f.autoFade        !== undefined ? f.autoFade        : seFields.autoFade;
+  seFields.autoFadeSeconds = f.autoFadeSeconds !== undefined ? f.autoFadeSeconds : seFields.autoFadeSeconds;
+  seFields.fontName        = f.fontName        || '';
+
+  // Third-party emotes
+  seFields.enable7tv            = f.enable7tv            !== undefined ? f.enable7tv            : seFields.enable7tv;
+  seFields.enableBttv           = f.enableBttv           !== undefined ? f.enableBttv           : seFields.enableBttv;
+  seFields.enableFfz            = f.enableFfz            !== undefined ? f.enableFfz            : seFields.enableFfz;
+  seFields.emoteChannelOverride = f.emoteChannelOverride !== undefined ? f.emoteChannelOverride : seFields.emoteChannelOverride;
+
+  // Events
+  seFields.alertsEnabled   = f.alertsEnabled   !== undefined ? f.alertsEnabled   : seFields.alertsEnabled;
+  seFields.showFollows     = f.showFollows     !== undefined ? f.showFollows     : seFields.showFollows;
+  seFields.showSubs        = f.showSubs        !== undefined ? f.showSubs        : seFields.showSubs;
+  seFields.showTips        = f.showTips        !== undefined ? f.showTips        : seFields.showTips;
+  seFields.showCheers      = f.showCheers      !== undefined ? f.showCheers      : seFields.showCheers;
+  seFields.showRaids       = f.showRaids       !== undefined ? f.showRaids       : seFields.showRaids;
+  seFields.showHosts       = f.showHosts       !== undefined ? f.showHosts       : seFields.showHosts;
+  seFields.minCheer        = f.minCheer        !== undefined ? f.minCheer        : seFields.minCheer;
+  seFields.minRaid         = f.minRaid         !== undefined ? f.minRaid         : seFields.minRaid;
+  seFields.followColor     = f.followColor     !== undefined ? f.followColor     : seFields.followColor;
+  seFields.subColor        = f.subColor        !== undefined ? f.subColor        : seFields.subColor;
+  seFields.tipColor        = f.tipColor        !== undefined ? f.tipColor        : seFields.tipColor;
+  seFields.cheerColor      = f.cheerColor      !== undefined ? f.cheerColor      : seFields.cheerColor;
+  seFields.raidColor       = f.raidColor       !== undefined ? f.raidColor       : seFields.raidColor;
+
+  // Font loading
+  if (seFields.fontName) {
+    // Layered font loading: css.txt @imports (layer 1) + link injection
+    // (layer 2) + WebFont when its script tag survived SE's HTML handling
+    // (layer 3). WebFont MUST stay guarded - an unguarded call to a blocked
+    // Google script throws and kills the rest of onWidgetLoad (emotes, fade
+    // mask, pronouns) with it.
+    var families = [seFields.fontName + ':300,400,500,600,700,800,900'];
+    loadFontsViaLink(families);
+    if (typeof WebFont !== 'undefined') {
+      try {
+        WebFont.load({
+          google: { families: families },
+          active: function() { document.documentElement.classList.add('wf-active'); }
+        });
+      } catch (e) { /* layers 1+2 already cover loading */ }
+    }
+  }
+
+  // Fade mask
+  if (seFields.msgFade === 'on') {
+    var wrap = document.querySelector('.log-wrap');
+    if (wrap) wrap.classList.add('mask-fade');
+  }
+
+  // Pronouns preload
+  if (seFields.pronouns === 'on') {
+    loadPronounsList();
+  }
+
+  // Third-party emote channel identity (7TV / BTTV / FFZ).
+  // obj.detail.channel.{username,id} are guaranteed; providerId may be absent,
+  // in which case resolveChannelIdentityAndLoad() falls back to the SE
+  // kappa/v2 channel profile for the numeric Twitch id.
+  var chan = (obj.detail && obj.detail.channel) || {};
+  channelInfo.login      = chan.username   ? String(chan.username)   : '';
+  channelInfo.channelId  = chan.id         ? String(chan.id)         : '';
+  channelInfo.providerId = chan.providerId ? String(chan.providerId) : '';
+  resolveChannelIdentityAndLoad(f);
+  setInterval(loadThirdPartyEmotes, THIRD_PARTY_REFRESH_MS);
+});
+
+// === onEventReceived (SE) ===
+
+window.addEventListener('onEventReceived', function(obj) {
+  if (!obj.detail) return;
+  var listener = obj.detail.listener;
+
+  // Chat messages
+  if (listener === 'message') {
+    var ev = obj.detail.event || {};
+    var data = ev.data;
+    if (!data) return;
+    addToQueue({
+      username:  data.displayName || data.nick || '',
+      userId:    data.userId || '',
+      msgId:     data.msgId || '',
+      text:      data.text || '',
+      sanitized: data.sanitized || ev.renderedText || '',
+      badges:    data.badges || [],
+      emotes:    data.emotes || []
+    });
+    return;
+  }
+
+  // Moderation: delete one message
+  if (listener === 'delete-message') {
+    var mid = obj.detail.event && obj.detail.event.msgId;
+    if (mid) {
+      var r = document.querySelector('.se-chat-log .chat-row[data-id="' + mid + '"]');
+      if (r) removeRowWithFade(r, 300);
+    }
+    return;
+  }
+
+  // Moderation: purge all of one user's messages
+  if (listener === 'delete-messages') {
+    var uid = obj.detail.event && obj.detail.event.userId;
+    if (uid) {
+      document.querySelectorAll('.se-chat-log .chat-row[data-userid="' + uid + '"]').forEach(function(r) {
+        removeRowWithFade(r, 300);
+      });
+    }
+    return;
+  }
+
+  // Alert events → inline AOL "OnlineHost" notices
+  if (typeof listener === 'string' && listener.indexOf('latest') !== -1) {
+    if (isDuplicateEvent(listener, obj.detail.event)) return;
+    buildEventCard(listener, obj.detail.event);
+    return;
+  }
+});
+</script><script>
+(() => {
+  const fields={"msgAlign":"start","anim":"fadein","smooth":"blank","msgFade":"on","msgLimit":"on","msgLimitAmount":18,"autoFade":"off","autoFadeSeconds":30,"linesamount":3,"pronouns":"off","badgesdisplay":"on","alertsEnabled":"off","showFollows":"on","showSubs":"on","showTips":"on","showCheers":"on","showRaids":"on","showHosts":"off","minCheer":0,"minRaid":0,"followColor":"#00822a","subColor":"#9b59b6","tipColor":"#c51d1d","cheerColor":"#1f6fbf","raidColor":"#d18a00","streamercol":"#c51d1d","modcol":"#00822a","vipcol":"#9b59b6","subcol":"#1f6fbf","defcol":"#1f43bf","textColor":"#000000","fieldBgColor":"#ffffff","titleColor":"#000080","fontName":"","namesSize":18,"fontSize":18,"namesBold":"700","msgBold":"400","upper":"none","windowTitle":"RetroStreamer - Instant Message","warningName":"RetroStreamer","warningLevel":0,"selfNameColor":"#c51d1d","uiScale":1,"enable7tv":"off","enableBttv":"off","enableFfz":"off","emoteChannelOverride":"","soundEnabled":"off","showClock":"off","showSheen":"off","followSoundUrl":"","subSoundUrl":"","tipSoundUrl":"","cheerSoundUrl":"","raidSoundUrl":""},part="chat",clock=window.__senergyClock;
+  let playing=false,tick=null,settle=null,counter=0,chatIndex=0;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const lines=[['PixelPal','hey everyone!'],['CozyCrew','this layout feels so good'],['NightOwl','one more round?'],['ByteBuddy','one more is always the plan'],['RetroFan','just got here — hi chat!'],['PixelPal','welcome in, we saved you a seat'],['CozyCrew','that was such a close finish'],['NightOwl','I brought snacks for the whole chat'],['ByteBuddy','the corner camera is perfect here'],['RetroFan','ggs! ✨']];
+  function dispatch(listener,event){window.dispatchEvent(new CustomEvent('onEventReceived',{detail:{listener,event}}));}
+  function init(){
+    if(typeof window.loadFontsViaLink==='function')window.loadFontsViaLink=()=>{};
+    window.dispatchEvent(new CustomEvent('onWidgetLoad',{detail:{fieldData:fields,channel:{username:'senergy_demo',id:'local-demo',providerId:'local-demo'},session:{data:{'follower-total':{count:42},'subscriber-total':{count:42}}}}}));
+  }
+  function chat(){const [who,text]=lines[chatIndex++%lines.length];dispatch('message',{data:{displayName:who,nick:who,userId:'demo-'+who,msgId:'canvas-'+(++counter),text,sanitized:'',badges:[],emotes:[]}});}
+  function alert(){dispatch(counter%3===2?'subscriber-latest':'follower-latest',{name:lines[counter%lines.length][0],displayName:lines[counter%lines.length][0],activityId:'canvas-alert-'+(++counter),amount:1});}
+  function goal(){if(typeof window.goalCurrent==='number'&&window.goalCurrent>=50)init();dispatch('follower-latest',{name:lines[counter%lines.length][0],displayName:lines[counter%lines.length][0],activityId:'canvas-goal-'+(++counter)});}
+  function freeze(){
+    // Offscreen iframes can defer their first paint. Settle entry animations so
+    // a paused style picker never presents an apparently empty chat/window.
+    document.getAnimations().forEach(animation=>{const name=animation.animationName||'';if(name&&!/out|blink|cursor/i.test(name)&&Number.isFinite(animation.effect?.getComputedTiming().endTime)){try{animation.finish();}catch{}}});
+    clock.pause();
+  }
+  function pause(){playing=false;clock.cancel(tick);clock.cancel(settle);tick=null;freeze();}
+  function step(){if(part==='chat')chat();else if(part==='alerts')alert();else if(part==='goal')goal();}
+  function queue(){clock.cancel(tick);if(!playing)return;tick=clock.later(()=>{if(!playing)return;step();queue();},part==='alerts'?6800:part==='goal'?2600:2100);}
+  function play(){playing=true;clock.cancel(settle);clock.resume();queue();}
+  function one(action){clock.cancel(settle);clock.resume();if(action==='chat'&&part==='chat')chat();if(action==='alert'&&part==='alerts'){
+    // A paused seed card must not hold new test events behind its frozen timer.
+    clock.clearPending();if(typeof window.resetAlerts==='function')window.resetAlerts();else{window.alertQueue=[];window.isShowing=false;const stage=document.querySelector('.alert-stage');if(stage)stage.replaceChildren();}alert();
+  }if(action==='goal'&&part==='goal')goal();if(!playing)settle=clock.later(freeze,reduced.matches?80:650);}
+  window.addEventListener('message',event=>{
+    if(event.source!==parent||event.data?.type!=='senergy-demo')return;
+    const action=event.data.action;
+    if(action==='play')play();else if(action==='pause')pause();else if(action==='reset')location.reload();else if(['chat','alert','goal'].includes(action))one(action);
+  });
+  reduced.addEventListener('change',pause);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+  init();
+  if(part==='chat')for(let i=0;i<9;i++)chat();
+  else if(part==='alerts')alert();
+  settle=clock.later(()=>{if(!playing)freeze();document.documentElement.dataset.demoReady='true';parent.postMessage({type:'senergy-demo-ready'},'*');},650);
+})();
+</script></body></html>

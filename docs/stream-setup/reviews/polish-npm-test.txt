@@ -1,0 +1,309 @@
+
+> senergygroup-free-widget@1.0.0 test
+> node --test tests/buyer-flow.test.mjs tests/stream-setup.test.mjs tests/stream-setup-demos.test.mjs tests/canvas-layout.test.mjs
+
+TAP version 13
+# Subtest: free setup routes stay separate from signup, credentials and gated downloads
+ok 1 - free setup routes stay separate from signup, credentials and gated downloads
+  ---
+  duration_ms: 323.8884
+  type: 'test'
+  ...
+# Subtest: custom canvas export is the only new local POST route and preserves browser viewports
+ok 2 - custom canvas export is the only new local POST route and preserves browser viewports
+  ---
+  duration_ms: 305.2471
+  type: 'test'
+  ...
+# Subtest: real product demo runtimes cannot be requested outside local preview
+ok 3 - real product demo runtimes cannot be requested outside local preview
+  ---
+  duration_ms: 252.9047
+  type: 'test'
+  ...
+# Subtest: local PDF access survives repeat downloads, confirmation return, and interruption
+    # Subtest: unconfirmed and unknown tokens remain blocked
+    ok 1 - unconfirmed and unknown tokens remain blocked
+      ---
+      duration_ms: 9.1291
+      type: 'test'
+      ...
+    # Subtest: HEAD does not mark a download delivered
+    ok 2 - HEAD does not mark a download delivered
+      ---
+      duration_ms: 25.0839
+      type: 'test'
+      ...
+    # Subtest: download twice, return via confirmation, and use a fresh client
+    ok 3 - download twice, return via confirmation, and use a fresh client
+      ---
+      duration_ms: 280.33
+      type: 'test'
+      ...
+    # Subtest: cancel after the first chunk; server stays up and the link can retry
+    ok 4 - cancel after the first chunk; server stays up and the link can retry
+      ---
+      duration_ms: 72.8748
+      type: 'test'
+      ...
+    # Subtest: a file missing before headers gets a readable error without crashing
+    ok 5 - a file missing before headers gets a readable error without crashing
+      ---
+      duration_ms: 9.1481
+      type: 'test'
+      ...
+    # Subtest: homepage and kit category lead to the live paid kit, excluded from freebies
+    ok 6 - homepage and kit category lead to the live paid kit, excluded from freebies
+      ---
+      duration_ms: 75.0583
+      type: 'test'
+      ...
+    1..6
+ok 4 - local PDF access survives repeat downloads, confirmation return, and interruption
+  ---
+  duration_ms: 707.4835
+  type: 'test'
+  ...
+# Subtest: external download redirects stay reusable without claiming a completed transfer
+ok 5 - external download redirects stay reusable without claiming a completed transfer
+  ---
+  duration_ms: 292.5346
+  type: 'test'
+  ...
+# Subtest: Messenger showroom routes, assets and exact checkout destinations work
+ok 6 - Messenger showroom routes, assets and exact checkout destinations work
+  ---
+  duration_ms: 499.0086
+  type: 'test'
+  ...
+# Subtest: local preview cannot send forms, mutate claims, expose downloads or load analytics
+ok 7 - local preview cannot send forms, mutate claims, expose downloads or load analytics
+  ---
+  duration_ms: 393.5959
+  type: 'test'
+  ...
+# Subtest: store and Panel Maker have desktop entry routes and working embedded tools
+ok 8 - store and Panel Maker have desktop entry routes and working embedded tools
+  ---
+  duration_ms: 308.9094
+  type: 'test'
+  ...
+# Subtest: paid catalog matches all 31 active Etsy listings and preserves free-widget eligibility
+ok 9 - paid catalog matches all 31 active Etsy listings and preserves free-widget eligibility
+  ---
+  duration_ms: 375.1333
+  type: 'test'
+  ...
+# Subtest: audit routes keep their requested tool and query parameters, with an initial iframe and no-script fallback
+ok 10 - audit routes keep their requested tool and query parameters, with an initial iframe and no-script fallback
+  ---
+  duration_ms: 369.361
+  type: 'test'
+  ...
+# Subtest: claim cards expose verified platform metadata, primary choice controls and email selection summary
+ok 11 - claim cards expose verified platform metadata, primary choice controls and email selection summary
+  ---
+  duration_ms: 241.6384
+  type: 'test'
+  ...
+# Subtest: paired guide links preselect only a valid downloadable free widget and preserve the shell route
+ok 12 - paired guide links preselect only a valid downloadable free widget and preserve the shell route
+  ---
+  duration_ms: 382.854
+  type: 'test'
+  ...
+# Subtest: both cafe companions use the existing email confirmation gate with mocked Kit
+ok 13 - both cafe companions use the existing email confirmation gate with mocked Kit
+  ---
+  duration_ms: 272.6891
+  type: 'test'
+  ...
+# Subtest: confirmed cafe claims open the desktop and deliver the correct repeatable PDF
+ok 14 - confirmed cafe claims open the desktop and deliver the correct repeatable PDF
+  ---
+  duration_ms: 434.0244
+  type: 'test'
+  ...
+# Subtest: confirmation review is presentation only and stays isolated from real claims
+ok 15 - confirmation review is presentation only and stays isolated from real claims
+  ---
+  duration_ms: 265.0391
+  type: 'test'
+  ...
+# Subtest: claim validation rejects invalid emails and paid or missing downloads before contacting Kit
+ok 16 - claim validation rejects invalid emails and paid or missing downloads before contacting Kit
+  ---
+  duration_ms: 280.2482
+  type: 'test'
+  ...
+# Subtest: mock Kit submission sends the selected free widget and stores a pending claim without real email
+ok 17 - mock Kit submission sends the selected free widget and stores a pending claim without real email
+  ---
+  duration_ms: 251.0535
+  type: 'test'
+  ...
+# Subtest: missing Kit settings and unsuccessful Kit replies never claim an email was sent
+ok 18 - missing Kit settings and unsuccessful Kit replies never claim an email was sent
+  ---
+  duration_ms: 742.7284
+  type: 'test'
+  ...
+# Subtest: icon grid prevents collisions when dropping onto occupied cells and resizing
+ok 19 - icon grid prevents collisions when dropping onto occupied cells and resizing
+  ---
+  duration_ms: 3.3003
+  type: 'test'
+  ...
+# Subtest: phone guide routes preserve matching selection, platform labels and browse return path
+ok 20 - phone guide routes preserve matching selection, platform labels and browse return path
+  ---
+  duration_ms: 352.794
+  type: 'test'
+  ...
+# Subtest: phone confirmation delivers the selected guide twice while unknown and unconfirmed tokens stay blocked
+ok 21 - phone confirmation delivers the selected guide twice while unknown and unconfirmed tokens stay blocked
+  ---
+  duration_ms: 429.1745
+  type: 'test'
+  ...
+# Subtest: phone local confirmation previews cannot send email, create claims or unlock a download
+ok 22 - phone local confirmation previews cannot send email, create claims or unlock a download
+  ---
+  duration_ms: 296.4917
+  type: 'test'
+  ...
+# Subtest: 24 curated variations keep every native source inside the canvas across 3456 control combinations
+ok 23 - 24 curated variations keep every native source inside the canvas across 3456 control combinations
+  ---
+  duration_ms: 1090.2497
+  type: 'test'
+  ...
+# Subtest: classic defaults retain the previously imported neutral sample rectangles
+ok 24 - classic defaults retain the previously imported neutral sample rectangles
+  ---
+  duration_ms: 0.3479
+  type: 'test'
+  ...
+# Subtest: the original sidebar and chatting classics retain their reference geometry
+ok 25 - the original sidebar and chatting classics retain their reference geometry
+  ---
+  duration_ms: 0.2359
+  type: 'test'
+  ...
+# Subtest: custom browser viewport remains independent of its on-canvas display size
+ok 26 - custom browser viewport remains independent of its on-canvas display size
+  ---
+  duration_ms: 0.8874
+  type: 'test'
+  ...
+# Subtest: camera-only visibility and positioning preserve the composition side in preview and export
+ok 27 - camera-only visibility and positioning preserve the composition side in preview and export
+  ---
+  duration_ms: 63.448
+  type: 'test'
+  ...
+# Subtest: custom camera retains outer bounds and centered crop while disabled sources remain hidden
+ok 28 - custom camera retains outer bounds and centered crop while disabled sources remain hidden
+  ---
+  duration_ms: 0.7632
+  type: 'test'
+  ...
+# Subtest: finite custom rectangles clamp and round before preview and export
+ok 29 - finite custom rectangles clamp and round before preview and export
+  ---
+  duration_ms: 0.2771
+  type: 'test'
+  ...
+# Subtest: malformed custom geometry is ignored without numeric coercion or unsafe export values
+ok 30 - malformed custom geometry is ignored without numeric coercion or unsafe export values
+  ---
+  duration_ms: 21.1626
+  type: 'test'
+  ...
+# Subtest: inherited rectangle properties are not accepted as customer layout input
+ok 31 - inherited rectangle properties are not accepted as customer layout input
+  ---
+  duration_ms: 0.4755
+  type: 'test'
+  ...
+# Subtest: minimum-height custom slots also keep exported guide labels inside canvas
+ok 32 - minimum-height custom slots also keep exported guide labels inside canvas
+  ---
+  duration_ms: 10.5947
+  type: 'test'
+  ...
+# Subtest: long break messages shrink to a usable font and preview and OBS keep the same chosen size
+ok 33 - long break messages shrink to a usable font and preview and OBS keep the same chosen size
+  ---
+  duration_ms: 8.4159
+  type: 'test'
+  ...
+# Subtest: genuine local demo catalog resolves four complete source families
+ok 34 - genuine local demo catalog resolves four complete source families
+  ---
+  duration_ms: 35.5927
+  type: 'test'
+  ...
+# Subtest: unknown and prototype-path demo selectors cannot access a source
+ok 35 - unknown and prototype-path demo selectors cannot access a source
+  ---
+  duration_ms: 0.134
+  type: 'test'
+  ...
+# Subtest: all 3456 curated combinations preserve native kinds, scene names, stacking, bounds and visibility
+ok 36 - all 3456 curated combinations preserve native kinds, scene names, stacking, bounds and visibility
+  ---
+  duration_ms: 1565.2236
+  type: 'test'
+  ...
+# Subtest: shared-window layouts export unconfigured Window Capture instead of Game Capture
+ok 37 - shared-window layouts export unconfigured Window Capture instead of Game Capture
+  ---
+  duration_ms: 3.6025
+  type: 'test'
+  ...
+# Subtest: guest feeds retain independent blank URLs, viewport dimensions, visibility and centered crop
+ok 38 - guest feeds retain independent blank URLs, viewport dimensions, visibility and centered crop
+  ---
+  duration_ms: 4.2992
+  type: 'test'
+  ...
+# Subtest: break defaults hide camera and capture while exporting an editable scene message, not a guide
+ok 39 - break defaults hide camera and capture while exporting an editable scene message, not a guide
+  ---
+  duration_ms: 1.8133
+  type: 'test'
+  ...
+# Subtest: minimal and no-camera gameplay defaults express different useful visibility choices
+ok 40 - minimal and no-camera gameplay defaults express different useful visibility choices
+  ---
+  duration_ms: 0.4387
+  type: 'test'
+  ...
+# Subtest: untrusted options and preview-only styling cannot enter an export
+ok 41 - untrusted options and preview-only styling cannot enter an export
+  ---
+  duration_ms: 1.0888
+  type: 'test'
+  ...
+# Subtest: camera fill math stays within a fixed slot across source resolutions
+ok 42 - camera fill math stays within a fixed slot across source resolutions
+  ---
+  duration_ms: 0.1491
+  type: 'test'
+  ...
+# Subtest: reference was generated by target OBS and includes relative-coordinate fields
+ok 43 - reference was generated by target OBS and includes relative-coordinate fields
+  ---
+  duration_ms: 0.352
+  type: 'test'
+  ...
+1..43
+# tests 49
+# suites 0
+# pass 49
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7860.4044

@@ -60,3 +60,5 @@ body:has(.desktop-shell){height:100dvh;overflow:hidden;display:flex;flex-directi
 .desktop-store-pinned{display:flex;align-items:center;gap:5px;flex:none;height:28px;padding:2px 9px;background:#c0c0c0;color:#000!important;box-shadow:var(--out);text-decoration:none;font:12px Tahoma;border:0}
 .desktop-store-pinned .desktop-pixel{width:22px;height:22px}.desktop-store-pinned:active{box-shadow:var(--in)}
 @media(max-width:640px){.desktop-store-pinned{height:32px;padding:2px 6px;font-size:11px}.desktop-store-pinned .desktop-pixel{width:19px;height:19px}.desktop-menu a,.desktop-menu button{padding-inline:7px}.desktop-menu .desktop-store-link{color:#000080}.desktop-task{min-width:80px;flex-basis:90px}}
+
+@media(max-width:640px){.desktop-store-pinned[data-open-app=setup] b{display:none}.desktop-menu{overflow-x:auto;white-space:nowrap}.desktop-menu>a,.desktop-menu>button{flex:none}}

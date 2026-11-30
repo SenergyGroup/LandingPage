@@ -1,0 +1,580 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>Windows XP brb · sample preview</title><style>html,body{margin:0;padding:0;width:100%;height:100%;background:transparent;overflow:hidden}/* ============================================================
+   WINDOWS XP KIT — BRB SCENE (SE full-canvas scene) — css.txt
+   Kit: windows-xp · hero: sku-legacy-02-windowsxp
+   Token syntax identical to SL/SE: {fieldName}
+
+   "Computer Locked" moment. Family tokens from the hero chat widget:
+   beige #ECE9D8 dialog body, blue #245edb title bar with the #3f8cf3
+   glass band at 9%, dark border #00138C, window radius 8px 8px 0 0,
+   Tahoma body / Trebuchet MS bold titles with 1px shadow.
+
+   The blue backdrop is static. Small foreground progress indicators
+   retain their transform/opacity animation and reduced-motion handling.
+   ============================================================ */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  --ui-scale:     var(--xp-uiScale);
+  --bg-color:     var(--xp-bgColor);
+  --panel-bg:     var(--xp-panelBg);
+  --text-color:   var(--xp-textColor);
+  --accent:       var(--xp-accentColor);
+  --title-size:   var(--xp-titleSize-px);
+  --font-size:    var(--xp-fontSize-px);
+  --custom-font:  var(--xp-fontName);
+  --xp-beige:     #ECE9D8;
+  --xp-blue:      #245edb;
+  --xp-blue-dark: #00138C;
+  --xp-glass:     #3f8cf3;
+  --xp-amber:     #F0A93C;
+
+  background: transparent;
+  font-family: 'Tahoma', 'Segoe UI', Geneva, Verdana, sans-serif;
+  color: var(--text-color);
+  font-size: var(--font-size);
+  -webkit-font-smoothing: antialiased;
+}
+
+.wf-active body { font-family: var(--custom-font), 'Tahoma', 'Segoe UI', Geneva, Verdana, sans-serif; }
+
+/* Reference-matched static XP logon backdrop, shared with the sibling scene.
+   The layers span the real browser source at every aspect ratio. */
+.scene-stage {
+  width: 100%; height: 100%; position: relative; overflow: hidden;
+  --bg-solid: linear-gradient(180deg, #00309C 0%, #00309C 10.2%,
+    var(--bg-color) 10.2%, var(--bg-color) 87.8%, #00309C 87.8%, #00309C 100%);
+  --bg-transparent: transparent;
+  --fx-solid: 1; --fx-transparent: 0;
+  background: var(--xp-background, var(--bg-solid));
+}
+.scene-stage::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0;
+  height: 12.2%; z-index: 0; pointer-events: none;
+  background: linear-gradient(90deg, #3733AC, #01309C);
+  opacity: var(--xp-effects, 1);
+}
+.xp-band {
+  position: absolute; left: 0; right: 0; top: 10.2%; bottom: 12.2%;
+  z-index: 0; pointer-events: none;
+  background: radial-gradient(ellipse 19% 36% at 3% 0%,
+    rgba(190, 216, 255, .62), rgba(190, 216, 255, 0) 86%);
+  opacity: var(--xp-effects, 1);
+}
+.xp-rule {
+  position: absolute; left: 0; right: 0; height: 1px;
+  z-index: 1; pointer-events: none;
+  background: rgba(255, 255, 255, .5);
+  opacity: var(--xp-effects, 1);
+}
+.xp-rule-top { top: 10.2%; }
+.xp-rule-bottom {
+  bottom: 12.2%;
+  background: linear-gradient(90deg, rgba(226, 177, 91, .75), rgba(226, 177, 91, .26) 60%, transparent);
+}
+
+/* === Auto-fit design canvas (fixed 1920x1080) === */
+.scene-canvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1920px;
+  height: 1080px;
+  transform: translate(-50%, -50%) scale(var(--fit-scale, 1));
+  z-index: 1;
+}
+
+/* === The Luna "stream locked" dialog === */
+.scene-panel {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(var(--ui-scale));
+  transform-origin: center;
+  width: 820px;
+  text-align: left;
+  padding: 4px;
+  background: var(--accent);
+  border: 1px solid var(--xp-blue-dark);
+  border-radius: 8px 8px 0 0;
+  box-shadow: 0 8px 40px rgba(0, 5, 40, 0.55), 2px 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+/* --- Title bar: Luna glass gradient + 12s sheen sweep --- */
+.dialog-titlebar {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(180deg,
+    var(--accent) 0%,
+    var(--xp-glass) 9%,
+    var(--accent) 18%,
+    var(--accent) 100%);
+}
+
+.dialog-title-icon {
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+.dialog-title-icon svg { width: 100%; height: 100%; }
+
+.scene-title {
+  font-family: 'Trebuchet MS', 'Tahoma', sans-serif;
+  font-weight: 700;
+  font-size: var(--title-size);
+  color: #FFFFFF;
+  text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.dialog-sheen {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40%;
+  background: linear-gradient(105deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.30) 42%,
+    rgba(255, 255, 255, 0.55) 50%,
+    rgba(255, 255, 255, 0.30) 58%,
+    rgba(255, 255, 255, 0) 100%);
+  transform: translateX(-130%);
+  animation: xpSheenSweep 12s linear infinite;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* --- Beige dialog body --- */
+.dialog-body {
+  background: var(--panel-bg);
+  border-radius: 0;
+  padding: 34px 38px 22px 38px;
+}
+
+.dialog-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 28px;
+}
+
+.dialog-lock-icon {
+  flex-shrink: 0;
+  width: 84px;
+  height: 84px;
+}
+.dialog-lock-icon svg { width: 100%; height: 100%; }
+
+.dialog-text { min-width: 0; padding-top: 4px; }
+
+.lock-message {
+  font-weight: 700;
+  font-size: calc(var(--font-size) + 6px);
+  line-height: 1.35;
+  color: var(--text-color);
+  margin-bottom: 12px;
+}
+
+.scene-subtitle {
+  font-size: calc(var(--font-size) + 2px);
+  line-height: 1.4;
+  color: var(--text-color);
+  opacity: 0.85;
+}
+.scene-subtitle:empty { display: none; }
+
+.dialog-rule {
+  height: 2px;
+  margin: 26px 0 18px 0;
+  border-top: 1px solid #ACA899;
+  border-bottom: 1px solid #FFFFFF;
+}
+
+/* --- Cycling status line --- */
+.scene-status {
+  font-size: var(--font-size);
+  min-height: calc(var(--font-size) * 1.5);
+  color: var(--text-color);
+  opacity: 0.75;
+  margin-bottom: 14px;
+}
+
+/* --- Activity shimmer (XP file-copy style inset groove) --- */
+.scene-progress {
+  height: 14px;
+  padding: 2px;
+  border: 1px solid #7F9DB9;
+  border-radius: 3px;
+  background: #FFFFFF;
+  overflow: hidden;
+  position: relative;
+  margin-bottom: 16px;
+}
+
+.scene-progress-fill {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 0;
+  width: 30%;
+  border-radius: 2px;
+  background: linear-gradient(90deg,
+    rgba(83, 163, 255, 0) 0%,
+    #53a3ff 30%,
+    #0054e3 50%,
+    #53a3ff 70%,
+    rgba(83, 163, 255, 0) 100%);
+  animation: xpShimmer var(--xp-progressSeconds-s) linear infinite;
+  will-change: transform;
+}
+
+/* --- Footer: blinking LOCKED dot + optional clock --- */
+.dialog-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: calc(var(--font-size) - 4px);
+  color: var(--text-color);
+  opacity: 0.8;
+}
+
+.lock-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: radial-gradient(circle at 35% 30%, #FFD97A, var(--xp-amber) 60%, #B37B12 100%);
+  animation: xpLockBlink 1.6s steps(1) infinite;
+}
+
+.lock-label { letter-spacing: 1px; font-weight: 700; }
+
+.scene-clock { margin-left: auto; }
+
+/* === Keyframes (transform/opacity only — cheap for long runs) === */
+@keyframes xpSheenSweep {
+  0%   { transform: translateX(-130%); }
+  10%  { transform: translateX(380%); }
+  100% { transform: translateX(380%); }
+}
+@keyframes xpShimmer {
+  0%   { transform: translateX(-110%); }
+  100% { transform: translateX(390%); }
+}
+@keyframes xpLockBlink {
+  0%, 54%  { opacity: 1; }
+  55%, 100% { opacity: 0.25; }
+}
+
+/* Reduced motion: freeze ambient loops */
+.reduced-motion .scene-progress-fill,
+.reduced-motion .dialog-sheen,
+.reduced-motion .lock-dot {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-progress-fill, .dialog-sheen, .lock-dot {
+    animation: none !important;
+  }
+}
+</style><style>html[data-paused=true] *,html[data-paused=true] *::before,html[data-paused=true] *::after{animation-play-state:paused!important}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.001ms!important;animation-iteration-count:1!important;transition-duration:0.001ms!important}}</style><script>
+(() => {
+  const nativeSet=window.setTimeout.bind(window),nativeClear=window.clearTimeout.bind(window);
+  const timers=new Map();let serial=0,paused=false;
+  const realNow=performance.now.bind(performance),realDate=Date.now.bind(Date);let pausedAt=0,pausedTime=0;
+  const offset=()=>pausedTime+(paused?realNow()-pausedAt:0);
+  Date.now=()=>realDate()-offset();
+  Object.defineProperty(performance,'now',{value:()=>realNow()-offset()});
+  function schedule(timer){timer.due=performance.now()+timer.remaining;timer.native=nativeSet(()=>{
+    if(!timers.has(timer.id))return;
+    if(!timer.interval)timers.delete(timer.id);
+    try{if(typeof timer.fn==='function')timer.fn(...timer.args);}finally{
+      if(timer.interval&&timers.has(timer.id)){timer.remaining=timer.delay;if(!paused)schedule(timer);}
+    }
+  },timer.remaining);}
+  function add(fn,delay,args,interval){const timer={id:++serial,fn,delay:Math.max(1,Number(delay)||0),remaining:Math.max(1,Number(delay)||0),args,interval};timers.set(timer.id,timer);if(!paused)schedule(timer);return timer.id;}
+  window.setTimeout=(fn,delay,...args)=>add(fn,delay,args,false);
+  window.setInterval=(fn,delay,...args)=>add(fn,delay,args,true);
+  window.clearTimeout=window.clearInterval=id=>{const timer=timers.get(id);if(timer){nativeClear(timer.native);timers.delete(id);}};
+  window.__senergyClock={
+    later:nativeSet,cancel:nativeClear,
+    clearPending(){timers.forEach(timer=>nativeClear(timer.native));timers.clear();},
+    pause(){if(paused)return;pausedAt=realNow();paused=true;timers.forEach(timer=>{nativeClear(timer.native);timer.remaining=Math.max(1,timer.due-performance.now());});document.documentElement.dataset.paused='true';document.getAnimations().forEach(a=>a.pause());},
+    resume(){if(!paused)return;pausedTime+=realNow()-pausedAt;paused=false;document.documentElement.dataset.paused='false';timers.forEach(schedule);document.getAnimations().forEach(a=>a.play());}
+  };
+  // Offline harness: account APIs and font loaders never contact a service.
+  window.WebFont={load(){}};
+  window.fetch=async()=>({ok:true,status:200,json:async()=>({}),text:async()=>''});
+  window.SE_API={store:{get:async()=>null,set:async()=>null}};
+})();</script></head><body>
+
+<!-- XP Computer Locked dialog over the same static blue logon backdrop
+     as Starting Soon. Original padlock and foreground progress remain. -->
+<div class="scene-stage">
+
+  <!-- Static blue logon backdrop, matched to the supplied reference -->
+  <div class="xp-band" aria-hidden="true"></div>
+  <div class="xp-rule xp-rule-top" aria-hidden="true"></div>
+  <div class="xp-rule xp-rule-bottom" aria-hidden="true"></div>
+
+  <div class="scene-canvas">
+    <!-- Luna "stream locked" dialog -->
+    <div class="scene-panel">
+      <div class="dialog-titlebar">
+        <span class="dialog-title-icon">
+          <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M5 7V5.5C5 3.8 6.3 2.5 8 2.5s3 1.3 3 3V7" fill="none" stroke="#DFE8FA" stroke-width="1.6"/>
+            <rect x="3.5" y="7" width="9" height="6.5" rx="1" fill="#F0C24A" stroke="#8A6D1F" stroke-width="0.8"/>
+            <rect x="7.2" y="9" width="1.6" height="2.6" rx="0.8" fill="#6B4F10"/>
+          </svg>
+        </span>
+        <span class="scene-title"></span>
+        <span class="dialog-sheen"></span>
+      </div>
+
+      <div class="dialog-body">
+        <div class="dialog-main">
+          <div class="dialog-lock-icon">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="xpLockBody" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#FFD97A"/>
+                  <stop offset="0.5" stop-color="#F0B93C"/>
+                  <stop offset="1" stop-color="#C98F1D"/>
+                </linearGradient>
+              </defs>
+              <path d="M15 21v-5c0-5 4-9 9-9s9 4 9 9v5" fill="none" stroke="#9AA7BC" stroke-width="4.5" stroke-linecap="round"/>
+              <path d="M15 21v-5c0-5 4-9 9-9s9 4 9 9v5" fill="none" stroke="#C9D4E6" stroke-width="2" stroke-linecap="round"/>
+              <rect x="9" y="20" width="30" height="22" rx="3.5" fill="url(#xpLockBody)" stroke="#8A6D1F" stroke-width="1.2"/>
+              <rect x="10.5" y="21.5" width="27" height="6" rx="2.5" fill="#FFFFFF" opacity="0.35"/>
+              <circle cx="24" cy="30" r="3.4" fill="#6B4F10"/>
+              <rect x="22.6" y="31.5" width="2.8" height="6" rx="1.4" fill="#6B4F10"/>
+            </svg>
+          </div>
+          <div class="dialog-text">
+            <div class="lock-message"></div>
+            <div class="scene-subtitle"></div>
+          </div>
+        </div>
+
+        <div class="dialog-rule"></div>
+
+        <div class="scene-status"><span class="scene-status-text"></span></div>
+
+        <!-- Subtle activity shimmer so the dialog never reads as frozen -->
+        <div class="scene-progress"><div class="scene-progress-fill"></div></div>
+
+        <div class="dialog-footer">
+          <span class="lock-dot"></span>
+          <span class="lock-label"></span>
+          <span class="scene-clock"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>// ============================================================
+// WINDOWS XP KIT — BRB SCENE (SE full-canvas scene) — js.txt
+// Kit: windows-xp · hero: sku-legacy-02-windowsxp
+// Reskin sibling of sku-xp-02-starting-soon.
+//
+// Ambient scene, no event handling. JS fills the field-driven text
+// (title-bar text, lock message, sub-line — both support a
+// {streamer} placeholder), cycles the status lines, and ticks the
+// optional footer clock. All motion is CSS.
+//
+// Scenes run for HOURS in OBS: every timer is cleared before it is
+// re-armed, there is no DOM growth, and all animation is CSS
+// transform/opacity. Reduced-motion freezes the ambient loops.
+// ============================================================
+
+var seFields = {
+  sceneTitle:     'Stream locked',
+  lockMessage:    'This stream is in use and has been locked.',
+  sceneSubtitle:  '{streamer} will be right back.',
+  streamerName:   'StreamerName',
+  lockStatusText: 'LOCKED',
+  statusMessages: 'Away from keyboard…|Chat is still open. Say hi|Back in a few minutes|Do not turn off the stream',
+  cycleSeconds:   6,
+  showProgress:   'on',
+  showClock:      'on',
+  clock24h:       'off',
+  fontName:       ''
+};
+
+var statusTimer = null;
+var clockTimer = null;
+
+function setText(sel, value) {
+  var el = document.querySelector(sel);
+  if (el) el.textContent = value == null ? '' : String(value);
+}
+
+// {streamer} placeholder → streamer name (textContent only, XSS-safe)
+function fillStreamer(text) {
+  return String(text == null ? '' : text)
+    .split('{streamer}')
+    .join(String(seFields.streamerName || ''));
+}
+
+// === Cycling status line ===
+
+function startStatusCycle() {
+  if (statusTimer) { clearInterval(statusTimer); statusTimer = null; }
+  var raw = String(seFields.statusMessages || '').trim();
+  var items = raw ? raw.split('|').map(function(s) { return s.trim(); }).filter(Boolean) : [];
+  if (!items.length) { setText('.scene-status-text', ''); return; }
+  var i = 0;
+  setText('.scene-status-text', items[0]);
+  if (items.length === 1) return;
+  var ms = Math.max(2, Number(seFields.cycleSeconds) || 6) * 1000;
+  statusTimer = setInterval(function() {
+    i = (i + 1) % items.length;
+    setText('.scene-status-text', items[i]);
+  }, ms);
+}
+
+// === Clock (dialog footer, optional) ===
+
+function startClock() {
+  var el = document.querySelector('.scene-clock');
+  if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
+  if (!el) return;
+  if (seFields.showClock !== 'on') { el.style.display = 'none'; return; }
+  el.style.display = '';
+  function tick() {
+    var d = new Date();
+    var h = d.getHours();
+    var m = ('0' + d.getMinutes()).slice(-2);
+    if (seFields.clock24h === 'on') {
+      el.textContent = ('0' + h).slice(-2) + ':' + m;
+    } else {
+      var ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      el.textContent = h + ':' + m + ' ' + ampm;
+    }
+  }
+  tick();
+  clockTimer = setInterval(tick, 15000);
+}
+
+// === Auto-fit: scale the 1920x1080 design canvas to the actual layer ===
+
+function fitCanvas() {
+  var w = window.innerWidth || 1920;
+  var h = window.innerHeight || 1080;
+  var scale = Math.min(w / 1920, h / 1080);
+  document.body.style.setProperty('--fit-scale', String(scale));
+}
+window.addEventListener('resize', fitCanvas);
+
+// === onWidgetLoad ===
+
+// Field styles are applied directly; SE CSS interpolation is optional.
+var XP_STYLE_FIELDS = {"uiScale": {"key": "uiScale", "value": 1, "unit": "", "quoted": false, "min": 0.5, "max": 2}, "bgColor": {"key": "bgColor", "value": "#5A7EDC", "unit": "", "quoted": false}, "panelBg": {"key": "panelBg", "value": "#ECE9D8", "unit": "", "quoted": false}, "textColor": {"key": "textColor", "value": "#1A1A1A", "unit": "", "quoted": false}, "accentColor": {"key": "accentColor", "value": "#245EDB", "unit": "", "quoted": false}, "titleSize-px": {"key": "titleSize", "value": 22, "unit": "px", "quoted": false, "min": 14, "max": 40}, "fontSize-px": {"key": "fontSize", "value": 19, "unit": "px", "quoted": false, "min": 12, "max": 36}, "fontName": {"key": "fontName", "value": "", "unit": "", "quoted": true}, "progressSeconds-s": {"key": "progressSeconds", "value": 7, "unit": "s", "quoted": false, "min": 3, "max": 20}};
+function applyFieldStyles(fields) {
+  fields = fields || {};
+  Object.keys(XP_STYLE_FIELDS).forEach(function(name) {
+    var spec = XP_STYLE_FIELDS[name];
+    var value = fields[spec.key] !== undefined ? fields[spec.key] : spec.value;
+    if (spec.min !== undefined) {
+      value = Number(value);
+      if (!Number.isFinite(value)) value = Number(spec.value);
+      value = Math.max(spec.min, Math.min(spec.max, value));
+    }
+    if (spec.options && spec.options.indexOf(String(value)) === -1) value = spec.value;
+    document.body.style.setProperty('--xp-' + name, spec.quoted ? JSON.stringify(String(value)) : String(value) + spec.unit);
+  });
+  (document.querySelector('.scene-stage') || document.body).style.setProperty('--xp-background', fields.bgMode === 'transparent' ? 'var(--bg-transparent)' : 'var(--bg-solid)');
+  document.body.style.setProperty('--xp-effects', fields.bgMode === 'transparent' ? '0' : '1');
+  document.documentElement.classList.toggle('wf-active', !!fields.fontName);
+}
+
+window.addEventListener('onWidgetLoad', function(obj) {
+  applyFieldStyles((obj.detail && obj.detail.fieldData) || {});
+  fitCanvas();
+  var f = (obj.detail && obj.detail.fieldData) || {};
+  Object.keys(seFields).forEach(function(key) {
+    if (f[key] !== undefined) seFields[key] = f[key];
+  });
+
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('reduced-motion');
+  }
+
+  setText('.scene-title', seFields.sceneTitle);
+  setText('.lock-message', fillStreamer(seFields.lockMessage));
+  setText('.scene-subtitle', fillStreamer(seFields.sceneSubtitle));
+  setText('.lock-label', seFields.lockStatusText);
+
+  var progress = document.querySelector('.scene-progress');
+  if (progress) progress.style.display = (seFields.showProgress === 'on') ? '' : 'none';
+
+  startStatusCycle();
+  startClock();
+
+  if (seFields.fontName && typeof WebFont !== 'undefined') {
+    WebFont.load({
+      google: { families: [seFields.fontName + ':300,400,500,600,700,800,900'] },
+      active: function() { document.documentElement.classList.add('wf-active'); }
+    });
+  }
+});
+</script><script>
+(() => {
+  const fields={"sceneTitle":"Stream locked","lockMessage":"This stream is in use and has been locked.","sceneSubtitle":"{streamer} will be right back.","streamerName":"StreamerName","lockStatusText":"LOCKED","statusMessages":"Away from keyboard…|Chat is still open. Say hi|Back in a few minutes|Do not turn off the stream","cycleSeconds":6,"showProgress":"on","progressSeconds":7,"showClock":"off","clock24h":"off","bgMode":"solid","bgColor":"#5A7EDC","panelBg":"#ECE9D8","textColor":"#1A1A1A","accentColor":"#245EDB","uiScale":1,"fontName":"","titleSize":22,"fontSize":19,"enable7tv":"off","enableBttv":"off","enableFfz":"off","pronouns":"off","autoFade":"off","soundEnabled":"off","showSheen":"off","followSoundUrl":"","subSoundUrl":"","tipSoundUrl":"","cheerSoundUrl":"","raidSoundUrl":""},part="brb",clock=window.__senergyClock;
+  let playing=false,tick=null,settle=null,counter=0,chatIndex=0;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const lines=[['PixelPal','hey everyone!'],['CozyCrew','this layout feels so good'],['NightOwl','one more round?'],['ByteBuddy','one more is always the plan'],['RetroFan','just got here — hi chat!'],['PixelPal','welcome in, we saved you a seat'],['CozyCrew','that was such a close finish'],['NightOwl','I brought snacks for the whole chat'],['ByteBuddy','the corner camera is perfect here'],['RetroFan','ggs! ✨']];
+  function dispatch(listener,event){window.dispatchEvent(new CustomEvent('onEventReceived',{detail:{listener,event}}));}
+  function init(){
+    if(typeof window.loadFontsViaLink==='function')window.loadFontsViaLink=()=>{};
+    window.dispatchEvent(new CustomEvent('onWidgetLoad',{detail:{fieldData:fields,channel:{username:'senergy_demo',id:'local-demo',providerId:'local-demo'},session:{data:{'follower-total':{count:42},'subscriber-total':{count:42}}}}}));
+  }
+  function chat(){const [who,text]=lines[chatIndex++%lines.length];dispatch('message',{data:{displayName:who,nick:who,userId:'demo-'+who,msgId:'canvas-'+(++counter),text,sanitized:'',badges:[],emotes:[]}});}
+  function alert(){dispatch(counter%3===2?'subscriber-latest':'follower-latest',{name:lines[counter%lines.length][0],displayName:lines[counter%lines.length][0],activityId:'canvas-alert-'+(++counter),amount:1});}
+  function goal(){if(typeof window.goalCurrent==='number'&&window.goalCurrent>=50)init();dispatch('follower-latest',{name:lines[counter%lines.length][0],displayName:lines[counter%lines.length][0],activityId:'canvas-goal-'+(++counter)});}
+  function freeze(){
+    // Offscreen iframes can defer their first paint. Settle entry animations so
+    // a paused style picker never presents an apparently empty chat/window.
+    document.getAnimations().forEach(animation=>{const name=animation.animationName||'';if(name&&!/out|blink|cursor/i.test(name)&&Number.isFinite(animation.effect?.getComputedTiming().endTime)){try{animation.finish();}catch{}}});
+    clock.pause();
+  }
+  function pause(){playing=false;clock.cancel(tick);clock.cancel(settle);tick=null;freeze();}
+  function step(){if(part==='chat')chat();else if(part==='alerts')alert();else if(part==='goal')goal();}
+  function queue(){clock.cancel(tick);if(!playing)return;tick=clock.later(()=>{if(!playing)return;step();queue();},part==='alerts'?6800:part==='goal'?2600:2100);}
+  function play(){playing=true;clock.cancel(settle);clock.resume();queue();}
+  function one(action){clock.cancel(settle);clock.resume();if(action==='chat'&&part==='chat')chat();if(action==='alert'&&part==='alerts'){
+    // A paused seed card must not hold new test events behind its frozen timer.
+    clock.clearPending();if(typeof window.resetAlerts==='function')window.resetAlerts();else{window.alertQueue=[];window.isShowing=false;const stage=document.querySelector('.alert-stage');if(stage)stage.replaceChildren();}alert();
+  }if(action==='goal'&&part==='goal')goal();if(!playing)settle=clock.later(freeze,reduced.matches?80:650);}
+  window.addEventListener('message',event=>{
+    if(event.source!==parent||event.data?.type!=='senergy-demo')return;
+    const action=event.data.action;
+    if(action==='play')play();else if(action==='pause')pause();else if(action==='reset')location.reload();else if(['chat','alert','goal'].includes(action))one(action);
+  });
+  reduced.addEventListener('change',pause);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+  init();
+  if(part==='chat')for(let i=0;i<9;i++)chat();
+  else if(part==='alerts')alert();
+  settle=clock.later(()=>{if(!playing)freeze();document.documentElement.dataset.demoReady='true';parent.postMessage({type:'senergy-demo-ready'},'*');},650);
+})();
+</script></body></html>

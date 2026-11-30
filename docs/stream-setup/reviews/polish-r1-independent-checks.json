@@ -1,0 +1,282 @@
+{
+  "checks": [
+    {
+      "domain": "gameplay",
+      "variant": "retro",
+      "slotIds": [
+        "game",
+        "camera",
+        "chat",
+        "alerts",
+        "goal"
+      ],
+      "domIds": [
+        "game",
+        "camera",
+        "chat",
+        "alerts",
+        "goal"
+      ],
+      "visible": [
+        "game",
+        "camera",
+        "chat",
+        "alerts",
+        "goal"
+      ]
+    },
+    {
+      "domain": "sidebar",
+      "variant": "bottom",
+      "slotIds": [
+        "game",
+        "camera",
+        "chat",
+        "alerts",
+        "goal"
+      ],
+      "domIds": [
+        "game",
+        "camera",
+        "chat",
+        "alerts",
+        "goal"
+      ],
+      "visible": [
+        "game",
+        "camera",
+        "chat",
+        "alerts",
+        "goal"
+      ]
+    },
+    {
+      "domain": "chatting",
+      "variant": "portrait",
+      "slotIds": [
+        "game",
+        "camera",
+        "chat",
+        "alerts",
+        "goal"
+      ],
+      "domIds": [
+        "game",
+        "camera",
+        "chat",
+        "alerts",
+        "goal"
+      ],
+      "visible": [
+        "camera",
+        "chat",
+        "alerts",
+        "goal"
+      ]
+    },
+    {
+      "domain": "sharing",
+      "variant": "reaction",
+      "slotIds": [
+        "game",
+        "camera",
+        "chat",
+        "alerts",
+        "goal"
+      ],
+      "domIds": [
+        "game",
+        "camera",
+        "chat",
+        "alerts",
+        "goal"
+      ],
+      "visible": [
+        "game",
+        "camera",
+        "chat",
+        "alerts",
+        "goal"
+      ]
+    },
+    {
+      "domain": "sharing",
+      "variant": "creative",
+      "slotIds": [
+        "game",
+        "camera",
+        "chat",
+        "alerts",
+        "goal"
+      ],
+      "domIds": [
+        "game",
+        "camera",
+        "chat",
+        "alerts",
+        "goal"
+      ],
+      "visible": [
+        "game",
+        "camera",
+        "chat",
+        "alerts",
+        "goal"
+      ]
+    },
+    {
+      "domain": "guests",
+      "variant": "panel",
+      "slotIds": [
+        "game",
+        "camera",
+        "chat",
+        "alerts",
+        "goal",
+        "guest1",
+        "guest2"
+      ],
+      "domIds": [
+        "game",
+        "camera",
+        "chat",
+        "alerts",
+        "goal",
+        "guest1",
+        "guest2"
+      ],
+      "visible": [
+        "camera",
+        "chat",
+        "alerts",
+        "goal",
+        "guest1",
+        "guest2"
+      ]
+    },
+    {
+      "domain": "guests",
+      "variant": "presentation",
+      "slotIds": [
+        "game",
+        "camera",
+        "chat",
+        "alerts",
+        "goal",
+        "guest1"
+      ],
+      "domIds": [
+        "game",
+        "camera",
+        "chat",
+        "alerts",
+        "goal",
+        "guest1"
+      ],
+      "visible": [
+        "game",
+        "camera",
+        "chat",
+        "alerts",
+        "goal",
+        "guest1"
+      ]
+    },
+    {
+      "domain": "breaks",
+      "variant": "starting",
+      "slotIds": [
+        "game",
+        "camera",
+        "chat",
+        "alerts",
+        "goal",
+        "title"
+      ],
+      "domIds": [
+        "game",
+        "camera",
+        "chat",
+        "alerts",
+        "goal",
+        "title"
+      ],
+      "visible": [
+        "chat",
+        "title"
+      ]
+    },
+    {
+      "domain": "breaks",
+      "variant": "brb",
+      "slotIds": [
+        "game",
+        "camera",
+        "chat",
+        "alerts",
+        "goal",
+        "title"
+      ],
+      "domIds": [
+        "game",
+        "camera",
+        "chat",
+        "alerts",
+        "goal",
+        "title"
+      ],
+      "visible": [
+        "title"
+      ]
+    },
+    {
+      "width": 320,
+      "overflow": false,
+      "dialog": {
+        "x": 19,
+        "y": 44.859375,
+        "width": 282,
+        "height": 754.28125
+      },
+      "scrollPort": {
+        "width": 274,
+        "scrollWidth": 480,
+        "height": 480,
+        "scrollHeight": 480
+      }
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "dialog": {
+        "x": 19,
+        "y": 70.859375,
+        "width": 352,
+        "height": 702.28125
+      },
+      "scrollPort": {
+        "width": 344,
+        "scrollWidth": 480,
+        "height": 480,
+        "scrollHeight": 480
+      }
+    },
+    {
+      "width": 768,
+      "overflow": false,
+      "dialog": {
+        "x": 19,
+        "y": 77.921875,
+        "width": 730,
+        "height": 688.140625
+      },
+      "scrollPort": {
+        "width": 722,
+        "scrollWidth": 722,
+        "height": 480,
+        "scrollHeight": 480
+      }
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,14 @@
+{
+  "base": "http://127.0.0.1:4173",
+  "closeWithoutNavigation": "PASS",
+  "windowFeatures": "PASS",
+  "desktopIcon": "PASS",
+  "compactAndFullLibrary": "PASS",
+  "undoRedo": "PASS",
+  "scaledFullPlayerExport": "PASS",
+  "phoneWidths": [
+    390,
+    320
+  ],
+  "errors": []
+}

@@ -1,0 +1,1240 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>Retro MP3 alerts · sample preview</title><style>html,body{margin:0;padding:0;width:100%;height:100%;background:transparent;overflow:hidden}/* ============================================================
+   RETRO MP3 — ALERT POPUPS (StreamElements) — css.txt
+   Kit: retro-mp3 · hero: sku-legacy-16-retro-mp3 · Phase 0
+
+   Every alert renders as a P2P download-client TRANSFER POPUP:
+   putty window chrome, header-gradient titlebar with a tinted
+   music note + putty minimize button + red stop square, an inset
+   body panel with bold Tahoma text, a mini green progress bar
+   that FILLS ON ENTRY, and a KB/sec flavor stats line. Big events
+   (raids, 5+ gift bombs) render as a taller INCOMING SWARM window
+   with stacked transfer rows and a Downloads/Uploads footer.
+
+   Hero design tokens (sku-legacy-16-retro-mp3): putty chrome
+   #d8d5cf / panels #ece9e1, #f6f4ef; field bg #f3f1ec; alternating
+   rows #e9e6e0; lines #b9b5ad / #8b877f, frame border #a6a29a;
+   text #2f2f2f, soft #5e5a53; header gradient #d8d4cd→#c8c4bd with
+   white text-shadow. Greens: progress #a8ef5c → #62c11d → #2f8b10,
+   accent #48a91c, percent #4d9c1c. Stop-red #eb7f75→#d95046
+   (border #a34842). Button face #e6e2db (gradient from #f8f6f1).
+   Inset bevels: #f9f7f3 top/left, #a7a39b bottom/right. Tahoma
+   13px, -webkit-font-smoothing: none, bold 700 headers.
+
+   Token syntax identical to StreamLabs/SE chat: {fieldName}
+   ============================================================ */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  /* === Layout fields === */
+  --ui-scale:   1;
+  --font-size:  18px;
+
+  /* === Chrome colors (fields) === */
+  --text-color: #2F2F2F;
+  --card-bg:    #eeeddb;
+  --title-fg:   #ffffff;
+  --field-bg:   #fffef5;
+
+  /* === Progress greens (fields — hero tokens) === */
+  --progress-green-light: #e2ff82;
+  --progress-green:       #a4dc26;
+  --progress-green-dark:  #70b914;
+
+  --custom-font: '';
+
+  /* === Putty chrome constants (hero tokens) === */
+  --ui-line:      #b9b5ad;
+  --ui-line-dark: #8b877f;
+  --ui-text-soft: #5e5a53;
+  --frame-border: #a6a29a;
+  --bevel-light:  #f9f7f3;
+  --bevel-dark:   #a7a39b;
+  --button-face:  #e6e2db;
+  --percent-green:#4d9c1c;
+
+  background: transparent;
+  font-family: 'Tahoma', 'Segoe UI', Geneva, Verdana, sans-serif;
+  font-size: var(--font-size);
+  color: var(--text-color);
+  -webkit-font-smoothing: none;
+}
+
+.wf-active body { font-family: var(--custom-font), 'Tahoma', 'Segoe UI', Geneva, Verdana, sans-serif; }
+
+/* === Stage ===
+   Position is field-driven: the popup parks in one corner/edge of the
+   browser source (default bottom-right — where transfer-complete dialogs
+   lived). justify-content = horizontal, align-items = vertical. */
+.alert-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 14px;
+  overflow: hidden;
+}
+
+/* === Popup shell === */
+.event-row {
+  flex: 0 0 auto;
+  transform: scale(var(--ui-scale));
+  transform-origin: center;
+}
+
+/* Putty transfer window — square corners, top white bevel, soft shadow */
+.event-card {
+  min-width: 272px;
+  max-width: 420px;
+  background: var(--card-bg);
+  border: 1px solid var(--frame-border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    2px 2px 8px rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+}
+
+.event-card.is-swarm { min-width: 320px; }
+
+/* === Titlebar (hero queue-header gradient + white text-shadow) === */
+.event-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 3px 5px 3px 8px;
+  background: linear-gradient(#d8d4cd, #c8c4bd);
+  border-bottom: 1px solid var(--ui-line-dark);
+}
+
+.event-title {
+  flex: 1 1 auto;
+  color: var(--title-fg);
+  font-weight: 700;
+  font-size: calc(var(--font-size) - 1px);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Titlebar music note, tinted per event */
+.tb-note {
+  flex: 0 0 auto;
+  width: 13px;
+  height: 13px;
+  color: var(--event-accent, #48a91c);
+}
+
+.tb-note svg { display: block; width: 100%; height: 100%; }
+
+/* Putty window buttons (hero action-btn face) — decorative props */
+.tb-btn {
+  flex: 0 0 auto;
+  width: 17px;
+  height: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(#f8f6f1, var(--button-face));
+  border: 1px solid #8f8b84;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.tb-glyph {
+  font-size: 10px;
+  line-height: 1;
+  font-weight: 700;
+  color: #2c2c2c;
+  margin-top: -3px;
+}
+
+/* Red stop square (hero Stop Download button) */
+.tb-stop {
+  width: 7px;
+  height: 7px;
+  background: linear-gradient(#eb7f75, #d95046);
+  border: 1px solid #a34842;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+/* === Body (putty frame around inset panels) === */
+.card-frame {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 8px;
+}
+
+/* Hero inset-panel bevel: light top/left, dark bottom/right */
+.inset-panel {
+  border-top: 1px solid var(--bevel-light);
+  border-left: 1px solid var(--bevel-light);
+  border-right: 1px solid var(--bevel-dark);
+  border-bottom: 1px solid var(--bevel-dark);
+}
+
+.event-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  background: var(--field-bg);
+}
+
+.event-icon {
+  flex: 0 0 auto;
+  width: calc(var(--font-size) + 8px);
+  height: calc(var(--font-size) + 8px);
+  margin-top: 1px;
+  color: var(--event-accent, #48a91c);
+}
+
+.event-icon svg { display: block; width: 100%; height: 100%; }
+
+.popup-lines {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.event-text {
+  color: var(--text-color);
+  font-size: var(--font-size);
+  line-height: 1.4;
+  word-wrap: break-word;
+}
+
+.event-text b { color: var(--event-accent, #48a91c); font-weight: 700; }
+.event-text .event-detail { opacity: 0.75; }
+
+/* === Mini progress bar (hero mini-progress) — fills on entry === */
+.mini-progress {
+  display: block;
+  height: 13px;
+  border: 1px solid #769766;
+  background: linear-gradient(#edf8e8, #d8ead0);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.9),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.08);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.mini-progress-fill {
+  display: block;
+  width: var(--fill-pct, 60%);
+  height: 100%;
+  background:
+    linear-gradient(
+      to bottom,
+      var(--progress-green-light) 0%,
+      var(--progress-green) 55%,
+      var(--progress-green-dark) 100%
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+  animation: fillBar 0.9s ease-out both;
+}
+
+/* Tips jump straight to 100% in chunky steps (transfer complete) */
+.mini-progress-fill.fill-jump {
+  animation: fillBar 0.35s steps(4, end) both;
+}
+
+/* === Stats flavor line: "3.7 MB | 42% | 224 KB/sec" === */
+.event-stats {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ui-text-soft);
+  font-size: calc(var(--font-size) * 0.85);
+  white-space: nowrap;
+}
+
+.stat-sep { color: var(--ui-line-dark); }
+.stat-pct { color: var(--percent-green); font-weight: 700; }
+
+/* ============================================================
+   SWARM SURFACE (big events: raids, 5+ gift bombs)
+   Taller window with stacked transfer rows + status footer.
+   ============================================================ */
+
+.swarm-rows {
+  background: var(--field-bg);
+  overflow: hidden;
+}
+
+.swarm-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 8px;
+  border-bottom: 1px solid #d5d1ca;
+  font-size: calc(var(--font-size) * 0.85);
+}
+
+.swarm-row:last-child { border-bottom: none; }
+.swarm-row:nth-child(even) { background: #e9e6e0; }
+
+.row-note {
+  flex: 0 0 12px;
+  width: 12px;
+  height: 12px;
+  color: var(--event-accent, #48a91c);
+}
+
+.row-note svg { display: block; width: 100%; height: 100%; }
+
+.swarm-name {
+  flex: 0 1 auto;
+  max-width: 42%;
+  font-weight: 700;
+  color: var(--text-color);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.swarm-bar {
+  flex: 1 1 auto;
+  height: 9px;
+  border: 1px solid #769766;
+  background: linear-gradient(#edf8e8, #d8ead0);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.swarm-fill {
+  display: block;
+  width: var(--fill-pct, 40%);
+  height: 100%;
+  background:
+    linear-gradient(
+      to bottom,
+      var(--progress-green-light) 0%,
+      var(--progress-green) 55%,
+      var(--progress-green-dark) 100%
+    );
+  animation: fillBar 0.9s ease-out both;
+}
+
+.swarm-pct {
+  flex: 0 0 auto;
+  width: 34px;
+  text-align: right;
+  color: var(--percent-green);
+  font-weight: 700;
+  font-size: calc(var(--font-size) * 0.85);
+}
+
+/* Status footer (hero status-row treatment) */
+.swarm-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  padding: 3px 10px 5px;
+  background: linear-gradient(#cfcac2, #c7c2ba);
+  border-top: 1px solid #b4b0a8;
+  color: #46413b;
+  font-size: calc(var(--font-size) * 0.8);
+  white-space: nowrap;
+}
+
+.swarm-status b { color: var(--event-accent, #48a91c); }
+
+.status-arrow {
+  position: relative;
+  display: inline-block;
+  width: 8px;
+  height: 12px;
+}
+
+.status-arrow.up::before,
+.status-arrow.down::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+}
+
+.status-arrow.up::before {
+  top: 1px;
+  border-bottom: 8px solid #4c9421;
+}
+
+.status-arrow.down::before {
+  bottom: 1px;
+  border-top: 8px solid #7c7a74;
+}
+
+.status-arrow.up { margin-left: auto; }
+
+/* === Entrance Animations === */
+.event-card.anim-slideup   { animation: alertSlideUp 0.3s ease-out; }
+.event-card.anim-slideSide { animation: alertSlideSide 0.3s ease-out; }
+.event-card.anim-fadein    { animation: alertFadeIn 0.35s linear; }
+.event-card.anim-popup     { animation: alertPop 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+
+/* === Exit === */
+.event-row.removing .event-card {
+  animation: alertFadeOut 0.4s ease forwards;
+  pointer-events: none;
+}
+
+@keyframes alertSlideUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes alertSlideSide {
+  from { opacity: 0; transform: translateX(-24px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes alertFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes alertPop {
+  from { opacity: 0; transform: scale(0.7); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes alertFadeOut {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+/* Progress fill animates from empty to its inline --fill-pct width */
+@keyframes fillBar {
+  from { width: 0%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .event-card,
+  .mini-progress-fill,
+  .swarm-fill { animation: none !important; }
+}
+
+
+.event-row{max-width:100%;transform-origin:center}.event-card{width:480px;max-width:calc(100vw - 28px);min-width:0;border-color:#8b877f;box-shadow:inset 0 1px #fff,0 8px 24px #0003}
+.event-card.is-swarm{min-width:0}.event-titlebar{min-height:37px;padding:7px 10px;gap:9px}.event-title{font-size:15px;letter-spacing:.5px}.tb-note{width:16px;height:16px}.card-frame{padding:12px;gap:10px}.event-body{padding:14px 12px;gap:12px}.event-text{font-size:var(--font-size);line-height:1.45;overflow-wrap:anywhere}.event-text .event-detail{opacity:1}.event-stats{font-size:13px;flex-wrap:wrap;white-space:normal;gap:7px}.popup-lines{gap:12px}.mini-progress{height:16px}.stat-pct,.swarm-pct{color:#286f17}.event-type{font-size:11px;letter-spacing:1.2px;color:#5e5a53;font-weight:700}.swarm-row{padding:8px;font-size:14px}.swarm-status{font-size:13px;flex-wrap:wrap;white-space:normal;padding:9px}.swarm-pct{font-size:13px}.swarm-name{max-width:45%}
+@keyframes fillBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}.mini-progress-fill,.swarm-fill{transform-origin:left}.event-row.removing .event-card{pointer-events:none}
+@media(max-width:360px){.event-title{font-size:13px}.event-body{padding:10px 8px}.card-frame{padding:8px}.event-icon{width:20px;height:20px}.event-text{font-size:18px}.swarm-status{font-size:11px}}
+
+/* Stable system-font fallback across OBS/browser hosts. */
+body, body *, .wf-active body, .wf-active body *{font-family:var(--mp3-font,Arial),Helvetica,sans-serif}
+
+.event-row{flex-shrink:0}
+
+.scene-stage *,.alert-stage *,.goal-stage *,.gf-frame *{font-family:var(--mp3-font,Arial),Helvetica,sans-serif}
+
+
+/* Cycle 2: original lime-link client, XP-era chrome. */
+.xp-controls{display:flex;gap:4px;margin-left:auto;flex-shrink:0}.xp-controls i{font-style:normal;width:29px;height:28px;display:grid;place-items:center;background:linear-gradient(#7db9fc,#1765d4);border:1px solid #fff;border-radius:4px;color:white;font:bold 23px Arial;box-shadow:inset 1px 1px 2px #fff8}.xp-controls i:last-child{background:linear-gradient(#f8ac8b,#d63b17)}
+.xp-brand{display:flex!important;align-items:center;gap:10px;margin-left:auto;color:#5a9f12;font:40px Arial;letter-spacing:-2px}.xp-brand>span{line-height:.85}.xp-brand>span>span{font-weight:bold}.xp-brand small{display:block;font:bold 10px Arial;letter-spacing:4px;text-align:right;margin-top:9px;color:#4e6a2d}.xp-mark{display:grid;place-items:center;border-radius:10px;width:47px;height:47px;box-shadow:inset 1px 2px 3px #efffbf,inset -1px -2px 2px #438d13;background:linear-gradient(135deg,#dbff49,#81ce0d 55%,#57a008);color:#fff;font:bold 35px Arial;text-shadow:1px 1px #4e9c0c;letter-spacing:0}
+.xp-menu{height:34px;padding:8px 12px;background:#f0efdf;border-bottom:1px solid #aaa895;color:#20251a;font:18px Arial;white-space:nowrap}
+.xp-toolbar{display:flex;align-items:center;gap:28px;padding:10px 20px;height:82px;background:#eeeddb;border-bottom:2px solid #aaa895;font:23px Arial;color:#293021}.xp-toolbar>span{display:flex;align-items:center;gap:9px}.xp-toolbar>span>i{font-style:normal;display:grid;place-items:center;font:36px Arial;color:#3472a0;text-shadow:1px 1px white}
+
+.event-card{border:2px solid #0755c7;border-radius:7px 7px 0 0;overflow:hidden;background:#eeeddb}.event-titlebar{background:linear-gradient(#52a4ff 0%,#1677ed 10%,#0058dd 48%,#0866e9 85%,#004cc5 100%);color:white;border-bottom:1px solid #004dbd;min-height:35px}.event-title{color:white;text-shadow:1px 1px #124c98;letter-spacing:0}.tb-note{color:#c6ff38}.event-titlebar .tb-close{background:linear-gradient(#f8ac8b,#d63b17);color:white;border:1px solid white;border-radius:3px}.card-frame{background:#eeeddb}.event-body{background:#fffef5}.event-type{color:#577f19;letter-spacing:1px}.mini-progress-fill,.swarm-fill{background:linear-gradient(#e2ff82,#a4dc26 48%,#70b914 50%,#a8df38)}.swarm-row:nth-child(even){background:#edf3ff}.swarm-row:nth-child(odd){background:#fff}.swarm-status{background:#eeeddb}
+
+
+.event-titlebar .tb-btn{width:23px;height:23px;border:1px solid white;border-radius:3px;background:linear-gradient(#78b4fa,#1c65cf);color:white;box-shadow:inset 1px 1px #ffffff88}.event-titlebar .tb-btn:last-child{background:linear-gradient(#f5a98e,#d2421e)}.event-titlebar .tb-btn:last-child .tb-stop{width:auto;height:auto;background:none}.event-titlebar .tb-btn:last-child .tb-stop:after{content:'×';font:bold 20px Arial;color:white}
+
+
+.event-titlebar .tb-btn:last-child .tb-stop{border:0;box-shadow:none;display:grid;place-items:center;line-height:1}.tb-glyph{color:white;font-size:16px}.event-card,.card-frame,.swarm-status{background:var(--card-bg)}.event-body{background:var(--field-bg)}.event-title{color:var(--title-fg)}.mini-progress-fill,.swarm-fill{background:linear-gradient(var(--progress-green-light),var(--progress-green) 48%,var(--progress-green-dark) 50%,var(--progress-green))}
+
+@media(prefers-reduced-motion:reduce){.chat-anim{opacity:1!important;transform:none!important}}
+/* Owner-requested branding; hidden until customized. */
+.mp3-custom-logo{display:block;width:100%;height:100%;object-fit:contain}
+.gf-title-icon .mp3-custom-logo{width:calc(13px * var(--tb));height:calc(13px * var(--tb))}
+.mp3-custom-brand{display:flex;align-items:center;gap:8px;min-width:0;padding:6px 12px;background:var(--panel-bg,#eeeddb);color:var(--text-color,#315908);font:bold 14px Arial,sans-serif;border-bottom:1px solid #b5ba9e}
+.mp3-custom-brand .mp3-custom-logo{width:28px;height:28px;flex:0 0 28px}
+.mp3-custom-brand>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.xp-brand>span{max-width:350px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xp-app-title>b,.xp-chat-title>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.xp-chat-tools>b{max-width:65%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xp-chat-tools>b>small{flex-shrink:0}.xp-sidebar section p,.xp-sidebar section h3{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.library-row>div,.library-row>em,.library-row>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+</style><style>html[data-paused=true] *,html[data-paused=true] *::before,html[data-paused=true] *::after{animation-play-state:paused!important}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.001ms!important;animation-iteration-count:1!important;transition-duration:0.001ms!important}}</style><script>
+(() => {
+  const nativeSet=window.setTimeout.bind(window),nativeClear=window.clearTimeout.bind(window);
+  const timers=new Map();let serial=0,paused=false;
+  const realNow=performance.now.bind(performance),realDate=Date.now.bind(Date);let pausedAt=0,pausedTime=0;
+  const offset=()=>pausedTime+(paused?realNow()-pausedAt:0);
+  Date.now=()=>realDate()-offset();
+  Object.defineProperty(performance,'now',{value:()=>realNow()-offset()});
+  function schedule(timer){timer.due=performance.now()+timer.remaining;timer.native=nativeSet(()=>{
+    if(!timers.has(timer.id))return;
+    if(!timer.interval)timers.delete(timer.id);
+    try{if(typeof timer.fn==='function')timer.fn(...timer.args);}finally{
+      if(timer.interval&&timers.has(timer.id)){timer.remaining=timer.delay;if(!paused)schedule(timer);}
+    }
+  },timer.remaining);}
+  function add(fn,delay,args,interval){const timer={id:++serial,fn,delay:Math.max(1,Number(delay)||0),remaining:Math.max(1,Number(delay)||0),args,interval};timers.set(timer.id,timer);if(!paused)schedule(timer);return timer.id;}
+  window.setTimeout=(fn,delay,...args)=>add(fn,delay,args,false);
+  window.setInterval=(fn,delay,...args)=>add(fn,delay,args,true);
+  window.clearTimeout=window.clearInterval=id=>{const timer=timers.get(id);if(timer){nativeClear(timer.native);timers.delete(id);}};
+  window.__senergyClock={
+    later:nativeSet,cancel:nativeClear,
+    clearPending(){timers.forEach(timer=>nativeClear(timer.native));timers.clear();},
+    pause(){if(paused)return;pausedAt=realNow();paused=true;timers.forEach(timer=>{nativeClear(timer.native);timer.remaining=Math.max(1,timer.due-performance.now());});document.documentElement.dataset.paused='true';document.getAnimations().forEach(a=>a.pause());},
+    resume(){if(!paused)return;pausedTime+=realNow()-pausedAt;paused=false;document.documentElement.dataset.paused='false';timers.forEach(schedule);document.getAnimations().forEach(a=>a.play());}
+  };
+  // Offline harness: account APIs and font loaders never contact a service.
+  window.WebFont={load(){}};
+  window.fetch=async()=>({ok:true,status:200,json:async()=>({}),text:async()=>''});
+  window.SE_API={store:{get:async()=>null,set:async()=>null}};
+})();</script></head><body>
+
+<!-- ALERT STAGE: P2P transfer popups / incoming-swarm windows are built entirely in js.txt (buildEventCard). -->
+<div class="alert-stage"></div>
+<script>// ============================================================
+// RETRO MP3 — ALERT POPUPS (StreamElements) — js.txt
+// Kit: retro-mp3 · hero: sku-legacy-16-retro-mp3 · Phase 0
+//
+// One SE widget covering ALL alert events (follow / sub / tip /
+// cheer / raid / host), themed as P2P download-client TRANSFER
+// POPUPS: a small putty-chrome queue window slides in like a
+// transfer-complete dialog — bold Tahoma title, body line, a mini
+// green progress bar that FILLS ON ENTRY, and per-event KB/sec
+// flavor stats. Big events (raids, 5+ gift bombs) render as a
+// taller INCOMING SWARM window with stacked transfer rows and a
+// Downloads/Uploads status footer.
+//
+// Event vocabulary (family voice):
+//   follow → download   "download started: {name}.mp3"
+//   sub    → premium    "{name} went premium · unlimited bandwidth"
+//                       resub months = "{N} months seeding"
+//   gifts  → sharing    "{name} is sharing {count} files with the channel"
+//   tip    → transfer   "transfer complete: {amount} from {name}" (bar → 100%)
+//   cheer  → bitrate    "{name} boosted the bitrate +{amount} kbps"
+//   raid   → swarm      "{count} new peers connected · incoming swarm"
+//   host   → connection "incoming connection: {name}"
+//
+// IP guardrails: evokes the early-2000s P2P/MP3 era WITHOUT
+// trademarks — no lime/limewire logo, no cat/llama mascots, no
+// real client names or skins, no sampled sounds. All icons are
+// original inline SVG; all chimes are original WebAudio synth.
+//
+// Contract (enforced by tools/se_alert_check.py + release_check.py):
+//   - Route all *-latest listeners through describeEvent()/buildEventCard()
+//   - Keep class names .event-row / .event-card / .event-icon / .event-text
+//     and the --event-accent CSS hook
+//   - Keep the 🔔 | Events field names (alertsEnabled, show*, *Color)
+//
+// Design rules baked in (competitor gaps — keep them):
+//   - Bounded queue (maxQueue) — surges drop the OLDEST alerts, never block
+//   - One card at a time, holdSeconds + gapSeconds pacing
+//   - No remote dependencies; sound is WebAudio-synthesized by default
+//   - prefers-reduced-motion collapses animation to fade (bars skip the fill)
+//   - Every timer is cleared; every node is removed after exit
+// ============================================================
+
+// === Helpers ===
+
+function escapeHtml(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function tierLabel(tier) {
+  var map = { '1000': '1', '2000': '2', '3000': '3', 'prime': 'Prime' };
+  return map[tier] || '1';
+}
+
+function formatAmount(data) {
+  if (data.formattedAmount) return data.formattedAmount;
+  var amt = (data.amount != null) ? data.amount : '';
+  var cur = data.currency || '';
+  if (cur) return amt + ' ' + cur;
+  return '$' + amt;
+}
+
+function randomInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+// Fake MP3 sizes for the flavor stats line — same list the hero queue uses.
+var FAKE_SIZES = [
+  '2.9 MB', '3.1 MB', '3.4 MB', '3.7 MB',
+  '4.0 MB', '4.3 MB', '4.8 MB', '5.1 MB'
+];
+
+function pickRandomSize() {
+  return FAKE_SIZES[randomInt(0, FAKE_SIZES.length - 1)];
+}
+
+// Viewer name → transfer filename (hero convention: "{name}.mp3").
+function mp3Name(name) {
+  var cleaned = String(name || 'user').replace(/\.mp3$/i, '').trim();
+  return (cleaned || 'user') + '.mp3';
+}
+
+// Popup title: buyer-editable field with a family-voice fallback.
+function popupTitle(key, fallback) {
+  var v = seFields[key];
+  if (v == null || String(v).replace(/\s+/g, '') === '') return fallback;
+  return escapeHtml(v);
+}
+
+// === Field Store ===
+// CSS-only fields (position, scale, chrome colors, progress greens) are
+// handled by SE's {token} substitution in css.txt — only JS-branching
+// fields live here.
+
+var seFields = {
+  anim:          'slideup',
+  holdSeconds:   6,
+  gapSeconds:    1,
+  maxQueue:      12,
+  fontName:      'Tahoma',
+  // P2P style
+  swarmBig:      'on',        // taller swarm window for raids + 5+ gift bombs
+  statsLine:     'on',        // "3.7 MB | 42% | 224 KB/sec" flavor row
+  followTitle:   'Download Started',
+  subTitle:      'Premium Member',
+  tipTitle:      'Transfer Complete',
+  cheerTitle:    'Bitrate Boost',
+  raidTitle:     'Incoming Swarm',
+  hostTitle:     'Incoming Connection',
+  // Events (REQUIRED — keep these wired)
+  alertsEnabled: 'on',
+  showFollows:   'on',
+  showSubs:      'on',
+  showTips:      'on',
+  showCheers:    'on',
+  showRaids:     'on',
+  showHosts:     'off',
+  minCheer:      0,
+  minRaid:       0,
+  followColor:   '#48A91C',
+  subColor:      '#B8860B',
+  tipColor:      '#2F8B10',
+  cheerColor:    '#D97E29',
+  raidColor:     '#C24B41',
+  // Sound
+  soundEnabled:  'on',
+  soundVolume:   0.6,
+  followSoundUrl: '',
+  subSoundUrl:    '',
+  tipSoundUrl:    '',
+  cheerSoundUrl:  '',
+  raidSoundUrl:   ''
+};
+
+// === Sound (WebAudio synth by default, optional uploaded sound per event) ===
+// P2P-era voicings, all ORIGINAL compositions — soft two-tone "blip-bloom"
+// for follows, rising triad for subs (going premium), bright cash-register
+// double-blips for tips/cheers, long upward modem-ish sweep for raids.
+// NO real modem samples, NO client sounds — synth only, no files shipped.
+
+var audioCtx = null;
+
+function getAudioCtx() {
+  if (!audioCtx) {
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx) audioCtx = new Ctx();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(function() {});
+  }
+  return audioCtx;
+}
+
+// Each pattern: { wave, gain, steps: [[freqHz, startOffsetSec, durationSec, sweepToHz?], ...] }
+// A 4th step value sweeps the oscillator frequency across the step duration.
+var CHIME_PATTERNS = {
+  follow: { wave: 'sine',     gain: 1.0,  steps: [[622, 0, 0.10], [932, 0.12, 0.42]] },                            // soft two-tone blip-bloom (download started)
+  sub:    { wave: 'triangle', gain: 1.0,  steps: [[523, 0, 0.15], [659, 0.16, 0.15], [784, 0.32, 0.38]] },         // rising triad (went premium)
+  tip:    { wave: 'square',   gain: 0.6,  steps: [[1245, 0, 0.05], [1245, 0.08, 0.05], [1865, 0.16, 0.22]] },      // cash-register double-blip + ring (transfer complete)
+  cheer:  { wave: 'square',   gain: 0.55, steps: [[1568, 0, 0.05], [1568, 0.07, 0.05], [2093, 0.14, 0.16]] },      // bright double-blip (bitrate boost)
+  raid:   { wave: 'sawtooth', gain: 0.5,  steps: [[311, 0, 0.80, 1661], [1661, 0.82, 0.18], [1245, 1.02, 0.24]] }  // long upward modem-ish sweep + warble (swarm)
+};
+
+function playChime(kind) {
+  var ctx = getAudioCtx();
+  if (!ctx) return;
+  var pattern = CHIME_PATTERNS[kind] || CHIME_PATTERNS.follow;
+  var vol = Math.max(0, Math.min(1, Number(seFields.soundVolume) || 0));
+  if (vol === 0) return;
+
+  function schedule() {
+    var now = ctx.currentTime + 0.02;
+    var peak = vol * 0.26 * (pattern.gain || 1);
+    pattern.steps.forEach(function(step) {
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = pattern.wave || 'sine';
+      osc.frequency.setValueAtTime(step[0], now + step[1]);
+      if (step[3]) {
+        osc.frequency.exponentialRampToValueAtTime(step[3], now + step[1] + step[2]);
+      }
+      gain.gain.setValueAtTime(0.0001, now + step[1]);
+      gain.gain.exponentialRampToValueAtTime(peak, now + step[1] + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + step[1] + step[2]);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + step[1]);
+      osc.stop(now + step[1] + step[2] + 0.05);
+    });
+  }
+
+  // OBS cold-start / just-unlocked contexts: wait for the context to actually
+  // run before scheduling, otherwise the whole pattern lands in the past and
+  // plays as silence. If no gesture has unlocked the context yet (SE editor),
+  // resume() never resolves and the chime is skipped - visuals are unaffected.
+  if (ctx.state === 'running') { schedule(); return; }
+  ctx.resume().then(schedule).catch(function() {});
+}
+
+function playAlertSound(soundKey) {
+  if (seFields.soundEnabled !== 'on') return;
+  var customUrl = seFields[soundKey + 'SoundUrl'];
+  if (customUrl) {
+    try {
+      var audio = new Audio(customUrl);
+      audio.volume = Math.max(0, Math.min(1, Number(seFields.soundVolume) || 0));
+      audio.play().catch(function() {});
+      return;
+    } catch (e) { /* fall through to synth */ }
+  }
+  playChime(soundKey);
+}
+
+// One-time gesture unlock for browser autoplay policies. The SE editor keeps
+// the widget iframe's AudioContext suspended until the iframe itself receives
+// a gesture, so Emulate previews can be silent - OBS browser sources allow
+// autoplay, so chimes play live without any interaction.
+function unlockAudio() {
+  var ctx = getAudioCtx();
+  if (ctx && ctx.state === 'suspended') ctx.resume().catch(function() {});
+}
+window.addEventListener('pointerdown', unlockAudio);
+window.addEventListener('keydown', unlockAudio);
+
+// === Original pixel icons (inline SVG — no image assets, no client artwork) ===
+// Icons tint through currentColor, which .event-icon binds to --event-accent.
+
+var ICONS = {
+  // beamed double music note — the family's file icon (download started)
+  note: '<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+        '<rect x="5" y="2" width="8" height="2" fill="currentColor"/>' +
+        '<rect x="5" y="2" width="2" height="9" fill="currentColor"/>' +
+        '<rect x="11" y="2" width="2" height="8" fill="currentColor"/>' +
+        '<circle cx="4.8" cy="12" r="2.4" fill="currentColor"/>' +
+        '<circle cx="10.8" cy="11" r="2.4" fill="currentColor"/></svg>',
+  // pixel star — premium membership (unlimited bandwidth)
+  star: '<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+        '<path d="M8 1l2.1 4.4 4.9.7-3.6 3.4.9 4.8L8 12l-4.3 2.3.9-4.8L1 6.1l4.9-.7z" ' +
+        'fill="currentColor" stroke="rgba(0,0,0,0.25)" stroke-width="0.8" stroke-linejoin="round"/>' +
+        '<path d="M8 3.2l1.4 3 3.3.5-2.4 2.3" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="0.9"/></svg>',
+  // circled check — transfer complete
+  check: '<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+        '<circle cx="8" cy="8" r="7" fill="currentColor"/>' +
+        '<circle cx="8" cy="8" r="6.5" fill="none" stroke="rgba(0,0,0,0.25)" stroke-width="1"/>' +
+        '<ellipse cx="8" cy="4.6" rx="4.2" ry="2.1" fill="rgba(255,255,255,0.32)"/>' +
+        '<path d="M4.4 8.4l2.5 2.7 4.8-5.8" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="square"/></svg>',
+  // rising signal bars + up arrow — bitrate boost
+  boost: '<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" aria-hidden="true">' +
+        '<rect x="1" y="11" width="2" height="4" fill="currentColor"/>' +
+        '<rect x="4" y="9" width="2" height="6" fill="currentColor"/>' +
+        '<rect x="7" y="6" width="2" height="9" fill="currentColor"/>' +
+        '<rect x="10" y="3" width="2" height="12" fill="currentColor" opacity="0.5"/>' +
+        '<path d="M13.5 1l2.5 3.5h-1.5V9h-2V4.5H11z" fill="currentColor" shape-rendering="auto"/></svg>',
+  // three networked peers — incoming swarm
+  swarm: '<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" aria-hidden="true">' +
+        '<path d="M3.5 5v3h9V5M8 8v3" fill="none" stroke="currentColor" stroke-width="1.4" shape-rendering="auto"/>' +
+        '<rect x="1" y="1" width="5" height="4" fill="currentColor"/>' +
+        '<rect x="2" y="2" width="3" height="2" fill="rgba(255,255,255,0.55)"/>' +
+        '<rect x="10" y="1" width="5" height="4" fill="currentColor"/>' +
+        '<rect x="11" y="2" width="3" height="2" fill="rgba(255,255,255,0.55)"/>' +
+        '<rect x="5.5" y="11" width="5" height="4" fill="currentColor"/>' +
+        '<rect x="6.5" y="12" width="3" height="2" fill="rgba(255,255,255,0.55)"/></svg>',
+  // node with incoming arrow — incoming connection (host)
+  plug: '<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" aria-hidden="true">' +
+        '<rect x="8" y="3" width="7" height="9" fill="currentColor"/>' +
+        '<rect x="9.5" y="4.5" width="4" height="4" fill="rgba(255,255,255,0.55)"/>' +
+        '<rect x="10" y="12" width="3" height="1.5" fill="currentColor"/>' +
+        '<rect x="0" y="6.5" width="4" height="2" fill="currentColor"/>' +
+        '<path d="M4 4.5l3 3-3 3z" fill="currentColor" shape-rendering="auto"/></svg>'
+};
+
+// === Event Description ===
+// Returns { accent, icon, title, text, soundKey, surface, percent, fillClass,
+//           sizeText, speedText, swarm } or null to skip. All wording is P2P
+// download-client grammar — the family voice. surface: 'popup' (default) or
+// 'swarm' (taller stacked-transfers window for raids / 5+ gift bombs).
+
+function describeEvent(listener, data) {
+  data = data || {};
+  var name = escapeHtml(data.displayName || data.name || data.from || data.username || 'a new peer');
+  var sender = escapeHtml(data.sender || '');
+  var bigSwarm = (seFields.swarmBig !== 'off');
+
+  switch (listener) {
+    case 'follower-latest':
+      if (seFields.showFollows === 'off') return null;
+      return { accent: seFields.followColor, icon: ICONS.note,
+               title: popupTitle('followTitle', 'Download Started'),
+               text: 'download started: <b>' + mp3Name(name) + '</b>',
+               soundKey: 'follow', surface: 'popup',
+               percent: randomInt(12, 46), sizeText: pickRandomSize(),
+               speedText: randomInt(96, 288) + ' KB/sec' };
+
+    case 'subscriber-latest': {
+      if (seFields.showSubs === 'off') return null;
+      var amount = Number(data.amount) || 1;
+      var tier = tierLabel(data.tier);
+      if (data.bulkGifted && amount > 1) {
+        return { accent: seFields.subColor, icon: ICONS.star,
+                 title: popupTitle('raidTitle', 'Incoming Swarm'),
+                 text: '<b>' + (sender || name) + '</b> is sharing <span class="event-detail">' + amount + ' files</span> with the channel',
+                 soundKey: 'sub',
+                 surface: (bigSwarm && amount >= 5) ? 'swarm' : 'popup',
+                 percent: randomInt(55, 85), sizeText: amount + ' files',
+                 speedText: '999+ KB/sec',
+                 swarm: { count: amount, rowPrefix: 'shared_file',
+                          uploads: Math.min(amount, randomInt(2, 6)),
+                          speed: Math.min(9999, 256 + amount * 48) } };
+      }
+      if (data.gifted) {
+        return { accent: seFields.subColor, icon: ICONS.star,
+                 title: popupTitle('subTitle', 'Premium Member'),
+                 text: '<b>' + (sender || 'a peer') + '</b> sent <b>' + name + '</b> premium · unlimited bandwidth',
+                 soundKey: 'sub', surface: 'popup',
+                 percent: randomInt(55, 90), sizeText: pickRandomSize(),
+                 speedText: '999+ KB/sec' };
+      }
+      if (amount > 1) {
+        return { accent: seFields.subColor, icon: ICONS.star,
+                 title: popupTitle('subTitle', 'Premium Member'),
+                 text: '<b>' + name + '</b> went premium · <span class="event-detail">' + amount + ' months seeding · Tier ' + tier + '</span>',
+                 soundKey: 'sub', surface: 'popup',
+                 percent: randomInt(60, 95), sizeText: pickRandomSize(),
+                 speedText: '999+ KB/sec' };
+      }
+      return { accent: seFields.subColor, icon: ICONS.star,
+               title: popupTitle('subTitle', 'Premium Member'),
+               text: '<b>' + name + '</b> went premium · unlimited bandwidth <span class="event-detail">(Tier ' + tier + ')</span>',
+               soundKey: 'sub', surface: 'popup',
+               percent: randomInt(55, 90), sizeText: pickRandomSize(),
+               speedText: '999+ KB/sec' };
+    }
+
+    case 'tip-latest':
+      if (seFields.showTips === 'off') return null;
+      return { accent: seFields.tipColor, icon: ICONS.check,
+               title: popupTitle('tipTitle', 'Transfer Complete'),
+               text: 'transfer complete: <span class="event-detail">' + escapeHtml(formatAmount(data)) + '</span> from <b>' + name + '</b>',
+               soundKey: 'tip', surface: 'popup',
+               percent: 100, fillClass: 'fill-jump',
+               sizeText: escapeHtml(formatAmount(data)), speedText: 'complete' };
+
+    case 'cheer-latest': {
+      if (seFields.showCheers === 'off') return null;
+      var bits = Number(data.amount) || 0;
+      if (bits < (parseInt(seFields.minCheer, 10) || 0)) return null;
+      return { accent: seFields.cheerColor, icon: ICONS.boost,
+               title: popupTitle('cheerTitle', 'Bitrate Boost'),
+               text: '<b>' + name + '</b> boosted the bitrate <span class="event-detail">+' + bits + ' kbps</span>',
+               soundKey: 'cheer', surface: 'popup',
+               percent: randomInt(45, 85), sizeText: pickRandomSize(),
+               speedText: '+' + bits + ' kbps' };
+    }
+
+    case 'raid-latest': {
+      if (seFields.showRaids === 'off') return null;
+      var raiders = Number(data.amount || data.raiders) || 0;
+      if (raiders < (parseInt(seFields.minRaid, 10) || 0)) return null;
+      return { accent: seFields.raidColor, icon: ICONS.swarm,
+               title: popupTitle('raidTitle', 'Incoming Swarm'),
+               text: '<span class="event-detail">' + raiders + '</span> new peers connected · incoming swarm from <b>' + name + '</b>',
+               soundKey: 'raid',
+               surface: bigSwarm ? 'swarm' : 'popup',
+               percent: randomInt(25, 65), sizeText: raiders + ' peers',
+               speedText: Math.min(9999, 256 + raiders * 32) + ' KB/sec',
+               swarm: { count: raiders, rowPrefix: 'peer',
+                        uploads: randomInt(1, 4),
+                        speed: Math.min(9999, 256 + raiders * 32) } };
+    }
+
+    case 'host-latest': {
+      if (seFields.showHosts === 'off') return null;
+      var viewers = Number(data.amount || data.viewers) || 0;
+      return { accent: seFields.raidColor, icon: ICONS.plug,
+               title: popupTitle('hostTitle', 'Incoming Connection'),
+               text: 'incoming connection: <b>' + name + '</b> <span class="event-detail">(' + viewers + ' viewers)</span>',
+               soundKey: 'raid', surface: 'popup',
+               percent: randomInt(8, 30), sizeText: pickRandomSize(),
+               speedText: randomInt(64, 160) + ' KB/sec' };
+    }
+
+    default:
+      return null;
+  }
+}
+
+// === Card Builder ===
+// Builds the P2P surface: a putty transfer POPUP (header-gradient titlebar
+// with tinted music note + putty min button + red stop square, inset body
+// panel, entry-filling green progress bar, KB/sec stats line) or a taller
+// SWARM window (stacked transfer rows with staggered fills + a Downloads/
+// Uploads status footer) for big events. Keeps .event-row / .event-card /
+// .event-icon / .event-text and --event-accent.
+
+function buildEventCard(listener, data) {
+  var info = describeEvent(listener, data);
+  if (!info) return null;
+
+  var row = document.createElement('div');
+  row.className = 'event-row';
+  row.setAttribute('data-event', listener);
+
+  var titlebar = [
+    '<div class="event-titlebar">',
+      '<span class="tb-note" aria-hidden="true">' + ICONS.note + '</span>',
+      '<span class="event-title">' + info.title + '</span>',
+      '<span class="tb-btn" aria-hidden="true"><span class="tb-glyph">&ndash;</span></span>',
+      '<span class="tb-btn" aria-hidden="true"><span class="tb-stop"></span></span>',
+    '</div>'
+  ].join('');
+
+  var statsHtml = '';
+  if (seFields.statsLine !== 'off') {
+    statsHtml = [
+      '<span class="event-stats">',
+        '<span class="stat-size">' + info.sizeText + '</span>',
+        '<span class="stat-sep">|</span>',
+        '<span class="stat-pct">' + info.percent + '%</span>',
+        '<span class="stat-sep">|</span>',
+        '<span class="stat-speed">' + info.speedText + '</span>',
+      '</span>'
+    ].join('');
+  }
+
+  if (info.surface === 'swarm' && info.swarm) {
+    var rows = '';
+    var rowCount = Math.min(4, Math.max(1, info.swarm.count));
+    for (var i = 0; i < rowCount; i++) {
+      var pct = randomInt(15, 95);
+      rows += [
+        '<div class="swarm-row">',
+          '<span class="row-note" aria-hidden="true">' + ICONS.note + '</span>',
+          '<span class="swarm-name">' + info.swarm.rowPrefix + '_0' + (i + 1) + '.mp3</span>',
+          '<span class="swarm-bar"><span class="swarm-fill" style="--fill-pct: ' + pct + '%; animation-delay: ' + (i * 0.12) + 's"></span></span>',
+          '<span class="swarm-pct">' + pct + '%</span>',
+        '</div>'
+      ].join('');
+    }
+    row.innerHTML = [
+      '<div class="event-card is-swarm anim-' + seFields.anim + '" style="--event-accent: ' + info.accent + '">',
+        titlebar,
+        '<div class="card-frame">',
+          '<div class="event-body inset-panel">',
+            '<span class="event-icon">' + info.icon + '</span>',
+            '<span class="popup-lines">',
+              '<span class="event-type">' + ({'follower-latest':'NEW FOLLOWER','subscriber-latest':'SUBSCRIPTION','tip-latest':'TIP RECEIVED','cheer-latest':'BITS RECEIVED','raid-latest':'RAID ARRIVING','host-latest':'HOST'}[listener] || 'STREAM EVENT') + '</span><span class="event-text">' + info.text + '</span>',
+            '</span>',
+          '</div>',
+          '<div class="swarm-rows inset-panel">' + rows + '</div>',
+        '</div>',
+        '<div class="swarm-status">',
+          '<span>Downloads: <b>' + info.swarm.count + '</b></span>',
+          '<span class="stat-sep">|</span>',
+          '<span>Uploads: ' + info.swarm.uploads + '</span>',
+          '<span class="stat-sep">|</span>',
+          '<span class="stat-speed">' + info.swarm.speed + ' KB/sec</span>',
+          '<span class="status-arrow up" aria-hidden="true"></span>',
+          '<span class="status-arrow down" aria-hidden="true"></span>',
+        '</div>',
+      '</div>'
+    ].join('');
+  } else {
+    row.innerHTML = [
+      '<div class="event-card is-popup anim-' + seFields.anim + '" style="--event-accent: ' + info.accent + '">',
+        titlebar,
+        '<div class="card-frame">',
+          '<div class="event-body inset-panel">',
+            '<span class="event-icon">' + info.icon + '</span>',
+            '<span class="popup-lines">',
+              '<span class="event-type">' + ({'follower-latest':'NEW FOLLOWER','subscriber-latest':'SUBSCRIPTION','tip-latest':'TIP RECEIVED','cheer-latest':'BITS RECEIVED','raid-latest':'RAID ARRIVING','host-latest':'HOST'}[listener] || 'STREAM EVENT') + '</span><span class="event-text">' + info.text + '</span>',
+              '<span class="mini-progress"><span class="mini-progress-fill' + (info.fillClass ? ' ' + info.fillClass : '') + '" style="--fill-pct: ' + info.percent + '%"></span></span>',
+              statsHtml,
+            '</span>',
+          '</div>',
+        '</div>',
+      '</div>'
+    ].join('');
+  }
+
+  row._soundKey = info.soundKey;
+  return row;
+}
+
+// === Duplicate-Event Guard ===
+// The SE editor emulator (and occasionally the live socket) can deliver the
+// same event through more than one dispatch, which made single alerts play
+// twice back-to-back. Remember recent event keys and skip repeats inside the
+// window. Bounded and pruned - no unbounded growth on long streams.
+var recentEvents = [];
+var DEDUP_MS = 4000;
+
+function isDuplicateEvent(listener, data) {
+  data = data || {};
+  var id = data.activityId || data._id || data.id || '';
+  var key = listener + '|' + (id || ((data.displayName || data.name || '') + '|' + (data.amount || '') + '|' + (data.tier || '')));
+  var now = Date.now();
+  while (recentEvents.length && now - recentEvents[0].t > DEDUP_MS) recentEvents.shift();
+  for (var i = 0; i < recentEvents.length; i++) {
+    if (recentEvents[i].k === key) return true;
+  }
+  recentEvents.push({ k: key, t: now });
+  if (recentEvents.length > 40) recentEvents.shift();
+  return false;
+}
+
+// === Bounded Alert Queue ===
+// One card on screen at a time. Surges drop the OLDEST queued alerts so the
+// stream always shows recent activity and never builds an unbounded backlog.
+
+var alertQueue = [];
+var isShowing = false;
+var EXIT_MS = 400;
+
+function enqueueAlert(listener, data) {
+  if (seFields.alertsEnabled === 'off') return;
+  if (listener === 'subscriber-latest' && data && (data.isCommunityGift || data.playedAsCommunityGift) && !data.bulkGifted) return;
+  // Cheap pre-check so disabled/filtered events never occupy queue slots.
+  if (!describeEvent(listener, data)) return;
+  if (isDuplicateEvent(listener, data)) return;
+  alertQueue.push({ listener: listener, data: data });
+  var max = Math.max(1, parseInt(seFields.maxQueue, 10) || 12);
+  while (alertQueue.length > max) alertQueue.shift();
+  processAlertQueue();
+}
+
+function processAlertQueue() {
+  if (isShowing || alertQueue.length === 0) return;
+  var item = alertQueue.shift();
+  var row = buildEventCard(item.listener, item.data);
+  if (!row) { processAlertQueue(); return; }
+
+  var stage = document.querySelector('.alert-stage');
+  if (!stage) return;
+
+  isShowing = true;
+  stage.appendChild(row);
+  fitAlert();
+  playAlertSound(row._soundKey);
+
+  var holdMs = Math.max(1, Number(seFields.holdSeconds) || 6) * 1000;
+  var gapMs = Math.max(0, Number(seFields.gapSeconds) || 0) * 1000;
+
+  alertLater(function() {
+    row.classList.add('removing');
+    alertLater(function() {
+      if (row.parentNode) row.parentNode.removeChild(row);
+      alertLater(function() {
+        isShowing = false;
+        processAlertQueue();
+      }, gapMs);
+    }, EXIT_MS);
+  }, holdMs);
+}
+
+// === Test hook (used by tools/alert_preview.py and manual debugging) ===
+
+window.__senergyTestFire = function(listener, data) {
+  enqueueAlert(listener, data || { name: 'TestBuddy', amount: 5, tier: '1000' });
+};
+
+// === onWidgetLoad ===
+
+// Era-correct system fonts skip the Google Fonts loader entirely.
+var SYSTEM_FONTS = ['tahoma', 'verdana', 'trebuchet ms', 'arial', 'segoe ui', 'ms sans serif'];
+
+window.addEventListener('onWidgetLoad', function(obj) {
+  var f = (obj.detail && obj.detail.fieldData) || {};
+
+  Object.keys(seFields).forEach(function(key) {
+    if (f[key] !== undefined) seFields[key] = f[key];
+  });
+
+  // Font loading — default Tahoma is a system font, so no webfont request.
+  if (seFields.fontName) {
+    if (SYSTEM_FONTS.indexOf(String(seFields.fontName).toLowerCase()) !== -1) {
+      document.documentElement.classList.add('wf-active');
+    } else if (typeof WebFont !== 'undefined') {
+      WebFont.load({
+        google: { families: [seFields.fontName + ':300,400,500,600,700,800,900'] },
+        active: function() { document.documentElement.classList.add('wf-active'); }
+      });
+    }
+  }
+
+  // Reduced motion → collapse entrance animation to fade
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    seFields.anim = 'fadein';
+  }
+});
+
+// === onEventReceived ===
+// Standalone alert widget: only *-latest listeners matter here.
+
+window.addEventListener('onEventReceived', function(obj) {
+  if (!obj.detail) return;
+  var listener = obj.detail.listener;
+  if (typeof listener === 'string' && listener.indexOf('latest') !== -1) {
+    enqueueAlert(listener, obj.detail.event);
+  }
+});
+
+
+// FieldData bridge: buyer edits update the rendered theme immediately.
+window.addEventListener('onWidgetLoad',function(e){var f=e.detail&&e.detail.fieldData||{},m={"uiScale": ["--ui-scale", ""], "fontSize": ["--font-size", "px"], "textColor": ["--text-color", ""], "cardBgColor": ["--card-bg", ""], "titleTextColor": ["--title-fg", ""], "fieldBgColor": ["--field-bg", ""], "progressGreenLight": ["--progress-green-light", ""], "progressGreen": ["--progress-green", ""], "progressGreenDark": ["--progress-green-dark", ""]};
+Object.keys(m).forEach(function(k){if(f[k]!==undefined)document.body.style.setProperty(m[k][0],String(f[k])+m[k][1]);});
+if(f.bgMode){var s=document.querySelector('.scene-stage');if(s)s.style.background=f.bgMode==='transparent'?'transparent':(f.bgColor||'#61766b');document.querySelectorAll('.desk-texture,.desk-glow,.desk-dim').forEach(function(x){x.style.display=f.bgMode==='transparent'?'none':''});}
+});
+
+var alertTimers=[];
+function alertLater(fn,ms){var id=setTimeout(function(){alertTimers=alertTimers.filter(function(x){return x!==id});fn()},ms);alertTimers.push(id);return id;}
+function fitAlert(){var row=document.querySelector('.event-row');if(!row)return;var scale=Math.min(Number(window.mp3AlertScale)||1,(innerWidth-28)/row.offsetWidth,(innerHeight-28)/row.offsetHeight);row.style.transform='scale('+Math.max(.1,scale)+')';}
+window.addEventListener('resize',fitAlert);
+window.addEventListener('onWidgetLoad',function(e){alertTimers.forEach(clearTimeout);alertTimers=[];alertQueue=[];isShowing=false;recentEvents=[];document.querySelector('.alert-stage').textContent='';var f=e.detail&&e.detail.fieldData||{};window.mp3AlertScale=f.uiScale===undefined?1:Number(f.uiScale);var s=document.querySelector('.alert-stage');s.style.justifyContent=f.posH||'center';s.style.alignItems=f.posV||'center';});
+
+window.addEventListener('onWidgetLoad',function(e){var f=e.detail&&e.detail.fieldData||{};document.body.style.setProperty('--mp3-font',f.fontName||'Arial');});
+// MP3 kit branding. Empty fields preserve the approved default design.
+(function () {
+  'use strict';
+  var fields = {};
+  var original = new WeakMap();
+  function text(value, fallback) { return value === undefined ? fallback : String(value || ''); }
+  function imageUrl(value) {
+    var url = typeof value === 'string' ? value.trim() : '';
+    return /^https:\/\//i.test(url) || /^data:image\/(png|jpeg|webp|gif);base64,/i.test(url) ? url : '';
+  }
+  function remember(el) { if (el && !original.has(el)) original.set(el, el.innerHTML); }
+  function restore(el) { if (el && original.has(el)) el.innerHTML = original.get(el); }
+  function logo(el, url) {
+    if (!el) return;
+    remember(el); restore(el);
+    if (!url) return;
+    var img = document.createElement('img');
+    img.className = 'mp3-custom-logo'; img.alt = ''; img.src = url;
+    img.addEventListener('error', function () { restore(el); }, {once:true});
+    el.replaceChildren(img);
+  }
+  function set(selector, value) {
+    var el = document.querySelector(selector);
+    if (el && value !== undefined) el.textContent = String(value || '');
+  }
+  function brandRow(parent, before, name, url) {
+    if (!parent) return;
+    var old = parent.querySelector(':scope > .mp3-custom-brand'); if (old) old.remove();
+    if (!name && !url) return;
+    var row = document.createElement('div'); row.className = 'mp3-custom-brand';
+    if (url) { var img = document.createElement('img'); img.src = url; img.alt = ''; img.className = 'mp3-custom-logo'; img.onerror = function(){img.remove();if(!name)row.remove();}; row.appendChild(img); }
+    if (name) { var label = document.createElement('span'); label.textContent = name; label.title = name; row.appendChild(label); }
+    parent.insertBefore(row, before || null);
+  }
+  function apply(scope) {
+    var name = text(fields.brandName, '').trim(), url = imageUrl(fields.brandLogo);
+    if (scope) { var card = scope.querySelector('.event-card'); brandRow(card,card && card.querySelector('.card-frame'),name,url); return; }
+    var wordmark = document.querySelector('.xp-brand > span');
+    if (wordmark) { remember(wordmark); restore(wordmark); if(name){wordmark.textContent=name;wordmark.title=name;} }
+    logo(document.querySelector('.xp-brand > .xp-mark'),url);
+    var sceneTitle = document.querySelector('.xp-app-title > b');
+    if (sceneTitle) { remember(sceneTitle);restore(sceneTitle);if(name)sceneTitle.textContent=name+' · Shared sessions'; }
+    var chatWordmark = document.querySelector('.xp-chat-tools > b');
+    if (chatWordmark) { remember(chatWordmark);restore(chatWordmark);if(name && chatWordmark.firstChild)chatWordmark.firstChild.textContent=name+' ';logo(chatWordmark.querySelector('small'),url); }
+    var chatTitle = document.querySelector('.xp-chat-title > b');
+    if (chatTitle) { remember(chatTitle);restore(chatTitle);if(name)chatTitle.textContent='♫　'+name+' · Chat'; }
+    var classic = document.querySelector('.queue-window');
+    if (classic && !chatTitle) brandRow(classic,classic.querySelector('.queue-header'),name,url);
+    var goal = document.querySelector('.goal-panel');brandRow(goal,goal && goal.querySelector('.goal-body'),name,url);
+    var frameTitle = document.querySelector('.gf-title');
+    if(frameTitle){remember(frameTitle);restore(frameTitle);if(fields.windowTitle!==undefined)frameTitle.textContent=String(fields.windowTitle);if(name)frameTitle.textContent=name+' · '+text(fields.windowTitle,'now_playing.mp3');}
+    logo(document.querySelector('.gf-title-icon'),url);
+    ['media','artist','album'].forEach(function(section,index){
+      var node=document.querySelectorAll('.xp-sidebar section')[index];if(!node)return;
+      if(fields[section+'Heading']!==undefined)node.querySelector('h3').textContent=String(fields[section+'Heading']);
+      node.querySelectorAll('p').forEach(function(row,i){var key=section+'Row'+(i+1);if(fields[key]!==undefined)row.textContent=String(fields[key]);});
+    });
+    set('.library-title',fields.sessionHeading);
+    ['Quality','Name','Status','Type','Bitrate'].forEach(function(label,i){var node=document.querySelectorAll('.library-tabs > *')[i];var key='sessionColumn'+(i+1);if(node && fields[key]!==undefined)node.textContent=String(fields[key]);});
+    document.querySelectorAll('.library > .library-row').forEach(function(row,i){
+      ['strong','div','em','span:nth-last-child(2)','span:last-child'].forEach(function(selector,j){var key='sessionRow'+(i+1)+['Rating','Name','Status','Type','Bitrate'][j];var el=row.querySelector(selector);if(el&&fields[key]!==undefined)el.textContent=String(fields[key]);});
+    });
+    set('.library-footer > span:first-child',fields.sessionFooterLeft);
+    set('.library-footer > span:last-child',fields.sessionFooterRight);
+  }
+  window.addEventListener('onWidgetLoad',function(e){fields=e.detail&&e.detail.fieldData||{};apply();});
+  // Alert cards are created on demand; decorate each card before it is shown.
+  if(typeof buildEventCard==='function'){
+    var buildOriginal=buildEventCard;
+    buildEventCard=function(){var card=buildOriginal.apply(this,arguments);if(card)apply(card);return card;};
+  }
+}());
+</script><script>
+(() => {
+  const fields={"alertsEnabled":"on","holdSeconds":4.2,"gapSeconds":0.5,"maxQueue":3,"anim":"slideup","posH":"center","posV":"center","uiScale":1,"swarmBig":"on","statsLine":"on","followTitle":"Download Started","subTitle":"Premium Member","tipTitle":"Transfer Complete","cheerTitle":"Bitrate Boost","raidTitle":"Incoming Swarm","hostTitle":"Incoming Connection","showFollows":"on","showSubs":"on","showTips":"on","showCheers":"on","showRaids":"on","showHosts":"off","minCheer":0,"minRaid":0,"followColor":"#347c19","subColor":"#805c08","tipColor":"#286f17","cheerColor":"#985013","raidColor":"#a03932","soundEnabled":"off","soundVolume":0.6,"followSoundUrl":"","subSoundUrl":"","tipSoundUrl":"","cheerSoundUrl":"","raidSoundUrl":"","textColor":"#2F2F2F","cardBgColor":"#eeeddb","titleTextColor":"#ffffff","fieldBgColor":"#fffef5","progressGreenLight":"#e2ff82","progressGreen":"#a4dc26","progressGreenDark":"#70b914","fontName":"","fontSize":18,"brandName":"","brandLogo":"","enable7tv":"off","enableBttv":"off","enableFfz":"off","pronouns":"off","autoFade":"off","showClock":"off","showSheen":"off"},part="alerts",clock=window.__senergyClock;
+  let playing=false,tick=null,settle=null,counter=0,chatIndex=0;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const lines=[['PixelPal','hey everyone!'],['CozyCrew','this layout feels so good'],['NightOwl','one more round?'],['ByteBuddy','one more is always the plan'],['RetroFan','just got here — hi chat!'],['PixelPal','welcome in, we saved you a seat'],['CozyCrew','that was such a close finish'],['NightOwl','I brought snacks for the whole chat'],['ByteBuddy','the corner camera is perfect here'],['RetroFan','ggs! ✨']];
+  function dispatch(listener,event){window.dispatchEvent(new CustomEvent('onEventReceived',{detail:{listener,event}}));}
+  function init(){
+    if(typeof window.loadFontsViaLink==='function')window.loadFontsViaLink=()=>{};
+    window.dispatchEvent(new CustomEvent('onWidgetLoad',{detail:{fieldData:fields,channel:{username:'senergy_demo',id:'local-demo',providerId:'local-demo'},session:{data:{'follower-total':{count:42},'subscriber-total':{count:42}}}}}));
+  }
+  function chat(){const [who,text]=lines[chatIndex++%lines.length];dispatch('message',{data:{displayName:who,nick:who,userId:'demo-'+who,msgId:'canvas-'+(++counter),text,sanitized:'',badges:[],emotes:[]}});}
+  function alert(){dispatch(counter%3===2?'subscriber-latest':'follower-latest',{name:lines[counter%lines.length][0],displayName:lines[counter%lines.length][0],activityId:'canvas-alert-'+(++counter),amount:1});}
+  function goal(){if(typeof window.goalCurrent==='number'&&window.goalCurrent>=50)init();dispatch('follower-latest',{name:lines[counter%lines.length][0],displayName:lines[counter%lines.length][0],activityId:'canvas-goal-'+(++counter)});}
+  function freeze(){
+    // Offscreen iframes can defer their first paint. Settle entry animations so
+    // a paused style picker never presents an apparently empty chat/window.
+    document.getAnimations().forEach(animation=>{const name=animation.animationName||'';if(name&&!/out|blink|cursor/i.test(name)&&Number.isFinite(animation.effect?.getComputedTiming().endTime)){try{animation.finish();}catch{}}});
+    clock.pause();
+  }
+  function pause(){playing=false;clock.cancel(tick);clock.cancel(settle);tick=null;freeze();}
+  function step(){if(part==='chat')chat();else if(part==='alerts')alert();else if(part==='goal')goal();}
+  function queue(){clock.cancel(tick);if(!playing)return;tick=clock.later(()=>{if(!playing)return;step();queue();},part==='alerts'?6800:part==='goal'?2600:2100);}
+  function play(){playing=true;clock.cancel(settle);clock.resume();queue();}
+  function one(action){clock.cancel(settle);clock.resume();if(action==='chat'&&part==='chat')chat();if(action==='alert'&&part==='alerts'){
+    // A paused seed card must not hold new test events behind its frozen timer.
+    clock.clearPending();if(typeof window.resetAlerts==='function')window.resetAlerts();else{window.alertQueue=[];window.isShowing=false;const stage=document.querySelector('.alert-stage');if(stage)stage.replaceChildren();}alert();
+  }if(action==='goal'&&part==='goal')goal();if(!playing)settle=clock.later(freeze,reduced.matches?80:650);}
+  window.addEventListener('message',event=>{
+    if(event.source!==parent||event.data?.type!=='senergy-demo')return;
+    const action=event.data.action;
+    if(action==='play')play();else if(action==='pause')pause();else if(action==='reset')location.reload();else if(['chat','alert','goal'].includes(action))one(action);
+  });
+  reduced.addEventListener('change',pause);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+  init();
+  if(part==='chat')for(let i=0;i<9;i++)chat();
+  else if(part==='alerts')alert();
+  settle=clock.later(()=>{if(!playing)freeze();document.documentElement.dataset.demoReady='true';parent.postMessage({type:'senergy-demo-ready'},'*');},650);
+})();
+</script></body></html>

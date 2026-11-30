@@ -1,0 +1,292 @@
+[
+  {
+    "category": "gameplay",
+    "variant": "classic",
+    "visible": [
+      "game",
+      "camera",
+      "chat",
+      "alerts",
+      "goal"
+    ],
+    "contentType": "game_capture",
+    "sceneName": "Live"
+  },
+  {
+    "category": "gameplay",
+    "variant": "square",
+    "visible": [
+      "game",
+      "camera",
+      "chat",
+      "alerts",
+      "goal"
+    ],
+    "contentType": "game_capture",
+    "sceneName": "Live"
+  },
+  {
+    "category": "gameplay",
+    "variant": "top",
+    "visible": [
+      "game",
+      "camera",
+      "alerts"
+    ],
+    "contentType": "game_capture",
+    "sceneName": "Live"
+  },
+  {
+    "category": "gameplay",
+    "variant": "minimal",
+    "visible": [
+      "game",
+      "camera",
+      "alerts"
+    ],
+    "contentType": "game_capture",
+    "sceneName": "Live"
+  },
+  {
+    "category": "gameplay",
+    "variant": "nocam",
+    "visible": [
+      "game"
+    ],
+    "contentType": "game_capture",
+    "sceneName": "Live"
+  },
+  {
+    "category": "gameplay",
+    "variant": "retro",
+    "visible": [
+      "game",
+      "camera",
+      "chat",
+      "alerts",
+      "goal"
+    ],
+    "contentType": "game_capture",
+    "sceneName": "Live"
+  },
+  {
+    "category": "sidebar",
+    "variant": "classic",
+    "visible": [
+      "game",
+      "camera",
+      "chat",
+      "alerts",
+      "goal"
+    ],
+    "contentType": "game_capture",
+    "sceneName": "Live"
+  },
+  {
+    "category": "sidebar",
+    "variant": "square",
+    "visible": [
+      "game",
+      "camera",
+      "chat",
+      "alerts",
+      "goal"
+    ],
+    "contentType": "game_capture",
+    "sceneName": "Live"
+  },
+  {
+    "category": "sidebar",
+    "variant": "wide",
+    "visible": [
+      "game",
+      "camera",
+      "chat",
+      "alerts",
+      "goal"
+    ],
+    "contentType": "game_capture",
+    "sceneName": "Live"
+  },
+  {
+    "category": "sidebar",
+    "variant": "bottom",
+    "visible": [
+      "game",
+      "camera",
+      "chat",
+      "alerts",
+      "goal"
+    ],
+    "contentType": "game_capture",
+    "sceneName": "Live"
+  },
+  {
+    "category": "chatting",
+    "variant": "classic",
+    "visible": [
+      "camera",
+      "chat",
+      "alerts",
+      "goal"
+    ],
+    "contentType": "game_capture",
+    "sceneName": "Live"
+  },
+  {
+    "category": "chatting",
+    "variant": "square",
+    "visible": [
+      "camera",
+      "chat",
+      "alerts",
+      "goal"
+    ],
+    "contentType": "game_capture",
+    "sceneName": "Live"
+  },
+  {
+    "category": "chatting",
+    "variant": "full",
+    "visible": [
+      "camera",
+      "chat",
+      "alerts",
+      "goal"
+    ],
+    "contentType": "game_capture",
+    "sceneName": "Live"
+  },
+  {
+    "category": "chatting",
+    "variant": "portrait",
+    "visible": [
+      "camera",
+      "chat",
+      "alerts",
+      "goal"
+    ],
+    "contentType": "game_capture",
+    "sceneName": "Live"
+  },
+  {
+    "category": "sharing",
+    "variant": "classic",
+    "visible": [
+      "game",
+      "camera",
+      "chat",
+      "alerts",
+      "goal"
+    ],
+    "contentType": "window_capture",
+    "sceneName": "Live"
+  },
+  {
+    "category": "sharing",
+    "variant": "reaction",
+    "visible": [
+      "game",
+      "camera",
+      "chat",
+      "alerts",
+      "goal"
+    ],
+    "contentType": "window_capture",
+    "sceneName": "Live"
+  },
+  {
+    "category": "sharing",
+    "variant": "creative",
+    "visible": [
+      "game",
+      "camera",
+      "chat",
+      "alerts",
+      "goal"
+    ],
+    "contentType": "window_capture",
+    "sceneName": "Live"
+  },
+  {
+    "category": "sharing",
+    "variant": "focus",
+    "visible": [
+      "game",
+      "camera",
+      "goal"
+    ],
+    "contentType": "window_capture",
+    "sceneName": "Live"
+  },
+  {
+    "category": "guests",
+    "variant": "classic",
+    "visible": [
+      "camera",
+      "chat",
+      "alerts",
+      "goal",
+      "guest1"
+    ],
+    "contentType": "window_capture",
+    "sceneName": "Live"
+  },
+  {
+    "category": "guests",
+    "variant": "panel",
+    "visible": [
+      "camera",
+      "chat",
+      "alerts",
+      "goal",
+      "guest1",
+      "guest2"
+    ],
+    "contentType": "window_capture",
+    "sceneName": "Live"
+  },
+  {
+    "category": "guests",
+    "variant": "presentation",
+    "visible": [
+      "game",
+      "camera",
+      "chat",
+      "alerts",
+      "goal",
+      "guest1"
+    ],
+    "contentType": "window_capture",
+    "sceneName": "Live"
+  },
+  {
+    "category": "breaks",
+    "variant": "starting",
+    "visible": [
+      "chat",
+      "title"
+    ],
+    "contentType": "game_capture",
+    "sceneName": "Starting soon"
+  },
+  {
+    "category": "breaks",
+    "variant": "brb",
+    "visible": [
+      "title"
+    ],
+    "contentType": "game_capture",
+    "sceneName": "Be right back"
+  },
+  {
+    "category": "breaks",
+    "variant": "ending",
+    "visible": [
+      "chat",
+      "title"
+    ],
+    "contentType": "game_capture",
+    "sceneName": "Thanks for watching"
+  }
+]

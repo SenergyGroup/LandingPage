@@ -1,0 +1,89 @@
+{
+  "scenes": [
+    {
+      "family": "messenger",
+      "variant": "starting",
+      "title": "Starting Soon"
+    },
+    {
+      "family": "messenger",
+      "variant": "brb",
+      "title": "Be Right Back"
+    },
+    {
+      "family": "messenger",
+      "variant": "ending",
+      "title": "Stream Ended"
+    },
+    {
+      "family": "win95",
+      "variant": "starting",
+      "title": "Starting Soon"
+    },
+    {
+      "family": "win95",
+      "variant": "brb",
+      "title": "Be Right Back"
+    },
+    {
+      "family": "win95",
+      "variant": "ending",
+      "title": "Stream Ended"
+    },
+    {
+      "family": "xp",
+      "variant": "starting",
+      "title": "Starting soon\u2026"
+    },
+    {
+      "family": "xp",
+      "variant": "brb",
+      "title": "Stream locked"
+    },
+    {
+      "family": "xp",
+      "variant": "ending",
+      "title": "Logging off\u2026"
+    },
+    {
+      "family": "irc",
+      "variant": "starting",
+      "title": " \u2588\u2588\u2588\u2588 \u2588\u2588\u2588\u2588\u2588  \u2588\u2588\u2588  \u2588\u2588\u2588\u2588  \u2588\u2588\u2588\u2588\u2588 \u2588\u2588\u2588 \u2588   \u2588  \u2588\u2588\u2588\u2588     \u2588\u2588\u2588\u2588  \u2588\u2588\u2588   \u2588\u2588\u2588  \u2588   \u2588\n\u2588       \u2588   \u2588   \u2588 \u2588   \u2588   \u2588    \u2588  \u2588\u2588  \u2588 \u2588        \u2588     \u2588   \u2588 \u2588   \u2588 \u2588\u2588  \u2588\n \u2588\u2588\u2588    \u2588   \u2588\u2588\u2588\u2588\u2588 \u2588\u2588\u2588\u2588    \u2588    \u2588  \u2588 \u2588 \u2588 \u2588  \u2588\u2588     \u2588\u2588\u2588  \u2588   \u2588 \u2588   \u2588 \u2588 \u2588 \u2588\n    \u2588   \u2588   \u2588   \u2588 \u2588  \u2588    \u2588    \u2588  \u2588  \u2588\u2588 \u2588   \u2588        \u2588 \u2588   \u2588 \u2588   \u2588 \u2588  \u2588\u2588\n\u2588\u2588\u2588\u2588    \u2588   \u2588   \u2588 \u2588   \u2588   \u2588   \u2588\u2588\u2588 \u2588   \u2588  \u2588\u2588\u2588     \u2588\u2588\u2588\u2588   \u2588\u2588\u2588   \u2588\u2588\u2588  \u2588   \u2588"
+    },
+    {
+      "family": "irc",
+      "variant": "brb",
+      "title": "\u2588\u2588\u2588\u2588  \u2588\u2588\u2588\u2588\u2588    \u2588\u2588\u2588\u2588  \u2588\u2588\u2588  \u2588\u2588\u2588\u2588 \u2588   \u2588 \u2588\u2588\u2588\u2588\u2588    \u2588\u2588\u2588\u2588   \u2588\u2588\u2588   \u2588\u2588\u2588\u2588 \u2588   \u2588\n\u2588   \u2588 \u2588        \u2588   \u2588  \u2588  \u2588     \u2588   \u2588   \u2588      \u2588   \u2588 \u2588   \u2588 \u2588     \u2588  \u2588 \n\u2588\u2588\u2588\u2588  \u2588\u2588\u2588\u2588     \u2588\u2588\u2588\u2588   \u2588  \u2588  \u2588\u2588 \u2588\u2588\u2588\u2588\u2588   \u2588      \u2588\u2588\u2588\u2588  \u2588\u2588\u2588\u2588\u2588 \u2588     \u2588\u2588\u2588  \n\u2588   \u2588 \u2588        \u2588  \u2588   \u2588  \u2588   \u2588 \u2588   \u2588   \u2588      \u2588   \u2588 \u2588   \u2588 \u2588     \u2588  \u2588 \n\u2588\u2588\u2588\u2588  \u2588\u2588\u2588\u2588\u2588    \u2588   \u2588 \u2588\u2588\u2588  \u2588\u2588\u2588  \u2588   \u2588   \u2588      \u2588\u2588\u2588\u2588  \u2588   \u2588  \u2588\u2588\u2588\u2588 \u2588   \u2588"
+    },
+    {
+      "family": "irc",
+      "variant": "ending",
+      "title": " \u2588\u2588\u2588\u2588 \u2588\u2588\u2588\u2588\u2588 \u2588\u2588\u2588\u2588  \u2588\u2588\u2588\u2588\u2588  \u2588\u2588\u2588  \u2588   \u2588    \u2588\u2588\u2588\u2588\u2588 \u2588   \u2588 \u2588\u2588\u2588\u2588  \u2588\u2588\u2588\u2588\u2588 \u2588\u2588\u2588\u2588 \n\u2588       \u2588   \u2588   \u2588 \u2588     \u2588   \u2588 \u2588\u2588 \u2588\u2588    \u2588     \u2588\u2588  \u2588 \u2588   \u2588 \u2588     \u2588   \u2588\n \u2588\u2588\u2588    \u2588   \u2588\u2588\u2588\u2588  \u2588\u2588\u2588\u2588  \u2588\u2588\u2588\u2588\u2588 \u2588 \u2588 \u2588    \u2588\u2588\u2588\u2588  \u2588 \u2588 \u2588 \u2588   \u2588 \u2588\u2588\u2588\u2588  \u2588   \u2588\n    \u2588   \u2588   \u2588  \u2588  \u2588     \u2588   \u2588 \u2588   \u2588    \u2588     \u2588  \u2588\u2588 \u2588   \u2588 \u2588     \u2588   \u2588\n\u2588\u2588\u2588\u2588    \u2588   \u2588   \u2588 \u2588\u2588\u2588\u2588\u2588 \u2588   \u2588 \u2588   \u2588    \u2588\u2588\u2588\u2588\u2588 \u2588   \u2588 \u2588\u2588\u2588\u2588  \u2588\u2588\u2588\u2588\u2588 \u2588\u2588\u2588\u2588 "
+    },
+    {
+      "family": "mp3",
+      "variant": "starting",
+      "title": "stream_starting_soon.mp3"
+    },
+    {
+      "family": "mp3",
+      "variant": "brb",
+      "title": "stream.mp3 \u2014 paused"
+    },
+    {
+      "family": "mp3",
+      "variant": "ending",
+      "title": "stream.mp3 \u00b7 download complete"
+    }
+  ],
+  "musicPlayPauseAndNext": "PASS",
+  "downloadBlankKitSource": "PASS",
+  "standardRestoreUndo": "PASS",
+  "copyAndCloseControl": "PASS",
+  "phoneWidths": [
+    390,
+    320
+  ],
+  "errors": [],
+  "externalRequests": []
+}

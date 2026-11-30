@@ -1,0 +1,879 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>Retro MP3 goal · sample preview</title><style>html,body{margin:0;padding:0;width:100%;height:100%;background:transparent;overflow:hidden}/* ============================================================
+   RETRO MP3 KIT — GOAL BARS (StreamElements) — css.txt
+   Kit: retro-mp3 · hero: sku-legacy-16-retro-mp3
+
+   The P2P download dialog as a goal bar: compact putty transfer
+   window (header-gradient title bar named after the goal file,
+   inset caption field), the hero's exact green segmented progress
+   bar (#a8ef5c → #62c11d → #2f8b10 with track-gap segmentation),
+   transfer-grammar stats line — [current] of [target] | [percent]%
+   | [rate] KB/sec — with a #4d9c1c percent flash + fill bump +
+   arriving music-note flight per increment. Completion swaps the
+   Stop Download square for a green check. All chrome hand-built
+   CSS from the hero design system; icons original glyph/pixel art.
+   ============================================================ */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  --font-size:   20px;
+  --text-color:  #2F2F2F;
+  --panel-bg:    #eeeddb;
+  --field-bg:    #fffef5;
+  --track:       #EDF8E8;
+  --green-light: #e2ff82;
+  --green:       #a4dc26;
+  --green-dark:  #70b914;
+  --accent:      #347c19;
+  --custom-font: '';
+
+  /* putty chrome constants (hero design system) */
+  --ui-line:      #b9b5ad;
+  --ui-line-dark: #8b877f;
+  --ui-frame:     #a6a29a;
+  --ui-text-soft: #5e5a53;
+  --bevel-light:  #f9f7f3;
+  --bevel-dark:   #a7a39b;
+  --percent:      #4d9c1c;
+
+  background: transparent;
+  font-family: Tahoma, 'Segoe UI', Geneva, Verdana, sans-serif;
+  color: var(--text-color);
+  font-size: var(--font-size);
+  -webkit-font-smoothing: none;
+}
+
+.wf-active body { font-family: var(--custom-font), Tahoma, 'Segoe UI', Geneva, Verdana, sans-serif; }
+
+.goal-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+
+/* === Putty transfer dialog === */
+.goal-panel {
+  width: 100%;
+  max-width: 640px;
+  background: var(--panel-bg);
+  border: 1px solid var(--ui-frame);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    0 1px 3px rgba(0, 0, 0, 0.14);
+}
+
+/* Title bar: hero header gradient, bold, white text-shadow */
+.goal-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 30px;
+  padding: 4px 8px 4px 10px;
+  background: linear-gradient(#d8d4cd, #c8c4bd);
+  border-bottom: 1px solid var(--ui-line-dark);
+  color: #3a3936;
+  font-weight: 700;
+  font-size: calc(var(--font-size) * 0.92);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.goal-tb-file {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.goal-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Music-note file icon (hero .file-icon.music) */
+.goal-tb-icon {
+  position: relative;
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+}
+
+.goal-tb-icon::before {
+  content: '\266B';
+  position: absolute;
+  inset: 0;
+  color: var(--accent);
+  font-size: 15px;
+  line-height: 14px;
+  font-weight: 700;
+  text-align: center;
+  text-shadow: none;
+}
+
+/* Decorative putty close button */
+.goal-tb-btn {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #8f8b84;
+  background: linear-gradient(#f8f6f1, #e6e2db);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  color: #2c2c2c;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: none;
+  cursor: default;
+}
+
+/* === Dialog body === */
+.goal-body {
+  position: relative;
+  padding: 9px 10px 10px;
+}
+
+/* Caption field: inset putty panel (hero .inset-panel) */
+.goal-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: calc(var(--font-size) + 12px);
+  padding: 4px 8px;
+  margin-bottom: 8px;
+  background: var(--field-bg);
+  border-top: 1px solid var(--bevel-light);
+  border-left: 1px solid var(--bevel-light);
+  border-right: 1px solid var(--bevel-dark);
+  border-bottom: 1px solid var(--bevel-dark);
+}
+
+/* Green transfer arrow (hero .status-rate-icon) */
+.goal-dl-icon {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 12px;
+  position: relative;
+  display: inline-block;
+}
+
+.goal-dl-icon::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  bottom: 1px;
+  width: 10px;
+  height: 8px;
+  border-left: 2px solid #4d8f22;
+  border-bottom: 2px solid #4d8f22;
+  transform: skew(-28deg);
+}
+
+.goal-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* === Hero mini-progress at goal-bar size, segmented === */
+.goal-bar {
+  height: calc(var(--font-size) + 9px);
+  border: 1px solid #769766;
+  border-radius: 2px;
+  background: linear-gradient(var(--track), #d8ead0);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.9),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+
+.goal-fill {
+  height: 100%;
+  width: 0%;
+  /* top layer slices the fill into 8px segments with 2px track gaps;
+     under it, the hero's exact vertical green ramp */
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0px, transparent 8px, var(--track) 8px, var(--track) 10px),
+    linear-gradient(
+      to bottom,
+      var(--green-light) 0%,
+      var(--green) 55%,
+      var(--green-dark) 100%
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+  transition: width 0.5s ease-out;
+}
+
+.goal-fill.bump {
+  animation: mp3FillBump 0.5s ease-out;
+}
+
+@keyframes mp3FillBump {
+  0%   { filter: brightness(1.35) saturate(1.15); }
+  100% { filter: none; }
+}
+
+/* === Stats line: [current] of [target] | [percent]% | [rate] KB/sec === */
+.goal-counts {
+  margin-top: 6px;
+  color: var(--ui-text-soft);
+  font-size: calc(var(--font-size) * 0.92);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.goal-percent {
+  color: var(--percent);
+  font-weight: 700;
+}
+
+.goal-percent.bump {
+  animation: mp3PercentFlash 0.7s ease-out;
+}
+
+@keyframes mp3PercentFlash {
+  0%   { color: var(--green-light); text-shadow: 0 0 4px rgba(98, 193, 29, 0.75); }
+  100% { color: var(--percent); text-shadow: none; }
+}
+
+/* === Footer: latest supporter + decorative Stop Download button === */
+.goal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.goal-latest {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 1.2em;
+  font-size: calc(var(--font-size) - 2px);
+  color: var(--ui-text-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Hero .action-btn / .stop-btn */
+.goal-stop {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 130px;
+  justify-content: center;
+  padding: 5px 14px;
+  border: 1px solid #8f8b84;
+  background: linear-gradient(#f8f6f1, #e6e2db);
+  color: #2c2c2c;
+  font-size: calc(var(--font-size) * 0.92);
+  line-height: 1;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 0 rgba(255, 255, 255, 0.5);
+  cursor: default;
+}
+
+.goal-stop-square {
+  width: 13px;
+  height: 13px;
+  flex: 0 0 13px;
+  background: linear-gradient(#eb7f75, #d95046);
+  border: 1px solid #a34842;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  text-align: center;
+}
+
+.goal-stop-text::after { content: 'Stop Download'; }
+
+/* === Arriving music note (one flight per increment, endpoints set by JS) === */
+.goal-note {
+  --fly-x0: 14px;
+  --fly-y0: -18px;
+  --fly-x1: 80px;
+  --fly-y1: 30px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+  color: var(--accent);
+  font-size: calc(var(--font-size) + 3px);
+  font-weight: 700;
+  line-height: 1;
+  transform: translate(var(--fly-x0), var(--fly-y0));
+}
+
+.goal-note::before { content: '\266B'; }
+
+.goal-note.goal-note-fly {
+  animation: mp3NoteFly 0.8s cubic-bezier(0.32, 0.08, 0.6, 1) forwards;
+}
+
+@keyframes mp3NoteFly {
+  0% {
+    opacity: 0;
+    transform: translate(var(--fly-x0), var(--fly-y0)) rotate(-12deg);
+  }
+  14% { opacity: 1; }
+  55% {
+    opacity: 1;
+    transform: translate(calc((var(--fly-x0) + var(--fly-x1)) / 2), calc(var(--fly-y0) - 12px)) rotate(6deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--fly-x1), var(--fly-y1)) rotate(10deg) scale(0.8);
+  }
+}
+
+/* === Download complete! Stop square becomes a green check === */
+.goal-panel.goal-complete .goal-label { color: var(--percent); }
+
+.goal-panel.goal-complete .goal-fill {
+  background-image:
+    linear-gradient(
+      to bottom,
+      var(--green-light) 0%,
+      var(--green) 55%,
+      var(--green-dark) 100%
+    );
+}
+
+.goal-panel.goal-complete .goal-stop-square {
+  background: linear-gradient(var(--green-light), var(--green-dark));
+  border-color: #2f8b10;
+}
+
+.goal-panel.goal-complete .goal-stop-square::before {
+  content: '\2713';
+  display: block;
+  color: #ffffff;
+  font-size: 11px;
+  line-height: 11px;
+  font-weight: 700;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+}
+
+.goal-panel.goal-complete .goal-stop-text::after { content: 'Done'; }
+
+/* === Reduced motion === */
+.reduced-motion .goal-fill { transition: none !important; animation: none !important; }
+.reduced-motion .goal-percent { animation: none !important; }
+.reduced-motion .goal-note { animation: none !important; opacity: 0 !important; }
+@media (prefers-reduced-motion: reduce) {
+  .goal-fill { transition: none !important; animation: none !important; }
+  .goal-percent { animation: none !important; }
+  .goal-note { animation: none !important; opacity: 0 !important; }
+}
+
+
+.goal-panel{max-width:600px;border-color:#8b877f}.goal-titlebar{padding:8px 12px;font-size:15px;min-height:36px}.goal-body{padding:14px}.goal-head{padding:8px 10px;margin-bottom:12px}.goal-counts{font-size:18px;white-space:normal;line-height:1.5;color:#48443e}.goal-percent{color:#286f17}.goal-foot{align-items:flex-start}.goal-stop{min-width:0;padding:7px 10px;font-size:13px}.goal-latest{font-size:14px;white-space:normal;overflow-wrap:anywhere}.goal-fill.bump{animation:none}.goal-percent.bump{animation:none}
+@media(max-width:420px){.goal-label{font-size:17px}.goal-counts{font-size:16px}.goal-stop{font-size:11px}}
+
+/* Stable system-font fallback across OBS/browser hosts. */
+body, body *, .wf-active body, .wf-active body *{font-family:var(--mp3-font,Arial),Helvetica,sans-serif}
+
+.scene-stage *,.alert-stage *,.goal-stage *,.gf-frame *{font-family:var(--mp3-font,Arial),Helvetica,sans-serif}
+
+
+.goal-panel{background:#eeeddb;border:2px solid #0755c7;border-radius:7px 7px 0 0;overflow:hidden}.goal-titlebar{background:linear-gradient(#52a4ff 0%,#1677ed 10%,#0058dd 48%,#0866e9 85%,#004cc5 100%);color:white;text-shadow:1px 1px #124c98}.goal-tb-btn{background:linear-gradient(#f8ac8b,#d63b17);border:1px solid white;border-radius:3px;color:white}.goal-head{background:#fffef5}.goal-bar{background:white}.goal-fill{background:repeating-linear-gradient(90deg,transparent 0 12px,#fff9 12px 15px),linear-gradient(#e2ff82,#a4dc26 48%,#70b914 50%,#a8df38)}
+
+.goal-panel{background:var(--panel-bg)}.goal-head{background:var(--field-bg)}.goal-fill{background:repeating-linear-gradient(90deg,transparent 0 12px,#fff9 12px 15px),linear-gradient(var(--green-light),var(--green) 48%,var(--green-dark) 50%,var(--green))}
+@media(prefers-reduced-motion:reduce){.chat-anim{opacity:1!important;transform:none!important}}
+/* Owner-requested branding; hidden until customized. */
+.mp3-custom-logo{display:block;width:100%;height:100%;object-fit:contain}
+.gf-title-icon .mp3-custom-logo{width:calc(13px * var(--tb));height:calc(13px * var(--tb))}
+.mp3-custom-brand{display:flex;align-items:center;gap:8px;min-width:0;padding:6px 12px;background:var(--panel-bg,#eeeddb);color:var(--text-color,#315908);font:bold 14px Arial,sans-serif;border-bottom:1px solid #b5ba9e}
+.mp3-custom-brand .mp3-custom-logo{width:28px;height:28px;flex:0 0 28px}
+.mp3-custom-brand>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.xp-brand>span{max-width:350px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xp-app-title>b,.xp-chat-title>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.xp-chat-tools>b{max-width:65%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xp-chat-tools>b>small{flex-shrink:0}.xp-sidebar section p,.xp-sidebar section h3{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.library-row>div,.library-row>em,.library-row>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+</style><style>html[data-paused=true] *,html[data-paused=true] *::before,html[data-paused=true] *::after{animation-play-state:paused!important}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.001ms!important;animation-iteration-count:1!important;transition-duration:0.001ms!important}}</style><script>
+(() => {
+  const nativeSet=window.setTimeout.bind(window),nativeClear=window.clearTimeout.bind(window);
+  const timers=new Map();let serial=0,paused=false;
+  const realNow=performance.now.bind(performance),realDate=Date.now.bind(Date);let pausedAt=0,pausedTime=0;
+  const offset=()=>pausedTime+(paused?realNow()-pausedAt:0);
+  Date.now=()=>realDate()-offset();
+  Object.defineProperty(performance,'now',{value:()=>realNow()-offset()});
+  function schedule(timer){timer.due=performance.now()+timer.remaining;timer.native=nativeSet(()=>{
+    if(!timers.has(timer.id))return;
+    if(!timer.interval)timers.delete(timer.id);
+    try{if(typeof timer.fn==='function')timer.fn(...timer.args);}finally{
+      if(timer.interval&&timers.has(timer.id)){timer.remaining=timer.delay;if(!paused)schedule(timer);}
+    }
+  },timer.remaining);}
+  function add(fn,delay,args,interval){const timer={id:++serial,fn,delay:Math.max(1,Number(delay)||0),remaining:Math.max(1,Number(delay)||0),args,interval};timers.set(timer.id,timer);if(!paused)schedule(timer);return timer.id;}
+  window.setTimeout=(fn,delay,...args)=>add(fn,delay,args,false);
+  window.setInterval=(fn,delay,...args)=>add(fn,delay,args,true);
+  window.clearTimeout=window.clearInterval=id=>{const timer=timers.get(id);if(timer){nativeClear(timer.native);timers.delete(id);}};
+  window.__senergyClock={
+    later:nativeSet,cancel:nativeClear,
+    clearPending(){timers.forEach(timer=>nativeClear(timer.native));timers.clear();},
+    pause(){if(paused)return;pausedAt=realNow();paused=true;timers.forEach(timer=>{nativeClear(timer.native);timer.remaining=Math.max(1,timer.due-performance.now());});document.documentElement.dataset.paused='true';document.getAnimations().forEach(a=>a.pause());},
+    resume(){if(!paused)return;pausedTime+=realNow()-pausedAt;paused=false;document.documentElement.dataset.paused='false';timers.forEach(schedule);document.getAnimations().forEach(a=>a.play());}
+  };
+  // Offline harness: account APIs and font loaders never contact a service.
+  window.WebFont={load(){}};
+  window.fetch=async()=>({ok:true,status:200,json:async()=>({}),text:async()=>''});
+  window.SE_API={store:{get:async()=>null,set:async()=>null}};
+})();</script></head><body>
+
+<!-- RETRO MP3 KIT — GOAL BARS: the P2P download dialog as a goal bar.
+     One goal per widget instance (buyers add a second copy for another
+     goal type). Compact putty transfer window titled by the goal file
+     (default follower_goal.mp3), the hero's exact segmented green
+     progress bar, transfer-grammar stats line, arriving music-note
+     flight per increment, Stop Download button that becomes a green
+     check on completion. All chrome hand-built CSS; icons original
+     glyph/pixel art — no P2P-client trademarks. -->
+<div class="goal-stage">
+  <div class="goal-panel">
+    <div class="goal-titlebar">
+      <span class="goal-tb-file"><span class="goal-tb-icon" aria-hidden="true"></span><span class="goal-title"></span></span>
+      <span class="goal-tb-btn" aria-hidden="true">&times;</span>
+    </div>
+    <div class="goal-body">
+      <div class="goal-head">
+        <span class="goal-dl-icon" aria-hidden="true"></span>
+        <span class="goal-label"></span>
+      </div>
+      <div class="goal-bar"><div class="goal-fill"></div></div>
+      <div class="goal-counts"></div>
+      <div class="goal-foot">
+        <span class="goal-latest"></span>
+        <span class="goal-stop"><span class="goal-stop-square" aria-hidden="true"></span><span class="goal-stop-text"></span></span>
+      </div>
+      <span class="goal-note" aria-hidden="true"></span>
+    </div>
+  </div>
+</div>
+<script>// ============================================================
+// RETRO MP3 KIT — GOAL BARS (StreamElements) — js.txt
+// Kit: retro-mp3 · hero: sku-legacy-16-retro-mp3
+//
+// The P2P download dialog as a goal bar. One goal per widget
+// instance (buyers add a second copy for another goal type).
+// Progress comes from SE session data at load, then live events
+// increment it. No polling, no remote calls.
+//
+// Family vocabulary (per goal type, caption + filename overridable):
+//   follower   → "Downloading followers…"   (title: follower_goal.mp3)
+//   subscriber → "Downloading subscribers…" (title: sub_goal.mp3)
+//   tip        → "Receiving support…"       (title: tip_goal.mp3, counts: $cur of $target)
+//   cheer      → "Buffering bits…"          (title: bit_goal.mp3, counts: cur of target bits)
+// Stats line reads in transfer grammar:
+//   [current] of [target] | [percent]% | [rate] KB/sec
+// (rate is decorative — derived from progress, recomputed per render,
+// no ticking timer). Each increment: fill bump + #4d9c1c percent
+// flash + a music note flying from the title bar into the fill end.
+// Completion: caption swaps to "Download complete!", the Stop
+// Download square becomes a green check, button reads Done.
+//
+// Long-run disciplines (kept from goal_core_se): bounded work per
+// event, no timers except the CSS transition + one bounded flight
+// animation, dedup guard, reduced-motion support. Class names
+// .goal-stage / .goal-panel / .goal-bar / .goal-fill / .goal-label /
+// .goal-counts / .goal-latest are load-bearing (goal_preview.py).
+// ============================================================
+
+function escapeHtml(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+var seFields = {
+  goalType:     'follower',      // follower | subscriber | tip | cheer
+  goalTarget:   100,
+  startCount:   0,               // used when session data is unavailable
+  useSession:   'on',            // read starting count from SE session data
+  goalLabel:    '',              // empty = transfer vocabulary for the type
+  goalTitle:    '',              // empty = auto goal filename for the type
+  showLatest:   'on',
+  latestPrefix: 'From:',
+  fontName:     ''
+};
+
+var goalCurrent = 0;
+var goalDone = false;
+
+// Transfer vocabulary per goal type: [caption, title-bar filename]
+var VOCAB = {
+  follower:   ['Downloading followers…',   'follower_goal.mp3'],
+  subscriber: ['Downloading subscribers…', 'sub_goal.mp3'],
+  tip:        ['Receiving support…',       'tip_goal.mp3'],
+  cheer:      ['Buffering bits…',          'bit_goal.mp3']
+};
+
+// Session keys per goal type: [sessionKey, valueField]
+var SESSION_MAP = {
+  follower:   ['follower-total', 'count'],
+  subscriber: ['subscriber-total', 'count'],
+  tip:        ['tip-total', 'amount'],
+  cheer:      ['cheer-total', 'amount']
+};
+
+// Event listeners that feed each goal type
+var EVENT_MAP = {
+  follower:   'follower-latest',
+  subscriber: 'subscriber-latest',
+  tip:        'tip-latest',
+  cheer:      'cheer-latest'
+};
+
+function setText(sel, value) {
+  var el = document.querySelector(sel);
+  if (el) el.textContent = value == null ? '' : String(value);
+}
+
+function vocabFor(type) {
+  return VOCAB[type] || VOCAB.follower;
+}
+
+function goalCaption() {
+  var v = String(seFields.goalLabel || '').trim();
+  return v || vocabFor(seFields.goalType)[0];
+}
+
+// "[current] of [target]" voiced per type ($ for tips, bits for cheers)
+function countsHead(current, target) {
+  var cur = seFields.goalType === 'tip' ? Number(current.toFixed(2)) : Math.floor(current);
+  if (seFields.goalType === 'tip') return '$' + cur + ' of $' + target;
+  if (seFields.goalType === 'cheer') return cur + ' of ' + target + ' bits';
+  return cur + ' of ' + target;
+}
+
+// Decorative KB/sec readout: derived from progress so it is stable
+// across renders — no ticking timer. 0 when idle or complete.
+function fakeRate(pct, complete) {
+  if (complete || goalCurrent <= 0) return 0;
+  return Math.round(32 + pct * 1.4 + (Math.floor(goalCurrent) % 7) * 6);
+}
+
+// Stats line: [current] of [target] | [percent]% | [rate] KB/sec
+// (numeric/fixed strings only — nothing user-typed lands in here)
+function renderCounts(pct, rate) {
+  var el = document.querySelector('.goal-counts');
+  if (!el) return;
+  var target = Math.max(1, Number(seFields.goalTarget) || 1);
+  el.innerHTML = countsHead(goalCurrent, target) +
+    ' | <span class="goal-percent">' + Math.floor(pct) + '%</span>' +
+    ' | ' + rate + ' KB/sec';
+}
+
+function renderGoal() {
+  var target = Math.max(1, Number(seFields.goalTarget) || 1);
+  var pct = Math.max(0, Math.min(100, (goalCurrent / target) * 100));
+  var fill = document.querySelector('.goal-fill');
+  if (fill) fill.style.width = pct + '%';
+
+  var panel = document.querySelector('.goal-panel');
+  var complete = goalCurrent >= target;
+  if (panel) panel.classList.toggle('goal-complete', complete);
+
+  renderCounts(pct, fakeRate(pct, complete));
+
+  if (complete && !goalDone) {
+    goalDone = true;
+    setText('.goal-label', 'Download complete!');
+  } else if (!complete) {
+    goalDone = false;
+    setText('.goal-label', goalCaption());
+  }
+}
+
+function setLatest(name) {
+  var el = document.querySelector('.goal-latest');
+  if (!el) return;
+  if (seFields.showLatest !== 'on' || !name) { el.textContent = ''; return; }
+  el.textContent = seFields.latestPrefix + ' ' + name;
+}
+
+// === Increment effects: fill bump + percent flash + arriving note ===
+
+function bumpFx() {
+  if (document.documentElement.classList.contains('reduced-motion')) return;
+  var fill = document.querySelector('.goal-fill');
+  if (fill) {
+    fill.classList.remove('bump');
+    void fill.offsetWidth; // restart the animation
+    fill.classList.add('bump');
+  }
+  var pctEl = document.querySelector('.goal-percent');
+  if (pctEl) {
+    pctEl.classList.remove('bump');
+    void pctEl.offsetWidth;
+    pctEl.classList.add('bump');
+  }
+  flyNote();
+}
+
+// Music note: title-bar file icon → end of the fill, one bounded flight
+function flyNote() {
+  var note = document.querySelector('.goal-note');
+  var body = document.querySelector('.goal-body');
+  var icon = document.querySelector('.goal-tb-icon');
+  var bar = document.querySelector('.goal-bar');
+  var fill = document.querySelector('.goal-fill');
+  if (!note || !body || !icon || !bar || !fill) return;
+  if (document.documentElement.classList.contains('reduced-motion')) return;
+
+  var b = body.getBoundingClientRect();
+  var i = icon.getBoundingClientRect();
+  var barBox = bar.getBoundingClientRect();
+  var fillBox = fill.getBoundingClientRect();
+
+  var x0 = (i.left - b.left) + i.width * 0.3;
+  var y0 = (i.top - b.top);
+  var x1 = (barBox.left - b.left) + Math.max(fillBox.width - 6, 4);
+  var y1 = (barBox.top - b.top) - 2;
+
+  note.style.setProperty('--fly-x0', x0 + 'px');
+  note.style.setProperty('--fly-y0', y0 + 'px');
+  note.style.setProperty('--fly-x1', x1 + 'px');
+  note.style.setProperty('--fly-y1', y1 + 'px');
+
+  note.classList.remove('goal-note-fly');
+  void note.offsetWidth; // restart the animation
+  note.classList.add('goal-note-fly');
+}
+
+// === Duplicate-event guard (same discipline as alert_core_se) ===
+var recentEvents = [];
+var DEDUP_MS = 4000;
+
+function isDuplicateEvent(listener, data) {
+  data = data || {};
+  var id = data.activityId || data._id || data.id || '';
+  var key = listener + '|' + (id || ((data.displayName || data.name || '') + '|' + (data.amount || '')));
+  var now = Date.now();
+  while (recentEvents.length && now - recentEvents[0].t > DEDUP_MS) recentEvents.shift();
+  for (var i = 0; i < recentEvents.length; i++) {
+    if (recentEvents[i].k === key) return true;
+  }
+  recentEvents.push({ k: key, t: now });
+  if (recentEvents.length > 40) recentEvents.shift();
+  return false;
+}
+
+function eventValue(listener, data) {
+  data = data || {};
+  if (seFields.goalType === 'follower') return 1;
+  if (seFields.goalType === 'subscriber') {
+    if (data.bulkGifted && Number(data.amount) > 1) return Number(data.amount);
+    return 1;
+  }
+  // tip / cheer: add the amount
+  return Number(data.amount) || 0;
+}
+
+window.addEventListener('onWidgetLoad', function(obj) {
+  var detail = obj.detail || {};
+  var f = detail.fieldData || {};
+  Object.keys(seFields).forEach(function(key) {
+    if (f[key] !== undefined) seFields[key] = f[key];
+  });
+
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('reduced-motion');
+  }
+
+  setText('.goal-title', String(seFields.goalTitle || '').trim() || vocabFor(seFields.goalType)[1]);
+  setText('.goal-label', goalCaption());
+
+  // Starting count: SE session data when available, manual field otherwise.
+  goalCurrent = Number(seFields.startCount) || 0;
+  if (seFields.useSession === 'on') {
+    try {
+      var map = SESSION_MAP[seFields.goalType] || SESSION_MAP.follower;
+      var entry = detail.session && detail.session.data && detail.session.data[map[0]];
+      var val = entry && Number(entry[map[1]]);
+      if (entry && !isNaN(val) && val >= 0) goalCurrent = val;
+    } catch (e) { /* keep manual start */ }
+  }
+  goalDone=false;
+  renderGoal();
+  setLatest('');
+
+  if (seFields.fontName && typeof WebFont !== 'undefined') {
+    WebFont.load({
+      google: { families: [seFields.fontName + ':300,400,500,600,700,800,900'] },
+      active: function() { document.documentElement.classList.add('wf-active'); }
+    });
+  }
+});
+
+window.addEventListener('onEventReceived', function(obj) {
+  if (!obj.detail) return;
+  var listener = obj.detail.listener;
+  if (listener !== EVENT_MAP[seFields.goalType]) return;
+  var data = obj.detail.event || {};
+  if (listener === 'subscriber-latest' && (data.isCommunityGift || data.playedAsCommunityGift) && !data.bulkGifted) return;
+  if (isDuplicateEvent(listener, data)) return;
+
+  goalCurrent += eventValue(listener, data);
+  renderGoal();
+  bumpFx();
+  var name = data.displayName || data.name || data.sender || data.username || '';
+  if (name) setLatest(name);
+});
+
+// Test hook for tools/goal_preview.py and manual debugging
+window.__senergyTestFire = function(listener, data) {
+  window.dispatchEvent(new CustomEvent('onEventReceived', {
+    detail: { listener: listener || EVENT_MAP[seFields.goalType], event: data || { name: 'PixelPal_98', amount: 1 } }
+  }));
+};
+
+
+// FieldData bridge: buyer edits update the rendered theme immediately.
+window.addEventListener('onWidgetLoad',function(e){var f=e.detail&&e.detail.fieldData||{},m={"fontSize": ["--font-size", "px"], "textColor": ["--text-color", ""], "panelBg": ["--panel-bg", ""], "fieldBg": ["--field-bg", ""], "trackColor": ["--track", ""], "progressGreenLight": ["--green-light", ""], "progressGreen": ["--green", ""], "progressGreenDark": ["--green-dark", ""], "accentColor": ["--accent", ""]};
+Object.keys(m).forEach(function(k){if(f[k]!==undefined)document.body.style.setProperty(m[k][0],String(f[k])+m[k][1]);});
+if(f.bgMode){var s=document.querySelector('.scene-stage');if(s)s.style.background=f.bgMode==='transparent'?'transparent':(f.bgColor||'#61766b');document.querySelectorAll('.desk-texture,.desk-glow,.desk-dim').forEach(function(x){x.style.display=f.bgMode==='transparent'?'none':''});}
+});
+
+window.addEventListener('onWidgetLoad',function(e){var f=e.detail&&e.detail.fieldData||{};document.body.style.setProperty('--mp3-font',f.fontName||'Arial');});
+// MP3 kit branding. Empty fields preserve the approved default design.
+(function () {
+  'use strict';
+  var fields = {};
+  var original = new WeakMap();
+  function text(value, fallback) { return value === undefined ? fallback : String(value || ''); }
+  function imageUrl(value) {
+    var url = typeof value === 'string' ? value.trim() : '';
+    return /^https:\/\//i.test(url) || /^data:image\/(png|jpeg|webp|gif);base64,/i.test(url) ? url : '';
+  }
+  function remember(el) { if (el && !original.has(el)) original.set(el, el.innerHTML); }
+  function restore(el) { if (el && original.has(el)) el.innerHTML = original.get(el); }
+  function logo(el, url) {
+    if (!el) return;
+    remember(el); restore(el);
+    if (!url) return;
+    var img = document.createElement('img');
+    img.className = 'mp3-custom-logo'; img.alt = ''; img.src = url;
+    img.addEventListener('error', function () { restore(el); }, {once:true});
+    el.replaceChildren(img);
+  }
+  function set(selector, value) {
+    var el = document.querySelector(selector);
+    if (el && value !== undefined) el.textContent = String(value || '');
+  }
+  function brandRow(parent, before, name, url) {
+    if (!parent) return;
+    var old = parent.querySelector(':scope > .mp3-custom-brand'); if (old) old.remove();
+    if (!name && !url) return;
+    var row = document.createElement('div'); row.className = 'mp3-custom-brand';
+    if (url) { var img = document.createElement('img'); img.src = url; img.alt = ''; img.className = 'mp3-custom-logo'; img.onerror = function(){img.remove();if(!name)row.remove();}; row.appendChild(img); }
+    if (name) { var label = document.createElement('span'); label.textContent = name; label.title = name; row.appendChild(label); }
+    parent.insertBefore(row, before || null);
+  }
+  function apply(scope) {
+    var name = text(fields.brandName, '').trim(), url = imageUrl(fields.brandLogo);
+    if (scope) { var card = scope.querySelector('.event-card'); brandRow(card,card && card.querySelector('.card-frame'),name,url); return; }
+    var wordmark = document.querySelector('.xp-brand > span');
+    if (wordmark) { remember(wordmark); restore(wordmark); if(name){wordmark.textContent=name;wordmark.title=name;} }
+    logo(document.querySelector('.xp-brand > .xp-mark'),url);
+    var sceneTitle = document.querySelector('.xp-app-title > b');
+    if (sceneTitle) { remember(sceneTitle);restore(sceneTitle);if(name)sceneTitle.textContent=name+' · Shared sessions'; }
+    var chatWordmark = document.querySelector('.xp-chat-tools > b');
+    if (chatWordmark) { remember(chatWordmark);restore(chatWordmark);if(name && chatWordmark.firstChild)chatWordmark.firstChild.textContent=name+' ';logo(chatWordmark.querySelector('small'),url); }
+    var chatTitle = document.querySelector('.xp-chat-title > b');
+    if (chatTitle) { remember(chatTitle);restore(chatTitle);if(name)chatTitle.textContent='♫　'+name+' · Chat'; }
+    var classic = document.querySelector('.queue-window');
+    if (classic && !chatTitle) brandRow(classic,classic.querySelector('.queue-header'),name,url);
+    var goal = document.querySelector('.goal-panel');brandRow(goal,goal && goal.querySelector('.goal-body'),name,url);
+    var frameTitle = document.querySelector('.gf-title');
+    if(frameTitle){remember(frameTitle);restore(frameTitle);if(fields.windowTitle!==undefined)frameTitle.textContent=String(fields.windowTitle);if(name)frameTitle.textContent=name+' · '+text(fields.windowTitle,'now_playing.mp3');}
+    logo(document.querySelector('.gf-title-icon'),url);
+    ['media','artist','album'].forEach(function(section,index){
+      var node=document.querySelectorAll('.xp-sidebar section')[index];if(!node)return;
+      if(fields[section+'Heading']!==undefined)node.querySelector('h3').textContent=String(fields[section+'Heading']);
+      node.querySelectorAll('p').forEach(function(row,i){var key=section+'Row'+(i+1);if(fields[key]!==undefined)row.textContent=String(fields[key]);});
+    });
+    set('.library-title',fields.sessionHeading);
+    ['Quality','Name','Status','Type','Bitrate'].forEach(function(label,i){var node=document.querySelectorAll('.library-tabs > *')[i];var key='sessionColumn'+(i+1);if(node && fields[key]!==undefined)node.textContent=String(fields[key]);});
+    document.querySelectorAll('.library > .library-row').forEach(function(row,i){
+      ['strong','div','em','span:nth-last-child(2)','span:last-child'].forEach(function(selector,j){var key='sessionRow'+(i+1)+['Rating','Name','Status','Type','Bitrate'][j];var el=row.querySelector(selector);if(el&&fields[key]!==undefined)el.textContent=String(fields[key]);});
+    });
+    set('.library-footer > span:first-child',fields.sessionFooterLeft);
+    set('.library-footer > span:last-child',fields.sessionFooterRight);
+  }
+  window.addEventListener('onWidgetLoad',function(e){fields=e.detail&&e.detail.fieldData||{};apply();});
+  // Alert cards are created on demand; decorate each card before it is shown.
+  if(typeof buildEventCard==='function'){
+    var buildOriginal=buildEventCard;
+    buildEventCard=function(){var card=buildOriginal.apply(this,arguments);if(card)apply(card);return card;};
+  }
+}());
+</script><script>
+(() => {
+  const fields={"goalType":"follower","goalTarget":50,"useSession":"off","startCount":42,"goalTitle":"","goalLabel":"","showLatest":"on","latestPrefix":"From:","panelBg":"#eeeddb","fieldBg":"#fffef5","trackColor":"#EDF8E8","progressGreenLight":"#e2ff82","progressGreen":"#a4dc26","progressGreenDark":"#70b914","accentColor":"#347c19","textColor":"#2F2F2F","fontName":"","fontSize":20,"brandName":"","brandLogo":"","enable7tv":"off","enableBttv":"off","enableFfz":"off","pronouns":"off","autoFade":"off","soundEnabled":"off","showClock":"off","showSheen":"off","followSoundUrl":"","subSoundUrl":"","tipSoundUrl":"","cheerSoundUrl":"","raidSoundUrl":""},part="goal",clock=window.__senergyClock;
+  let playing=false,tick=null,settle=null,counter=0,chatIndex=0;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const lines=[['PixelPal','hey everyone!'],['CozyCrew','this layout feels so good'],['NightOwl','one more round?'],['ByteBuddy','one more is always the plan'],['RetroFan','just got here — hi chat!'],['PixelPal','welcome in, we saved you a seat'],['CozyCrew','that was such a close finish'],['NightOwl','I brought snacks for the whole chat'],['ByteBuddy','the corner camera is perfect here'],['RetroFan','ggs! ✨']];
+  function dispatch(listener,event){window.dispatchEvent(new CustomEvent('onEventReceived',{detail:{listener,event}}));}
+  function init(){
+    if(typeof window.loadFontsViaLink==='function')window.loadFontsViaLink=()=>{};
+    window.dispatchEvent(new CustomEvent('onWidgetLoad',{detail:{fieldData:fields,channel:{username:'senergy_demo',id:'local-demo',providerId:'local-demo'},session:{data:{'follower-total':{count:42},'subscriber-total':{count:42}}}}}));
+  }
+  function chat(){const [who,text]=lines[chatIndex++%lines.length];dispatch('message',{data:{displayName:who,nick:who,userId:'demo-'+who,msgId:'canvas-'+(++counter),text,sanitized:'',badges:[],emotes:[]}});}
+  function alert(){dispatch(counter%3===2?'subscriber-latest':'follower-latest',{name:lines[counter%lines.length][0],displayName:lines[counter%lines.length][0],activityId:'canvas-alert-'+(++counter),amount:1});}
+  function goal(){if(typeof window.goalCurrent==='number'&&window.goalCurrent>=50)init();dispatch('follower-latest',{name:lines[counter%lines.length][0],displayName:lines[counter%lines.length][0],activityId:'canvas-goal-'+(++counter)});}
+  function freeze(){
+    // Offscreen iframes can defer their first paint. Settle entry animations so
+    // a paused style picker never presents an apparently empty chat/window.
+    document.getAnimations().forEach(animation=>{const name=animation.animationName||'';if(name&&!/out|blink|cursor/i.test(name)&&Number.isFinite(animation.effect?.getComputedTiming().endTime)){try{animation.finish();}catch{}}});
+    clock.pause();
+  }
+  function pause(){playing=false;clock.cancel(tick);clock.cancel(settle);tick=null;freeze();}
+  function step(){if(part==='chat')chat();else if(part==='alerts')alert();else if(part==='goal')goal();}
+  function queue(){clock.cancel(tick);if(!playing)return;tick=clock.later(()=>{if(!playing)return;step();queue();},part==='alerts'?6800:part==='goal'?2600:2100);}
+  function play(){playing=true;clock.cancel(settle);clock.resume();queue();}
+  function one(action){clock.cancel(settle);clock.resume();if(action==='chat'&&part==='chat')chat();if(action==='alert'&&part==='alerts'){
+    // A paused seed card must not hold new test events behind its frozen timer.
+    clock.clearPending();if(typeof window.resetAlerts==='function')window.resetAlerts();else{window.alertQueue=[];window.isShowing=false;const stage=document.querySelector('.alert-stage');if(stage)stage.replaceChildren();}alert();
+  }if(action==='goal'&&part==='goal')goal();if(!playing)settle=clock.later(freeze,reduced.matches?80:650);}
+  window.addEventListener('message',event=>{
+    if(event.source!==parent||event.data?.type!=='senergy-demo')return;
+    const action=event.data.action;
+    if(action==='play')play();else if(action==='pause')pause();else if(action==='reset')location.reload();else if(['chat','alert','goal'].includes(action))one(action);
+  });
+  reduced.addEventListener('change',pause);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+  init();
+  if(part==='chat')for(let i=0;i<9;i++)chat();
+  else if(part==='alerts')alert();
+  settle=clock.later(()=>{if(!playing)freeze();document.documentElement.dataset.demoReady='true';parent.postMessage({type:'senergy-demo-ready'},'*');},650);
+})();
+</script></body></html>

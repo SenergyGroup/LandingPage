@@ -51,6 +51,9 @@ async function startFixture(external = false, preview = false, kitMock = '', pho
   let source = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
   assert.ok(source.includes('dotenv.config();'));
   source = source.replace('dotenv.config();', '/* Tests never load production secrets. */');
+  for (const localModule of ['stream-setup-page.mjs', 'stream-setup-export.mjs', 'public/stream-setup/layout.mjs', 'stream-setup-demos.mjs']) {
+    source = source.replace(`from "./${localModule}"`, `from ${JSON.stringify(pathToFileURL(path.join(root, localModule)).href)}`);
+  }
   source = source.replace('from "./showroom.mjs"', `from ${JSON.stringify(pathToFileURL(path.join(root, 'showroom.mjs')).href)}`);
   source = source.replace('const __dirname = path.dirname(__filename);', `const __dirname = ${JSON.stringify(root)};`);
   source = source.replace('const WIDGETS_PATH = path.join(__dirname, "config", "widgets.json");', `const WIDGETS_PATH = ${JSON.stringify(path.join(dir, 'widgets.json'))};`);
@@ -128,6 +131,54 @@ const download = async (fixture, token = 'repeat') => {
   assert.equal(bytes.subarray(0, 8).toString(), '%PDF-1.4');
   return response;
 };
+
+test('free setup routes stay separate from signup, credentials and gated downloads',async t=>{
+  const fixture=await startFixture(false,true);t.after(()=>fixture.close());
+  const home=await(await fetch(fixture.base)).text();assert.match(home,/href="\/stream-setup"/);
+  const page=await(await fetch(fixture.base+'/stream-setup?embedded=1&widget_url=PRIVATE_SENTINEL')).text();
+  assert.match(page,/Download free OBS setup/);assert.match(page,/No signup needed/);
+  assert.doesNotMatch(page,/PRIVATE_SENTINEL|googletagmanager|gtag\(|type="email"/);
+  const response=await fetch(fixture.base+'/stream-setup/export?preset=chatting&camera=off&chat=false&alerts=false&goal=false&frame=false&url=PRIVATE_SENTINEL');
+  assert.equal(response.status,200);assert.match(response.headers.get('content-disposition'),/senergy-chatting-obs.json/);
+  const collection=await response.json(),scene=collection.sources.find(s=>s.id==='scene');
+  assert.equal(collection.current_scene,'Live');
+  assert.equal(scene.settings.items.filter(i=>i.visible).length,1);
+  assert.doesNotMatch(JSON.stringify(collection),/PRIVATE_SENTINEL|https?:|file:|DesktopAudioDevice|AuxAudioDevice/);
+  const instructions=await fetch(fixture.base+'/stream-setup/instructions.txt');
+  assert.equal(instructions.status,200);assert.match(await instructions.text(),/Install\/share links are NOT live Browser Source URLs/i);
+  assert.equal((await fetch(fixture.base+'/download/test-repeat')).status,403);
+  assert.equal((await fixture.state('__claims')).length,6);
+});
+
+test('custom canvas export is the only new local POST route and preserves browser viewports',async t=>{
+  const fixture=await startFixture(false,true);t.after(()=>fixture.close());
+  const response=await fetch(fixture.base+'/stream-setup/export',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({boxes:{chat:{x:900,y:500,width:200,height:200,viewportWidth:400,viewportHeight:400}},url:'PRIVATE_SENTINEL'})});
+  assert.equal(response.status,200);
+  const collection=await response.json(),chat=collection.sources.find(s=>s.name==='CHAT · paste your live URL'),scene=collection.sources.find(s=>s.id==='scene'),item=scene.settings.items.find(i=>i.source_uuid===chat.uuid);
+  assert.deepEqual(item.pos,{x:900,y:500});assert.deepEqual(item.bounds,{x:200,y:200});assert.equal(chat.settings.width,400);assert.equal(chat.settings.height,400);
+  assert.doesNotMatch(JSON.stringify(collection),/PRIVATE_SENTINEL|\/demo\/|https?:/);
+  assert.equal((await fetch(fixture.base+'/claim',{method:'POST'})).status,403);
+  assert.equal((await fixture.state('__claims')).length,6);
+  const demo=await fetch(fixture.base+'/stream-setup/demo/xp/chat');assert.equal(demo.status,200);assert.equal(demo.headers.get('cache-control'),'no-store');assert.match(await demo.text(),/senergy-demo-ready/);
+  assert.equal((await fetch(fixture.base+'/stream-setup/demo/unknown/chat')).status,404);
+});
+
+test('production serves a shared desktop window and packaged offline product previews',async t=>{
+  const fixture=await startFixture();t.after(()=>fixture.close());
+  const outer=await(await fetch(fixture.base+'/stream-setup?widget_url=PRIVATE_SENTINEL')).text();
+  assert.match(outer,/data-initial-app="setup"/);assert.match(outer,/data-window="setup"/);
+  assert.match(outer,/class="desktop-icon[^"\n]*" href="\/stream-setup" data-open-app="setup"/);
+  assert.doesNotMatch(outer,/PRIVATE_SENTINEL|googletagmanager|gtag\(/);
+  const html=await(await fetch(fixture.base+'/stream-setup?embedded=1')).text();
+  assert.match(html,/Full library/);assert.match(html,/Download free OBS setup/);
+  assert.doesNotMatch(html,/close-builder|site-strip|window-glyphs/);
+  for(const part of ['chat','starting','brb','ending','music','music-library']){
+    const demo=await fetch(fixture.base+'/stream-setup/demo/mp3/'+part);assert.equal(demo.status,200);
+    assert.match(await demo.text(),/connect-src 'none'/);
+  }
+  assert.equal((await fetch(fixture.base+'/stream-setup/demo/mp3/constructor')).status,404);
+  assert.equal((await fetch(fixture.base+'/assets/stream-setup-demos/manifest.json')).status,404);
+});
 
 test('local PDF access survives repeat downloads, confirmation return, and interruption', async t => {
   const fixture = await startFixture();

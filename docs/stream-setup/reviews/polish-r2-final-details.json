@@ -1,0 +1,9 @@
+{
+  "fitCardStillVisible": true,
+  "fitChangesGeometry": true,
+  "secondFitChangesGeometry": false,
+  "undoAfterSecondFitRestoresSameGeometry": true,
+  "tagRight": 368.0,
+  "stageRight": 368,
+  "panHintOnNonoverflowing768": false
+}

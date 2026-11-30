@@ -1,0 +1,73 @@
+{
+  "scope": "Original code-native preview visuals; no paid product sources or production changes",
+  "contexts": {
+    "game": {
+      "playingChangesPixels": true,
+      "pausedPixelsStable": true,
+      "reducedMotionPixelsStable": true,
+      "waveNodes": 0,
+      "uniqueSvgIds": true,
+      "cameras": [
+        {
+          "label": "Illustrated fictional host, not a live camera feed",
+          "playing": "false"
+        },
+        {
+          "label": "Illustrated fictional guest, not a live camera feed",
+          "playing": "false"
+        },
+        {
+          "label": "Illustrated fictional guest, not a live camera feed",
+          "playing": "false"
+        }
+      ],
+      "initialSha256": "2388efd2099edd2a2cb060255c543ed013f279d2d50f85a97ad6dbb22b5f8941"
+    },
+    "screen": {
+      "playingChangesPixels": true,
+      "pausedPixelsStable": true,
+      "reducedMotionPixelsStable": true,
+      "waveNodes": 0,
+      "uniqueSvgIds": true,
+      "cameras": [
+        {
+          "label": "Illustrated fictional host, not a live camera feed",
+          "playing": "false"
+        },
+        {
+          "label": "Illustrated fictional guest, not a live camera feed",
+          "playing": "false"
+        },
+        {
+          "label": "Illustrated fictional guest, not a live camera feed",
+          "playing": "false"
+        }
+      ],
+      "initialSha256": "89e1d5e94e2837c68962cd178b8ca5f2be8cce19c508c524b92cc34afdbdceb4"
+    },
+    "creative": {
+      "playingChangesPixels": true,
+      "pausedPixelsStable": true,
+      "reducedMotionPixelsStable": true,
+      "waveNodes": 0,
+      "uniqueSvgIds": true,
+      "cameras": [
+        {
+          "label": "Illustrated fictional host, not a live camera feed",
+          "playing": "false"
+        },
+        {
+          "label": "Illustrated fictional guest, not a live camera feed",
+          "playing": "false"
+        },
+        {
+          "label": "Illustrated fictional guest, not a live camera feed",
+          "playing": "false"
+        }
+      ],
+      "initialSha256": "69a3876c19679edfaaee37e9c290803c6d604e075a7ea826dd6838b6800374e5"
+    }
+  },
+  "errors": [],
+  "externalRequests": []
+}

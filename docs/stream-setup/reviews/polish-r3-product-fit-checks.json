@@ -1,0 +1,257 @@
+{
+  "combinations": [
+    {
+      "domain": "gameplay",
+      "variant": "retro",
+      "family": "messenger",
+      "stylePreservesGeometry": true,
+      "fitNeeded": true,
+      "fitCardCompletes": true,
+      "unrelatedAndHiddenSourcesPreserved": true,
+      "noopAddsNoUndoStep": true
+    },
+    {
+      "domain": "gameplay",
+      "variant": "retro",
+      "family": "win95",
+      "stylePreservesGeometry": true,
+      "fitNeeded": true,
+      "fitCardCompletes": true,
+      "unrelatedAndHiddenSourcesPreserved": true,
+      "noopAddsNoUndoStep": true
+    },
+    {
+      "domain": "gameplay",
+      "variant": "retro",
+      "family": "xp",
+      "stylePreservesGeometry": true,
+      "fitNeeded": true,
+      "fitCardCompletes": true,
+      "unrelatedAndHiddenSourcesPreserved": true,
+      "noopAddsNoUndoStep": true
+    },
+    {
+      "domain": "gameplay",
+      "variant": "retro",
+      "family": "irc",
+      "stylePreservesGeometry": true,
+      "fitNeeded": true,
+      "fitCardCompletes": true,
+      "unrelatedAndHiddenSourcesPreserved": true,
+      "noopAddsNoUndoStep": true
+    },
+    {
+      "domain": "sidebar",
+      "variant": "bottom",
+      "family": "messenger",
+      "stylePreservesGeometry": true,
+      "fitNeeded": true,
+      "fitCardCompletes": true,
+      "unrelatedAndHiddenSourcesPreserved": true,
+      "noopAddsNoUndoStep": true
+    },
+    {
+      "domain": "sidebar",
+      "variant": "bottom",
+      "family": "win95",
+      "stylePreservesGeometry": true,
+      "fitNeeded": true,
+      "fitCardCompletes": true,
+      "unrelatedAndHiddenSourcesPreserved": true,
+      "noopAddsNoUndoStep": true
+    },
+    {
+      "domain": "sidebar",
+      "variant": "bottom",
+      "family": "xp",
+      "stylePreservesGeometry": true,
+      "fitNeeded": true,
+      "fitCardCompletes": true,
+      "unrelatedAndHiddenSourcesPreserved": true,
+      "noopAddsNoUndoStep": true
+    },
+    {
+      "domain": "sidebar",
+      "variant": "bottom",
+      "family": "irc",
+      "stylePreservesGeometry": true,
+      "fitNeeded": true,
+      "fitCardCompletes": true,
+      "unrelatedAndHiddenSourcesPreserved": true,
+      "noopAddsNoUndoStep": true
+    },
+    {
+      "domain": "chatting",
+      "variant": "portrait",
+      "family": "messenger",
+      "stylePreservesGeometry": true,
+      "fitNeeded": true,
+      "fitCardCompletes": true,
+      "unrelatedAndHiddenSourcesPreserved": true,
+      "noopAddsNoUndoStep": true
+    },
+    {
+      "domain": "chatting",
+      "variant": "portrait",
+      "family": "win95",
+      "stylePreservesGeometry": true,
+      "fitNeeded": true,
+      "fitCardCompletes": true,
+      "unrelatedAndHiddenSourcesPreserved": true,
+      "noopAddsNoUndoStep": true
+    },
+    {
+      "domain": "chatting",
+      "variant": "portrait",
+      "family": "xp",
+      "stylePreservesGeometry": true,
+      "fitNeeded": true,
+      "fitCardCompletes": true,
+      "unrelatedAndHiddenSourcesPreserved": true,
+      "noopAddsNoUndoStep": true
+    },
+    {
+      "domain": "chatting",
+      "variant": "portrait",
+      "family": "irc",
+      "stylePreservesGeometry": true,
+      "fitNeeded": true,
+      "fitCardCompletes": true,
+      "unrelatedAndHiddenSourcesPreserved": true,
+      "noopAddsNoUndoStep": true
+    },
+    {
+      "domain": "sharing",
+      "variant": "creative",
+      "family": "messenger",
+      "stylePreservesGeometry": true,
+      "fitNeeded": true,
+      "fitCardCompletes": true,
+      "unrelatedAndHiddenSourcesPreserved": true,
+      "noopAddsNoUndoStep": true
+    },
+    {
+      "domain": "sharing",
+      "variant": "creative",
+      "family": "win95",
+      "stylePreservesGeometry": true,
+      "fitNeeded": true,
+      "fitCardCompletes": true,
+      "unrelatedAndHiddenSourcesPreserved": true,
+      "noopAddsNoUndoStep": true
+    },
+    {
+      "domain": "sharing",
+      "variant": "creative",
+      "family": "xp",
+      "stylePreservesGeometry": true,
+      "fitNeeded": true,
+      "fitCardCompletes": true,
+      "unrelatedAndHiddenSourcesPreserved": true,
+      "noopAddsNoUndoStep": true
+    },
+    {
+      "domain": "sharing",
+      "variant": "creative",
+      "family": "irc",
+      "stylePreservesGeometry": true,
+      "fitNeeded": true,
+      "fitCardCompletes": true,
+      "unrelatedAndHiddenSourcesPreserved": true,
+      "noopAddsNoUndoStep": true
+    },
+    {
+      "domain": "guests",
+      "variant": "panel",
+      "family": "messenger",
+      "stylePreservesGeometry": true,
+      "fitNeeded": true,
+      "fitCardCompletes": true,
+      "unrelatedAndHiddenSourcesPreserved": true,
+      "noopAddsNoUndoStep": true
+    },
+    {
+      "domain": "guests",
+      "variant": "panel",
+      "family": "win95",
+      "stylePreservesGeometry": true,
+      "fitNeeded": true,
+      "fitCardCompletes": true,
+      "unrelatedAndHiddenSourcesPreserved": true,
+      "noopAddsNoUndoStep": true
+    },
+    {
+      "domain": "guests",
+      "variant": "panel",
+      "family": "xp",
+      "stylePreservesGeometry": true,
+      "fitNeeded": true,
+      "fitCardCompletes": true,
+      "unrelatedAndHiddenSourcesPreserved": true,
+      "noopAddsNoUndoStep": true
+    },
+    {
+      "domain": "guests",
+      "variant": "panel",
+      "family": "irc",
+      "stylePreservesGeometry": true,
+      "fitNeeded": true,
+      "fitCardCompletes": true,
+      "unrelatedAndHiddenSourcesPreserved": true,
+      "noopAddsNoUndoStep": true
+    },
+    {
+      "domain": "breaks",
+      "variant": "starting",
+      "family": "messenger",
+      "stylePreservesGeometry": true,
+      "fitNeeded": true,
+      "fitCardCompletes": true,
+      "unrelatedAndHiddenSourcesPreserved": true,
+      "noopAddsNoUndoStep": true
+    },
+    {
+      "domain": "breaks",
+      "variant": "starting",
+      "family": "win95",
+      "stylePreservesGeometry": true,
+      "fitNeeded": true,
+      "fitCardCompletes": true,
+      "unrelatedAndHiddenSourcesPreserved": true,
+      "noopAddsNoUndoStep": true
+    },
+    {
+      "domain": "breaks",
+      "variant": "starting",
+      "family": "xp",
+      "stylePreservesGeometry": true,
+      "fitNeeded": true,
+      "fitCardCompletes": true,
+      "unrelatedAndHiddenSourcesPreserved": true,
+      "noopAddsNoUndoStep": true
+    },
+    {
+      "domain": "breaks",
+      "variant": "starting",
+      "family": "irc",
+      "stylePreservesGeometry": true,
+      "fitNeeded": true,
+      "fitCardCompletes": true,
+      "unrelatedAndHiddenSourcesPreserved": true,
+      "noopAddsNoUndoStep": true
+    }
+  ],
+  "noVisibleWidgets": [
+    {
+      "domain": "gameplay",
+      "variant": "nocam",
+      "fitCardHidden": true
+    },
+    {
+      "domain": "breaks",
+      "variant": "brb",
+      "fitCardHidden": true
+    }
+  ],
+  "errors": []
+}

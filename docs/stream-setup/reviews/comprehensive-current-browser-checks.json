@@ -1,0 +1,129 @@
+{
+  "passed": [
+    "24 arrangements, six categories, correct defaults and no stale source nodes",
+    "camera placement and visibility preserve other sources in all six categories",
+    "pointer drag, anchored resize, undo/redo, numeric edits, click focus, arrows and nudge buttons",
+    "aspect limits and browser viewport versus scaled canvas bounds",
+    "four genuine families, independent mixed styles, native fitting, manual events and play/pause",
+    "native-viewport close-up, actual-pixel horizontal/vertical pan, event and teardown",
+    "real downloads preserve edited geometry, hidden slots, Window Capture, guests and native messages",
+    "long break text fits resized browser boxes and exports the same font",
+    "320/390/820 px: no overflow, numeric controls, stable canvas and bounded selection labels",
+    "reduced motion pauses native clocks; manual events, deep links and camera shape limits work"
+  ],
+  "layouts": [
+    [
+      "gameplay",
+      "classic"
+    ],
+    [
+      "gameplay",
+      "square"
+    ],
+    [
+      "gameplay",
+      "top"
+    ],
+    [
+      "gameplay",
+      "minimal"
+    ],
+    [
+      "gameplay",
+      "nocam"
+    ],
+    [
+      "gameplay",
+      "retro"
+    ],
+    [
+      "sidebar",
+      "classic"
+    ],
+    [
+      "sidebar",
+      "square"
+    ],
+    [
+      "sidebar",
+      "wide"
+    ],
+    [
+      "sidebar",
+      "bottom"
+    ],
+    [
+      "chatting",
+      "classic"
+    ],
+    [
+      "chatting",
+      "square"
+    ],
+    [
+      "chatting",
+      "full"
+    ],
+    [
+      "chatting",
+      "portrait"
+    ],
+    [
+      "sharing",
+      "classic"
+    ],
+    [
+      "sharing",
+      "reaction"
+    ],
+    [
+      "sharing",
+      "creative"
+    ],
+    [
+      "sharing",
+      "focus"
+    ],
+    [
+      "guests",
+      "classic"
+    ],
+    [
+      "guests",
+      "panel"
+    ],
+    [
+      "guests",
+      "presentation"
+    ],
+    [
+      "breaks",
+      "starting"
+    ],
+    [
+      "breaks",
+      "brb"
+    ],
+    [
+      "breaks",
+      "ending"
+    ]
+  ],
+  "viewports": [
+    [
+      320,
+      844
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      820,
+      1180
+    ]
+  ],
+  "console_errors": [],
+  "external_requests": [],
+  "status": "passed"
+}

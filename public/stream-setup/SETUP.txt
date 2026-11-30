@@ -1,0 +1,157 @@
+SENERGYGROUP STREAM SETUP BUILDER
+Windows / OBS Studio 33.0.3 / 1920 x 1080
+
+CANVAS EDITOR
+Choose one of 24 starting layouts across Gameplay Focus, Camera + Chat
+Sidebar, Just Chatting, Share & Create, Guests & Interviews and Stream Breaks.
+The Layouts, Styles and Edit tabs keep one tool panel open at a time.
+Select a source, drag to move, or use the numeric
+X/Y/Width/Height fields. Drag a corner to resize. Arrow keys move 1 pixel;
+Shift moves 10. Focus a corner and use arrows to resize. Undo/Redo includes
+geometry and style choices. A layout reset keeps your selected styles.
+
+The Styles library changes the whole look; the selected-source style selector
+changes only that piece. Camera and gameplay frames can have different styles.
+Styles preserve positions/display sizes. Fit widgets to this style uses their
+native starting shapes; this is optional and can be undone. The selected
+piece also offers its own starting shape. Close-up enlarges one piece for
+inspection. Actual size shows native pixels; scroll/pan to see a larger widget.
+Full preview enlarges the complete scene. On phones, the canvas stays above
+the scrolling tool panel, with numeric fields and nudge buttons for precise edits.
+
+Reflow viewport changes the space available to a widget so text wraps naturally.
+Scale proportionally retains that viewport while changing its display size.
+Native designs have minimum viewports: below them, the design is fitted into
+your smaller box without cropping its chrome. The inspector shows both sizes.
+OBS exports these Browser Source viewport dimensions separately from bounds.
+Keep proportions uses a stable ratio; Square, 16:9 and 3:4 choose a new ratio.
+
+Play runs fictional gameplay, an illustrated camera, chat, alerts
+and goal activity. Pause freezes it. Individual event buttons work while paused.
+The standard demo is provider-style illustration, not a live Twitch/SE feed.
+Product demonstrations run genuine widget code; none enters the export.
+
+FREE DOWNLOAD CONTENTS
+One scene per download. Gameplay/chatting layouts use native Game Capture and
+Video Capture Device sources. Share & Create uses Window Capture. Guest scenes
+add empty Browser Sources for guest feeds, and presentation adds Window Capture.
+Stream Breaks adds an editable native text message and starts capture hidden.
+Choosing a kit style replaces that message in the preview with the kit's own
+Starting Soon, BRB or Ending scene. Its export is a full-canvas empty Browser
+Source, with the standard message/chat hidden. Paste your installed scene URL
+into that source. The kit artwork and runtime are not included in the free JSON.
+Chat, alerts and goals use empty Browser Sources, with neutral color-source
+frames and removable guide cards. Turned-off elements import hidden.
+No paid widget runtime, paid artwork, owner URLs or demo scenery is included.
+
+IMPORT
+1. Save the .json. This is a native Scene Collection, not a ZIP or a Profile.
+2. Prefer a separate OBS test profile while trying a new scene. Check Settings
+   > Video > Base (Canvas) Resolution is 1920x1080. The collection does not
+   configure your output/account settings. Other canvas sizes need their own QA.
+3. OBS > Scene Collection > Import > Browse to the JSON > Import.
+4. Then choose the new Senergy collection from the Scene Collection menu.
+   Importing does not necessarily switch to it. Your existing collections remain.
+
+CONNECT YOUR SOURCES
+Camera: open Properties on "Camera - choose your device" (the separator shown
+in OBS is a centered dot). Choose YOUR video capture device and its supported
+resolution/FPS. Keep the existing Transform: Scale to outer bounds, centered,
+Crop to bounds enabled. It fills the intended slot without stretching.
+When a camera's aspect ratio differs from its slot, edges are cropped to fill.
+A 4:3 image in a 16:9 slot loses top and bottom; a wide feed in a square slot
+loses its sides. Do not use Reset Transform or Fit to Screen, which replaces
+the slot. Test this on your own device before going live.
+
+Game: open Properties on "Game - choose your window". Choose your game window.
+The source starts with an empty window target. Game Capture is Windows-native;
+some games need another OBS capture method. When replacing the source, copy its
+transform to the new source. The slot fits the whole image with letterboxing
+when aspect ratios differ. No application is chosen for you.
+
+Screen: open Properties on "Screen - choose your window". Choose the application
+you want to share. Window Capture keeps the whole image inside the slot. Check
+the application, privacy-sensitive content and supported capture method before
+going live. The creative example is fictional, not your actual desktop.
+
+Guests: open each Guest Browser Source and paste your provider's live guest-feed
+URL. The default viewport is 960x540; keep the exported Width/Height if edited.
+Connect guests and set up their audio in your provider/OBS. Avoid capturing the
+same guest audio twice. The illustrated guests are demos, not connected calls.
+
+Breaks: edit the message in the builder (up to 100 characters), or open Properties
+on "Scene message - edit this text" in OBS. Text automatically fits the builder
+box and exports that font size. Very small boxes reduce readability; enlarge
+them or shorten the message. Native font rendering may wrap slightly differently.
+Starting Soon, Be Right Back and Ending are individual scene downloads, not
+an automatically switched scene pack. No countdown, audio muting or scheduled
+scene change is configured. A hidden capture source does not mute other audio.
+
+Chat, alerts, goal: open each enabled Browser Source's Properties. Replace
+about:blank with YOUR live overlay/widget URL. Keep its exported Width/Height.
+Provider install/share links are NOT live Browser Source URLs. Install and
+configure the widget in your own provider account first, then copy its runtime
+URL. If its content doesn't fit, adjust its layout inside the provider. Treat
+that URL as private. The website does not ask for, save or log it.
+
+LimeLink music: the MP3 style adds a movable music player. Its preview uses the
+real LimeLink interface with sample tracks; it does not play audio or connect to
+your computer's music. Select Music player > Edit > Player view for Compact
+player (600x270) or Full library (800x650). Both can be resized on the canvas.
+In OBS, paste YOUR LimeLink helper's matching compact or full-player URL into
+the MUSIC PLAYER Browser Source. Keep the exported viewport dimensions.
+Install/configure the Windows helper and its music connection first.
+Route your music audio separately and avoid capturing it twice. You can hide
+the player with its eye toggle, resize it or use Close-up to inspect its details.
+
+GUIDES, FRAMES AND VISIBILITY
+Sources are deliberately locked in position; Properties still works.
+Guide fills and Guide label sources are positioning aids, not functioning
+widgets. Hide both after connecting a source. For transparent chat/alerts/goals,
+hide their guide fill and label so they don't show through between events.
+Keep the separate Frame sources if wanted. Background can remain.
+Toggles control visibility, not deletion. A disabled source remains in the
+collection with its eye off; switching it on later needs setup in OBS.
+
+AUDIO AND STREAM SETTINGS
+This collection has no global microphone/desktop-audio devices. Add your own
+audio sources and check mic/game levels, monitoring and sync. The camera's audio
+is muted and game audio capture is off to avoid unexpected duplicate audio.
+Make a short local recording and listen back before streaming.
+No automatic account login, stream key, bitrate, encoder or output setup.
+
+MOVING FILES
+The free JSON is self-contained: native colors/text and empty live-source slots.
+There are no image, video or local Browser Source file paths to relink.
+Move the JSON to another folder and import it there. No extraction is needed.
+If YOU later add local images/videos/HTML, OBS may ask you to relink those when
+moving them. Use Scene Collection > Check for Missing Files for your own assets.
+
+TEST STATUS AND LIMITS
+Target: Windows, OBS 33.0.3 portable in an isolated local test collection.
+Native device check: OBS Virtual Camera, 1280x720 -> 400x225 slot, retained.
+No physical webcam was available. Switching a physical device between 1080p
+and 640x480 must be checked on your own device. Our isolated checks cover
+round-trip, geometry, crop, visibility and relocation evidence.
+macOS/Linux and other OBS versions have not been tested. Downloading a file is
+not proof of successful import, device compatibility or a stream-ready setup.
+
+OPTIONAL STYLING
+Retro Messenger, Win95, XP, IRC and Retro MP3 use genuine demo runtimes.
+Each kit style includes its own Starting Soon, BRB and Ending scene designs.
+MP3 uses the kit's XP-style chat and original LimeLink player interface.
+The Win95 kit shares Messenger alerts/goal/frame. IRC's extra kit components
+are separate previews; the linked chat listing does not promise those components.
+Win95 also shares the Messenger scenes. MP3/LimeLink previews have no linked
+published kit listing yet; no unrelated chat listing is used as a substitute.
+Paid widgets need purchase, provider installation/configuration and YOUR URLs.
+Twitch profile panels are separate: use the existing Panel Maker below-stream.
+Your free layout has no signup requirement. Newsletter participation is optional:
+monthly widget drops and community votes, with email confirmation in the existing
+free-widget claim flow.
+
+Edits are local to this page. Download your scene before refreshing or leaving this browser tab;
+closing the desktop window keeps edits until the tab is refreshed or closed.
+There is no saved account, cross-device sync or re-import into this editor.
+
+Help: info@senergygroup.org

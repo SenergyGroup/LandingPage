@@ -1,0 +1,955 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>Retro MP3 starting · sample preview</title><style>html,body{margin:0;padding:0;width:100%;height:100%;background:transparent;overflow:hidden}/* ============================================================
+   RETRO MP3 KIT — STARTING SOON (SE full-canvas scene) — css.txt
+   Kit: retro-mp3 · hero: sku-legacy-16-retro-mp3
+   Token syntax identical to SL/SE: {fieldName}
+
+   Family tokens from the hero download-client chat widget:
+   putty chrome #d8d5cf / panels #ece9e1 #f6f4ef, field bg #f3f1ec,
+   lines #b9b5ad / #8b877f, frame border #a6a29a, header gradient
+   #d8d4cd→#c8c4bd with white text-shadow, greens #a8ef5c→#62c11d→
+   #2f8b10 (accent #48a91c, percent #4d9c1c), stop-red #eb7f75→#d95046,
+   button face #e6e2db, inset bevels #f9f7f3 / #a7a39b. Tahoma 13-base,
+   -webkit-font-smoothing: none, bold 700 headers.
+
+   Scenes run for HOURS — all motion is transform/opacity only and
+   loops cleanly. Desktop texture layers are STATIC (zero per-frame
+   cost); only the progress fill (JS-driven transform) and one status
+   arrow's opacity pulse move.
+   ============================================================ */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  --ui-scale:       1;
+  --bg-color:       #9bce3a;
+  --panel-bg:       #eeeddb;
+  --text-color:     #315908;
+  --accent:         #73ae13;
+  --title-size:     70px;
+  --font-size:      20px;
+  --custom-font:    '';
+
+  /* Fixed family tokens (hero css.txt is the source of truth) */
+  --ui-panel:       #ece9e1;
+  --ui-panel-2:     #f6f4ef;
+  --ui-field:       #f3f1ec;
+  --ui-row-alt:     #e9e6e0;
+  --ui-line:        #b9b5ad;
+  --ui-line-dark:   #8b877f;
+  --ui-frame:       #a6a29a;
+  --ui-text-soft:   #5e5a53;
+  --btn-face:       #e6e2db;
+  --bevel-light:    #f9f7f3;
+  --bevel-dark:     #a7a39b;
+  --green-light:    #a8ef5c;
+  --green-mid:      #62c11d;
+  --green-dark:     #2f8b10;
+  --green-percent:  #4d9c1c;
+
+  background: transparent;
+  color: var(--text-color);
+  font-size: var(--font-size);
+  font-family: 'Tahoma', 'Segoe UI', Geneva, Verdana, sans-serif;
+  -webkit-font-smoothing: none;
+}
+
+.wf-active body { font-family: var(--custom-font), 'Tahoma', 'Segoe UI', Geneva, Verdana, sans-serif; }
+
+/* === Stage — the muted teal-grey desktop === */
+/* bgMode token: "solid" paints the desktop color + texture, "transparent"
+   lets the streamer layer the scene over their own background. */
+.scene-stage {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-solid);
+}
+.scene-stage {
+  --bg-solid: var(--bg-color);
+  --bg-transparent: transparent;
+  --fx-solid: 1;
+  --fx-transparent: 0;
+}
+
+/* Static dither + scanline texture (stage-anchored, zero per-frame cost) */
+.desk-texture {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: var(--fx-solid);
+  background-image:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.055) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 2px);
+}
+
+/* Soft static light pooled behind the window */
+.desk-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: var(--fx-solid);
+  background:
+    radial-gradient(58% 52% at 50% 44%, rgba(236, 233, 225, 0.10), rgba(236, 233, 225, 0) 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(0, 0, 0, 0.10) 100%);
+}
+
+/* === Auto-fit design canvas (fixed 1920x1080) === */
+.scene-canvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1920px;
+  height: 1080px;
+  transform: translate(-50%, -50%) scale(var(--fit-scale, 1));
+  z-index: 1;
+}
+
+/* === The putty download window === */
+.scene-panel {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  transform: translate(-50%, -50%) scale(var(--ui-scale));
+  transform-origin: center;
+  width: 980px;
+  background: var(--panel-bg);
+  border: 1px solid var(--ui-frame);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    0 3px 14px rgba(0, 0, 0, 0.28);
+  text-align: center;
+}
+
+/* --- Title bar (header gradient + white text-shadow, hero pattern) --- */
+.dl-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 0 10px 0 14px;
+  background: linear-gradient(#d8d4cd, #c8c4bd);
+  border-bottom: 1px solid var(--ui-line-dark);
+}
+
+.dl-title-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+}
+
+.mp3-note {
+  color: var(--accent);
+  font-size: 22px;
+  line-height: 1;
+  font-weight: 700;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.scene-title {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  font-weight: 700;
+  font-size: 22px;
+  color: #3a3936;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dl-winbtns {
+  display: inline-flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.dl-winbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 24px;
+  border: 1px solid #8f8b84;
+  background: linear-gradient(#f8f6f1, var(--btn-face));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 0 rgba(255, 255, 255, 0.5);
+  color: #2c2c2c;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.glyph-min {
+  width: 10px;
+  height: 2px;
+  margin-top: 10px;
+  background: #2c2c2c;
+}
+
+.glyph-max {
+  width: 10px;
+  height: 9px;
+  border: 1px solid #2c2c2c;
+  border-top-width: 3px;
+}
+
+.glyph-close { font-weight: 700; }
+
+/* --- Window body --- */
+.dl-body {
+  padding: 34px 44px 26px;
+  background: var(--ui-panel);
+}
+
+.scene-subtitle {
+  font-size: var(--title-size);
+  font-weight: 700;
+  color: var(--text-color);
+  letter-spacing: 0.5px;
+  margin-bottom: 28px;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+.scene-subtitle:empty { display: none; }
+
+/* Hero inset bevel (light top/left, dark bottom/right) */
+.inset-panel {
+  border-top: 1px solid var(--bevel-light);
+  border-left: 1px solid var(--bevel-light);
+  border-right: 1px solid var(--bevel-dark);
+  border-bottom: 1px solid var(--bevel-dark);
+}
+
+.dl-transfer {
+  padding: 20px 22px 16px;
+  background: var(--ui-field);
+  margin-bottom: 24px;
+}
+
+/* --- The big green progress bar (hero mini-progress, supersized) --- */
+.scene-progress {
+  height: 34px;
+  border: 1px solid #769766;
+  border-radius: 2px;
+  background: linear-gradient(#edf8e8, #d8ead0);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.9),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  position: relative;
+}
+
+/* Fill is JS-driven: transform scaleX(0→0.97), never completing.
+   transform-only — no width/layout animation. */
+.scene-progress-fill {
+  position: absolute;
+  top: 0; left: 0; bottom: 0;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: linear-gradient(
+    to bottom,
+    var(--green-light) 0%,
+    var(--green-mid) 55%,
+    var(--green-dark) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+  will-change: transform;
+}
+
+/* --- Readouts: percent | size | speed | ETA --- */
+.dl-readouts {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 14px;
+  font-size: calc(var(--font-size) + 2px);
+  color: var(--ui-text-soft);
+  white-space: nowrap;
+}
+
+.dl-percent {
+  color: var(--green-percent);
+  font-weight: 700;
+  font-size: calc(var(--font-size) + 6px);
+}
+
+.dl-sep { color: var(--ui-line); }
+
+/* --- Cycling status line --- */
+.scene-status {
+  font-size: calc(var(--font-size) + 4px);
+  min-height: calc((var(--font-size) + 4px) * 1.5);
+  color: var(--ui-text-soft);
+  margin-bottom: 22px;
+}
+
+/* --- Stop Download button row (hero vocabulary) --- */
+.dl-btn-row {
+  display: flex;
+  justify-content: center;
+}
+
+.dl-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 240px;
+  padding: 12px 26px;
+  border: 1px solid #8f8b84;
+  background: linear-gradient(#f8f6f1, var(--btn-face));
+  color: #2c2c2c;
+  font-size: calc(var(--font-size) + 1px);
+  line-height: 1;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.stop-square {
+  width: 15px;
+  height: 15px;
+  background: linear-gradient(#eb7f75, #d95046);
+  border: 1px solid #a34842;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+/* --- Downloads/Uploads status strip (hero status-row) --- */
+.dl-statusbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 6px 14px;
+  background: linear-gradient(#cfcac2, #c7c2ba);
+  border-top: 1px solid #b4b0a8;
+  color: #46413b;
+  font-size: calc(var(--font-size) - 2px);
+}
+
+.statusbar-left,
+.statusbar-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.statusbar-divider {
+  width: 1px;
+  height: 15px;
+  background: #9e9991;
+}
+
+.statusbar-net {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+/* Hero status icons: rate corner, dot, up/down arrows, signal bars */
+.status-rate-icon {
+  width: 14px;
+  height: 14px;
+  position: relative;
+  display: inline-block;
+}
+
+.status-rate-icon::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  bottom: 1px;
+  width: 12px;
+  height: 9px;
+  border-left: 2px solid #4d8f22;
+  border-bottom: 2px solid #4d8f22;
+  transform: skew(-28deg);
+}
+
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #8a8882;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.status-arrow {
+  position: relative;
+  display: inline-block;
+  width: 9px;
+  height: 13px;
+}
+
+.status-arrow.up::before,
+.status-arrow.down::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  border-left: 4.5px solid transparent;
+  border-right: 4.5px solid transparent;
+}
+
+.status-arrow.up::before {
+  top: 1px;
+  border-bottom: 9px solid #4c9421;
+}
+
+.status-arrow.down::before {
+  bottom: 1px;
+  border-top: 9px solid #4c9421;
+}
+
+/* Downloading: the down arrow gently pulses (opacity-only, loop-safe) */
+.status-arrow.pulse {
+  animation: mp3ArrowPulse 2.4s ease-in-out infinite;
+}
+
+.status-bars {
+  width: 15px;
+  height: 11px;
+  position: relative;
+  display: inline-block;
+}
+
+.status-bars::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 3px;
+  height: 5px;
+  background: #7b7871;
+  box-shadow: 4px -2px 0 #7b7871, 8px -4px 0 #7b7871, 12px -6px 0 #7b7871;
+}
+
+/* === Taskbar (stage-anchored: NOT inside .scene-canvas) === */
+/* Sits on .scene-stage so it always hugs the real bottom edge and spans
+   full width at any layer shape (messenger-kit pitfall). Sizes multiply
+   by --fit-scale so it stays proportional to the fit-scaled window. */
+.mp3-taskbar {
+  --tbs: calc(1.5 * var(--fit-scale, 1));
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  z-index: 5;
+  height: calc(34px * var(--tbs));
+  display: flex;
+  align-items: center;
+  gap: calc(6px * var(--tbs));
+  padding: 0 calc(8px * var(--tbs));
+  background: linear-gradient(#e2dfd8, var(--panel-bg));
+  border-top: 1px solid #ffffff;
+  box-shadow: 0 -1px 0 var(--ui-line-dark);
+}
+.mp3-taskbar.hidden { display: none; }
+
+.task-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(6px * var(--tbs));
+  height: calc(26px * var(--tbs));
+  padding: 0 calc(12px * var(--tbs));
+  font-size: calc(12px * var(--tbs));
+  font-weight: 700;
+  color: #2c2c2c;
+  border: 1px solid #8f8b84;
+  background: linear-gradient(#f8f6f1, var(--btn-face));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.task-note {
+  font-size: calc(14px * var(--tbs));
+  text-shadow: none;
+}
+
+/* Pressed-in tab for the active transfer window */
+.task-tab {
+  display: inline-flex;
+  align-items: center;
+  max-width: 46%;
+  height: calc(26px * var(--tbs));
+  padding: 0 calc(14px * var(--tbs));
+  font-size: calc(12px * var(--tbs));
+  color: #2f2f2f;
+  border-top: 1px solid var(--bevel-dark);
+  border-left: 1px solid var(--bevel-dark);
+  border-right: 1px solid var(--bevel-light);
+  border-bottom: 1px solid var(--bevel-light);
+  background: var(--ui-panel);
+  box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.task-tab-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.task-spacer { flex: 1 1 auto; }
+
+.task-clock-cell {
+  display: inline-flex;
+  align-items: center;
+  height: calc(26px * var(--tbs));
+  padding: 0 calc(14px * var(--tbs));
+  font-size: calc(12px * var(--tbs));
+  color: #2f2f2f;
+  border-top: 1px solid var(--bevel-dark);
+  border-left: 1px solid var(--bevel-dark);
+  border-right: 1px solid var(--bevel-light);
+  border-bottom: 1px solid var(--bevel-light);
+  background: var(--ui-panel-2);
+}
+
+/* === Keyframes (opacity only — cheap for long runs) === */
+@keyframes mp3ArrowPulse {
+  0%, 100% { opacity: 0.3; }
+  50%      { opacity: 1; }
+}
+
+/* Reduced motion: freeze ambient loops (JS also parks the fill statically) */
+.reduced-motion .status-arrow.pulse {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .status-arrow.pulse { animation: none !important; }
+}
+
+
+/* MP3 review revision 1: transfer library composition, shared across states. */
+.scene-panel{width:1080px;left:700px;top:530px;text-align:left;box-shadow:0 20px 42px #16251e38,inset 0 1px #fff}
+.dl-titlebar{min-height:52px;padding:0 18px}.scene-title{font-size:23px}
+.dl-body{padding:38px 42px 30px}.scene-subtitle{font-size:76px;line-height:1.12;letter-spacing:-2px;margin:0 0 28px}
+.dl-transfer{padding:22px;margin-bottom:22px}.scene-progress{height:30px}
+.dl-readouts{justify-content:space-between;font-size:20px;gap:10px}.dl-percent{font-size:25px;color:#2d6e17}
+.scene-status{font-size:23px;line-height:1.4;margin-bottom:20px;min-height:34px;color:#4d4942}
+.dl-btn-row{justify-content:flex-start}.dl-action-btn{font-size:19px;padding:12px 24px;min-width:210px}
+.dl-statusbar{font-size:18px;min-height:42px;padding:8px 18px}
+.desk-texture{opacity:.28}.desk-glow{background:radial-gradient(ellipse at 35% 40%,#ecf2df22,transparent 65%)}
+.library-heading{position:absolute;left:160px;top:118px;color:#f5f3e9;font:700 24px Arial,Helvetica,sans-serif;letter-spacing:3px}
+.library-heading span{display:block;margin-top:15px;font:16px Arial,Helvetica,sans-serif;letter-spacing:1px;color:#e0e6dc}
+.library{position:absolute;left:1280px;top:296px;width:480px;background:#d8d5cf;border:1px solid #8b877f;box-shadow:0 16px 36px #16251e33,inset 0 1px #fff;color:#2f2f2f}
+.library-title{background:linear-gradient(#e2dfd8,#c8c4bd);padding:15px 18px;border-bottom:1px solid #8b877f;font:bold 22px Arial,Helvetica,sans-serif}
+.library-tabs{display:flex;gap:24px;padding:15px 20px 0;font:18px Arial,Helvetica,sans-serif;background:#ece9e1}.library-tabs b{padding-bottom:12px;border-bottom:3px solid #438a23}.library-tabs span{color:#676257}
+.library-row{display:grid;grid-template-columns:34px 1fr 66px;align-items:center;gap:10px;padding:22px 18px;border-bottom:1px solid #d0cdc4;background:#f3f1ec;font:19px Arial,Helvetica,sans-serif}
+.library-row:nth-child(even){background:#e9e6e0}.library-row.active{background:#e1edcd;box-shadow:inset 4px 0 #498c27}.library-row small{display:block;margin-top:7px;color:#5e5a53;font:16px Arial,Helvetica,sans-serif}.library-row i{font-style:normal;color:#39741f}.library-row em{font-style:normal;font-size:16px;color:#605c54;text-align:right}
+.library-footer{padding:16px 20px;font:17px Arial,Helvetica,sans-serif;color:#4d4942;display:flex;justify-content:space-between}
+.library-note{position:absolute;left:1280px;top:785px;font:18px Arial,Helvetica,sans-serif;color:#e4e9de;line-height:1.65}
+.dl-playlist-wrap{margin-top:18px}.pl-header{font-size:17px}.dl-playlist{font-size:18px}
+.mp3-taskbar{--tbs:calc(1.5 * var(--fit-scale,1))}
+
+/* Stable system-font fallback across OBS/browser hosts. */
+body, body *, .wf-active body, .wf-active body *{font-family:var(--mp3-font,Arial),Helvetica,sans-serif}
+
+.scene-subtitle{font-size:var(--title-size);overflow-wrap:anywhere}.dl-readouts{flex-wrap:wrap}.library-note{font-size:18px}
+
+.scene-stage *,.alert-stage *,.goal-stage *,.gf-frame *{font-family:var(--mp3-font,Arial),Helvetica,sans-serif}
+
+
+/* Cycle 2: original lime-link client, XP-era chrome. */
+.xp-controls{display:flex;gap:4px;margin-left:auto;flex-shrink:0}.xp-controls i{font-style:normal;width:29px;height:28px;display:grid;place-items:center;background:linear-gradient(#7db9fc,#1765d4);border:1px solid #fff;border-radius:4px;color:white;font:bold 23px Arial;box-shadow:inset 1px 1px 2px #fff8}.xp-controls i:last-child{background:linear-gradient(#f8ac8b,#d63b17)}
+.xp-brand{display:flex!important;align-items:center;gap:10px;margin-left:auto;color:#5a9f12;font:40px Arial;letter-spacing:-2px}.xp-brand>span{line-height:.85}.xp-brand>span>span{font-weight:bold}.xp-brand small{display:block;font:bold 10px Arial;letter-spacing:4px;text-align:right;margin-top:9px;color:#4e6a2d}.xp-mark{display:grid;place-items:center;border-radius:10px;width:47px;height:47px;box-shadow:inset 1px 2px 3px #efffbf,inset -1px -2px 2px #438d13;background:linear-gradient(135deg,#dbff49,#81ce0d 55%,#57a008);color:#fff;font:bold 35px Arial;text-shadow:1px 1px #4e9c0c;letter-spacing:0}
+.xp-menu{height:34px;padding:8px 12px;background:#f0efdf;border-bottom:1px solid #aaa895;color:#20251a;font:18px Arial;white-space:nowrap}
+.xp-toolbar{display:flex;align-items:center;gap:28px;padding:10px 20px;height:82px;background:#eeeddb;border-bottom:2px solid #aaa895;font:23px Arial;color:#293021}.xp-toolbar>span{display:flex;align-items:center;gap:9px}.xp-toolbar>span>i{font-style:normal;display:grid;place-items:center;font:36px Arial;color:#3472a0;text-shadow:1px 1px white}
+
+.desk-texture{opacity:.06;background:repeating-linear-gradient(0deg,transparent 0 3px,#fff 4px)}.desk-glow{background:radial-gradient(ellipse at 10% 0%,#eaffb8aa,transparent 65%),radial-gradient(ellipse at 100% 100%,#35680555,transparent 80%)}
+.xp-app{position:absolute;left:150px;top:80px;width:1620px;height:875px;background:#eeeddb;border:3px solid #0755c7;border-radius:10px 10px 0 0;box-shadow:0 15px 40px #254f1e55;overflow:hidden;color:#28301f}
+.xp-app-title{height:48px;display:flex;align-items:center;gap:10px;padding:0 9px;background:linear-gradient(#52a4ff 0%,#1677ed 10%,#0058dd 48%,#0866e9 85%,#004cc5 100%);color:#fff;font-size:23px;text-shadow:1px 1px #16458b}.xp-tiny-mark{color:#baff36;font-size:28px}
+.xp-sidebar{position:absolute;top:164px;left:8px;width:282px;bottom:45px;font-size:20px;display:flex;flex-direction:column;gap:13px}.xp-filter-label{font-size:18px;padding:7px 5px 0}.xp-sidebar section{border:1px solid #9b9e8a;box-shadow:inset 1px 1px white;background:#fff;overflow:hidden}.xp-sidebar h3{height:30px;margin:0;display:grid;place-items:center;font-size:19px;background:linear-gradient(#ffffdb,#e8f16b 42%,#c4d83d 55%,#eef6ab);border-bottom:1px solid #aaa95c}.xp-sidebar p{margin:0;padding:9px 12px;font-size:18px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.xp-sidebar p:nth-child(odd){background:#f0f5ff}.xp-sidebar p.selected{font-weight:bold;background:#e6efd5}.xp-peer{margin-top:auto;text-align:center;padding:15px 0 10px}.xp-peer b{color:#518a08;font-size:28px;display:block}.xp-peer span{display:block;font-size:18px;margin-top:8px}.xp-peer small{display:block;font-size:14px;margin-top:8px;color:#676c56}
+.xp-search-tab{position:absolute;left:304px;top:176px;font-size:20px;background:#fffef0;border:1px solid #a0a38d;border-bottom:0;padding:8px 12px;border-radius:5px 5px 0 0}.xp-search-tab span{margin-left:20px;color:#b35220}
+.scene-panel{position:absolute;left:304px;top:216px;transform:none;width:1290px;height:352px;border:1px solid #a0a38d;box-shadow:inset 1px 1px white;background:#fffef5;text-align:left}.dl-titlebar{height:34px;min-height:0;padding:7px 20px;background:linear-gradient(#f4f4e8,#e1e1cb);border-bottom:1px solid #c4c5b3}.scene-title{font-size:18px;color:#596345}.dl-body{padding:20px 27px}.scene-subtitle{font-size:var(--title-size);font-weight:bold;letter-spacing:-2px;line-height:1.05;margin:0 0 9px;color:#315908}.scene-status{font-size:23px;min-height:30px;line-height:1.25;margin:0 0 16px;color:#596345}.dl-transfer{border:0;background:transparent;padding:0;margin:0 0 12px}.scene-progress{height:31px;background:#fff;border:1px solid #8c9a70;box-shadow:inset 1px 1px 3px #80964b44}.scene-progress-fill{background:repeating-linear-gradient(90deg,transparent 0 17px,#fff9 17px 20px),linear-gradient(#e4ff84,#a4dc26 48%,#70b914 50%,#a8df38);box-shadow:none}.dl-readouts{display:flex;justify-content:space-between;font-size:19px;margin-top:9px;color:#50583e}.dl-percent{font-size:22px;color:#3e6e0e}.dl-btn-row{display:flex;align-items:center;gap:20px}.dl-action-btn{min-width:230px;font-size:18px;padding:9px 14px;border:1px solid #8c9b74;background:linear-gradient(#fffef7,#e1e5cd);color:#3f4d2b}.xp-state-note{font-size:18px;color:#63704c}
+.library{position:absolute;left:304px;top:584px;width:1290px;height:232px;border:1px solid #a0a38d;box-shadow:none;background:white}.library-title{height:32px;padding:7px 12px;font-size:17px;background:linear-gradient(#ffffdc,#d9e68c);border-bottom:1px solid #b0b883}.library-tabs{height:30px;padding:6px 12px;display:grid;grid-template-columns:175px 1fr 200px 80px 100px;gap:0;font-size:17px;background:linear-gradient(#fffef1,#e9e8d8);border-bottom:1px solid #b8bba9}.library-tabs b{padding:0;border:0}.library-row{height:43px;display:grid;grid-template-columns:28px 147px 1fr 200px 80px 100px;gap:0;padding:9px 12px;border:0;font-size:20px;background:white}.library-row:nth-child(even){background:#edf3ff}.library-row.active{background:#e5f5c7;box-shadow:inset 3px 0 #81b919}.library-row i{color:#5c8d0c;font-size:22px}.library-row strong{font-size:20px;color:#c69a22;letter-spacing:1px;text-shadow:0 1px #715b24}.library-row em{text-align:left;font-size:18px;color:#52633c}.library-row>span{font-size:17px;color:#62695b}.library-footer{padding:8px 14px;font-size:16px;height:36px;background:#f5f5eb}
+.library.has-socials .library-tabs,.library.has-socials .library-row,.library.has-socials .library-footer{display:none}.dl-playlist-wrap{margin:0;padding:0}.pl-header{display:none}.dl-playlist{font-size:20px}.pl-row{padding:11px 16px;background:#f1f6ff;border-bottom:1px solid #d7dfcd}.library-note,.library-heading{display:none}
+.xp-app-status{position:absolute;bottom:0;left:0;right:0;height:37px;padding:6px 14px;display:flex;align-items:center;gap:28px;background:#eeeddb;border-top:1px solid #9ea487;font-size:17px}.xp-app-status>b{color:#549012;letter-spacing:1px}.xp-player{margin-left:auto;font-size:22px;color:#222}
+.mp3-taskbar{background:linear-gradient(#52a4ff 0%,#1677ed 10%,#0058dd 48%,#0866e9 85%,#004cc5 100%);border-top:2px solid #68aeff;color:white}.task-btn{background:linear-gradient(#91d644,#3e9119);color:white;border-color:#26760b;border-radius:0 12px 12px 0;text-shadow:1px 1px #2e6c08}.task-tab{background:#2677dc;color:white;border-color:#1058b8;box-shadow:inset 1px 1px #5795ed}.task-clock-cell{background:#2c9ce9;color:white;border:0}
+
+
+/* Round 2: protected sidebar rows and social-table bounds. */
+.xp-sidebar{gap:10px}.xp-sidebar section{flex-shrink:0}.xp-sidebar p{padding:7px 12px;height:35px;line-height:21px}.xp-sidebar h3{height:28px}.xp-filter-label{padding-top:4px}.xp-peer{padding:4px 0 0}.xp-peer b{font-size:25px}.xp-peer span{font-size:17px;margin-top:4px}.xp-peer small{font-size:14px;margin-top:5px}.xp-mark svg{width:51px;height:51px;filter:drop-shadow(1px 1px 1px #59970d55)}.xp-mark{width:52px;height:52px;border-radius:12px}
+.scene-panel .dl-body{background:#fffef5}.library.has-socials{left:304px;top:584px;height:232px}.library.has-socials .dl-playlist-wrap{display:block;margin:0;border:0;padding:0}.library.has-socials .pl-header{display:none}.library.has-socials .pl-row{min-height:0;height:64px;padding:13px 18px;font-size:21px}.library.has-socials .pl-row:nth-child(odd){background:white}.library.has-socials .pl-row:nth-child(even){background:#edf3ff}.library.has-socials .pl-name{font-size:21px;line-height:1.25;overflow-wrap:anywhere;white-space:normal}
+
+
+.xp-app{left:960px;top:517.5px;transform:translate(-50%,-50%) scale(var(--ui-scale));transform-origin:center;background:var(--panel-bg)}.scene-subtitle{color:var(--text-color)}.scene-status{font-size:calc(var(--font-size)*1.15)}.xp-toolbar,.xp-app-status{background:var(--panel-bg)}.mp3-taskbar{--tbs:calc(1.5 * var(--fit-scale,1))}
+
+@media(prefers-reduced-motion:reduce){.chat-anim{opacity:1!important;transform:none!important}}
+/* Owner-requested branding; hidden until customized. */
+.mp3-custom-logo{display:block;width:100%;height:100%;object-fit:contain}
+.gf-title-icon .mp3-custom-logo{width:calc(13px * var(--tb));height:calc(13px * var(--tb))}
+.mp3-custom-brand{display:flex;align-items:center;gap:8px;min-width:0;padding:6px 12px;background:var(--panel-bg,#eeeddb);color:var(--text-color,#315908);font:bold 14px Arial,sans-serif;border-bottom:1px solid #b5ba9e}
+.mp3-custom-brand .mp3-custom-logo{width:28px;height:28px;flex:0 0 28px}
+.mp3-custom-brand>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.xp-brand>span{max-width:350px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xp-app-title>b,.xp-chat-title>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.xp-chat-tools>b{max-width:65%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xp-chat-tools>b>small{flex-shrink:0}.xp-sidebar section p,.xp-sidebar section h3{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.library-row>div,.library-row>em,.library-row>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+</style><style>html[data-paused=true] *,html[data-paused=true] *::before,html[data-paused=true] *::after{animation-play-state:paused!important}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.001ms!important;animation-iteration-count:1!important;transition-duration:0.001ms!important}}</style><script>
+(() => {
+  const nativeSet=window.setTimeout.bind(window),nativeClear=window.clearTimeout.bind(window);
+  const timers=new Map();let serial=0,paused=false;
+  const realNow=performance.now.bind(performance),realDate=Date.now.bind(Date);let pausedAt=0,pausedTime=0;
+  const offset=()=>pausedTime+(paused?realNow()-pausedAt:0);
+  Date.now=()=>realDate()-offset();
+  Object.defineProperty(performance,'now',{value:()=>realNow()-offset()});
+  function schedule(timer){timer.due=performance.now()+timer.remaining;timer.native=nativeSet(()=>{
+    if(!timers.has(timer.id))return;
+    if(!timer.interval)timers.delete(timer.id);
+    try{if(typeof timer.fn==='function')timer.fn(...timer.args);}finally{
+      if(timer.interval&&timers.has(timer.id)){timer.remaining=timer.delay;if(!paused)schedule(timer);}
+    }
+  },timer.remaining);}
+  function add(fn,delay,args,interval){const timer={id:++serial,fn,delay:Math.max(1,Number(delay)||0),remaining:Math.max(1,Number(delay)||0),args,interval};timers.set(timer.id,timer);if(!paused)schedule(timer);return timer.id;}
+  window.setTimeout=(fn,delay,...args)=>add(fn,delay,args,false);
+  window.setInterval=(fn,delay,...args)=>add(fn,delay,args,true);
+  window.clearTimeout=window.clearInterval=id=>{const timer=timers.get(id);if(timer){nativeClear(timer.native);timers.delete(id);}};
+  window.__senergyClock={
+    later:nativeSet,cancel:nativeClear,
+    clearPending(){timers.forEach(timer=>nativeClear(timer.native));timers.clear();},
+    pause(){if(paused)return;pausedAt=realNow();paused=true;timers.forEach(timer=>{nativeClear(timer.native);timer.remaining=Math.max(1,timer.due-performance.now());});document.documentElement.dataset.paused='true';document.getAnimations().forEach(a=>a.pause());},
+    resume(){if(!paused)return;pausedTime+=realNow()-pausedAt;paused=false;document.documentElement.dataset.paused='false';timers.forEach(schedule);document.getAnimations().forEach(a=>a.play());}
+  };
+  // Offline harness: account APIs and font loaders never contact a service.
+  window.WebFont={load(){}};
+  window.fetch=async()=>({ok:true,status:200,json:async()=>({}),text:async()=>''});
+  window.SE_API={store:{get:async()=>null,set:async()=>null}};
+})();</script></head><body><div class="scene-stage"><div class="desk-texture"></div><div class="desk-glow"></div><div class="scene-canvas"><div class="xp-app"><div class="xp-app-title"><span class="xp-tiny-mark">♫</span><b>limeLink · Shared sessions</b><span class="xp-controls" aria-hidden="true"><i>−</i><i>□</i><i>×</i></span></div><div class="xp-menu">File　 View　 Navigation　 Resources　 Tools　 Help</div><div class="xp-toolbar"><span><i>⌕</i> Search</span><span><i>▣</i> Monitor</span><span><i>▤</i> Library</span><div class="xp-brand"><b class="xp-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 13 L53 28 Q47 58 18 49 Q5 41 12 13Z" fill="#f3ffd4"/><path d="M18 20 L46 30 Q39 50 21 43 Q12 37 18 20Z" fill="#8bcd15"/><path d="M19 22L25 42 M20 24L37 42 M23 26L44 31" stroke="#e7ffb1" stroke-width="2.6"/><path d="M36 13Q49 1 58 11Q48 21 36 13Z" fill="#397c0c"/><path d="M37 14L52 10" stroke="#b7ec4c" stroke-width="2"/></svg></b><span>lime<span>link</span><small>RETRO MP3</small></span></div></div><aside class="xp-sidebar"><div class="xp-filter-label">Filter results:</div><section><h3>Media</h3><p class="selected">♫　Audio (3)</p><p>▣　Programs</p><p>▸　Video</p></section><section><h3>Artist</h3><p class="selected library-channel">SHARED SESSIONS</p><p>Independent sounds</p><p>Bedroom sessions</p><p>Late night radio</p></section><section><h3>Album</h3><p class="selected">The live collection</p><p>Side A · Warming up</p><p>Side B · Intermission</p><p>Bonus · After hours</p></section><div class="xp-peer"><b>▂▄▆█</b><span>Connected to the network</span><small>Good company. Shared bandwidth.</small></div></aside><div class="xp-search-tab">♫　Live session <span>×</span></div><div class="scene-panel"><div class="dl-titlebar"><span class="scene-title"></span></div><div class="dl-body"><div class="scene-subtitle"></div><div class="scene-status"><span class="scene-status-text"></span></div><div class="dl-transfer inset-panel"><div class="scene-progress"><div class="scene-progress-fill"></div></div><div class="dl-readouts"><span class="dl-percent"></span><span class="dl-size"></span><span class="dl-speed"></span><span class="dl-eta"></span></div></div><div class="dl-btn-row"><span class="dl-action-btn">↓　Connecting to peers</span><span class="xp-state-note">Your stream is in the queue</span></div></div></div><aside class="library"><div class="library-title">♫ Session playlist</div><div class="library-tabs"><b>Quality</b><span>Name</span><span>Status</span><span>Type</span><span>Bitrate</span></div><div class="library-row active"><i>♫</i><strong>★★★★★</strong><div>warmup_session.mp3</div><em>Connecting</em><span>mp3</span><span>128</span></div><div class="library-row "><i>♫</i><strong>★★★★★</strong><div>intermission.mp3</div><em>Paused</em><span>mp3</span><span>128</span></div><div class="library-row "><i>♫</i><strong>★★★★★</strong><div>after_hours.mp3</div><em>Shared</em><span>mp3</span><span>128</span></div><div class="library-footer"><span>3 files in library</span><span>128 kbps · stereo</span></div><div class="dl-playlist-wrap"><div class="pl-header"><span class="pl-header-label"></span></div><div class="dl-playlist"></div></div></aside><div class="xp-app-status"><b>▂▄▆█</b><span class="dl-downloads"></span><span class="dl-uploads"></span><span class="xp-player">◀　▶　Ⅱ　■</span><span>Media player</span></div></div></div>  <!-- Taskbar (stage-anchored: hugs the REAL bottom edge at any layer shape) -->
+  <div class="mp3-taskbar">
+    <span class="task-btn">
+      <span class="mp3-note task-note" aria-hidden="true">♫</span>
+      <span class="task-btn-label">Transfers</span>
+    </span>
+    <span class="task-tab"><span class="task-tab-label"></span></span>
+    <span class="task-spacer"></span>
+    <span class="task-clock-cell"><span class="scene-clock"></span></span>
+  </div>
+
+</div><script>// ============================================================
+// RETRO MP3 KIT — STARTING SOON (SE full-canvas scene) — js.txt
+// Kit: retro-mp3 · hero: sku-legacy-16-retro-mp3
+//
+// Ambient scene, no event handling. JS fills the field-driven text
+// (window title, headline, status strip), cycles the status lines,
+// ticks the taskbar clock, and drives the download loop: the green
+// fill crawls 0→97% (transform scaleX only) with live percent /
+// KB/sec / ETA readouts, stalls "waiting on peers…", then restarts.
+// The download never completes — that's the joke.
+//
+// Scenes run for HOURS in OBS: every timer is cleared before it is
+// re-armed, there is no DOM growth, and all motion is CSS/JS
+// transform+opacity. Reduced-motion parks the bar at a static 62%.
+// ============================================================
+
+var seFields = {
+  sceneTitle:     'stream_starting_soon.mp3',
+  sceneSubtitle:  'Starting Soon',
+  fileSizeText:   '3.7 MB',
+  statusMessages: 'Connecting to peers…|Buffering 128 kbps…|Locating host…|Starting soon',
+  cycleSeconds:   4,
+  showProgress:   'on',
+  progressSeconds: 45,
+  downloadsText:  'Downloads: 1',
+  uploadsText:    'Uploads: 0 (0 KB/s)',
+  showTaskbar:    'on',
+  showClock:      'on',
+  clock24h:       'off',
+  fontName:       ''
+};
+
+var statusTimer = null;
+var clockTimer = null;
+var downloadTimer = null;
+var reducedMotion = false;
+
+function setText(sel, value) {
+  var el = document.querySelector(sel);
+  if (el) el.textContent = value == null ? '' : String(value);
+}
+
+// === Cycling status line ===
+
+function startStatusCycle() {
+  if (statusTimer) { clearInterval(statusTimer); statusTimer = null; }
+  var raw = String(seFields.statusMessages || '').trim();
+  var items = raw ? raw.split('|').map(function(s) { return s.trim(); }).filter(Boolean) : [];
+  if (!items.length) { setText('.scene-status-text', ''); return; }
+  var i = 0;
+  setText('.scene-status-text', items[0]);
+  if (items.length === 1) return;
+  var ms = Math.max(2, Number(seFields.cycleSeconds) || 4) * 1000;
+  statusTimer = setInterval(function() {
+    i = (i + 1) % items.length;
+    setText('.scene-status-text', items[i]);
+  }, ms);
+}
+
+// === Taskbar clock ===
+
+function startClock() {
+  var el = document.querySelector('.scene-clock');
+  if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
+  if (!el) return;
+  var cell = document.querySelector('.task-clock-cell');
+  if (seFields.showClock !== 'on') { if (cell) cell.style.display = 'none'; return; }
+  if (cell) cell.style.display = '';
+  function tick() {
+    var d = new Date();
+    var h = d.getHours();
+    var m = ('0' + d.getMinutes()).slice(-2);
+    if (seFields.clock24h === 'on') {
+      el.textContent = ('0' + h).slice(-2) + ':' + m;
+    } else {
+      var ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      el.textContent = h + ':' + m + ' ' + ampm;
+    }
+  }
+  tick();
+  clockTimer = setInterval(tick, 15000);
+}
+
+// === Download loop: 0→97%, stall, restart (never completes) ===
+
+function fmtEta(ms) {
+  var s = Math.max(0, Math.round(ms / 1000));
+  var m = Math.floor(s / 60);
+  var r = s % 60;
+  return m + ':' + ('0' + r).slice(-2) + ' transfer ETA';
+}
+
+function renderDownload(pct, speedText, etaText) {
+  var fill = document.querySelector('.scene-progress-fill');
+  if (fill) fill.style.transform = 'scaleX(' + (pct / 100).toFixed(4) + ')';
+  setText('.dl-percent', Math.floor(pct) + '%');
+  setText('.dl-speed', speedText);
+  setText('.dl-eta', etaText);
+}
+
+function startDownloadLoop() {
+  if (downloadTimer) { clearInterval(downloadTimer); downloadTimer = null; }
+  var transfer = document.querySelector('.dl-transfer');
+  if (seFields.showProgress !== 'on') {
+    if (transfer) transfer.style.display = 'none';
+    return;
+  }
+  if (transfer) transfer.style.display = '';
+
+  if (reducedMotion) {
+    // Static frame: parked mid-download, no timers beyond this point.
+    renderDownload(62, '12 KB/sec', '4:07 remaining');
+    return;
+  }
+
+  var loopMs = Math.max(10, Number(seFields.progressSeconds) || 45) * 1000;
+  var t0 = Date.now();
+  var CRAWL = 0.9; // first 90% of the loop crawls 0→97, last 10% stalls
+
+  function tick() {
+    var now = Date.now();
+    var t = Math.min((now - t0) / loopMs, 1);
+    if (t < CRAWL) {
+      // Fast early, slower as it climbs — classic P2P crawl.
+      var u = t / CRAWL;
+      var pct = 97 * (1 - Math.pow(1 - u, 1.8));
+      var kb = Math.max(2, Math.round(34 + 11 * Math.sin(now / 1100) + 6 * Math.sin(now / 313)));
+      renderDownload(pct, kb + ' KB/sec', t < 0.035 ? 'reconnecting peers…' : fmtEta((CRAWL - t) * loopMs));
+    } else {
+      // The 97% stall — it never completes.
+      var kbLow = Math.max(0, Math.round(1 + Math.sin(now / 700)));
+      renderDownload(97, kbLow + ' KB/sec', 'waiting on peers…');
+    }
+  }
+  tick();
+  downloadTimer = setInterval(tick, 450);
+}
+
+// === Auto-fit: scale the 1920x1080 design canvas to the actual layer ===
+
+function fitCanvas() {
+  var w = window.innerWidth || 1920;
+  var h = window.innerHeight || 1080;
+  var scale = Math.min(w / 1920, h / 1080);
+  document.body.style.setProperty('--fit-scale', String(scale));
+}
+window.addEventListener('resize', fitCanvas);
+
+// === onWidgetLoad ===
+
+window.addEventListener('onWidgetLoad', function(obj) {
+  fitCanvas();
+  var f = (obj.detail && obj.detail.fieldData) || {};
+  Object.keys(seFields).forEach(function(key) {
+    if (f[key] !== undefined) seFields[key] = f[key];
+  });
+
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    reducedMotion = true;
+    document.documentElement.classList.add('reduced-motion');
+  }
+
+  setText('.scene-title', seFields.sceneTitle);
+  setText('.scene-subtitle', seFields.sceneSubtitle);
+  setText('.dl-size', seFields.fileSizeText);
+  setText('.dl-downloads', seFields.downloadsText);
+  setText('.dl-uploads', seFields.uploadsText);
+  setText('.task-tab-label', seFields.sceneTitle);
+
+  var taskbar = document.querySelector('.mp3-taskbar');
+  if(taskbar) taskbar.classList.toggle('hidden',seFields.showTaskbar !== 'on');
+
+  startStatusCycle();
+  startClock();
+  startDownloadLoop();
+
+  if (seFields.fontName && typeof WebFont !== 'undefined') {
+    WebFont.load({
+      google: { families: [seFields.fontName + ':300,400,500,600,700,800,900'] },
+      active: function() { document.documentElement.classList.add('wf-active'); }
+    });
+  }
+});
+
+
+// FieldData bridge: buyer edits update the rendered theme immediately.
+window.addEventListener('onWidgetLoad',function(e){var f=e.detail&&e.detail.fieldData||{},m={"uiScale": ["--ui-scale", ""], "bgColor": ["--bg-color", ""], "panelBg": ["--panel-bg", ""], "textColor": ["--text-color", ""], "accentColor": ["--accent", ""], "titleSize": ["--title-size", "px"], "fontSize": ["--font-size", "px"]};
+Object.keys(m).forEach(function(k){if(f[k]!==undefined)document.body.style.setProperty(m[k][0],String(f[k])+m[k][1]);});
+if(f.bgMode){var s=document.querySelector('.scene-stage');if(s)s.style.background=f.bgMode==='transparent'?'transparent':(f.bgColor||'#61766b');document.querySelectorAll('.desk-texture,.desk-glow,.desk-dim').forEach(function(x){x.style.display=f.bgMode==='transparent'?'none':''});}
+});
+
+window.addEventListener('onWidgetLoad',function(e){var f=e.detail&&e.detail.fieldData||{};setText('.library-channel',f.channelLabel===undefined?'SHARED SESSIONS':f.channelLabel);});
+window.addEventListener('onWidgetLoad',function(e){var f=e.detail&&e.detail.fieldData||{};document.body.style.setProperty('--mp3-font',f.fontName||'Arial');});
+// MP3 kit branding. Empty fields preserve the approved default design.
+(function () {
+  'use strict';
+  var fields = {};
+  var original = new WeakMap();
+  function text(value, fallback) { return value === undefined ? fallback : String(value || ''); }
+  function imageUrl(value) {
+    var url = typeof value === 'string' ? value.trim() : '';
+    return /^https:\/\//i.test(url) || /^data:image\/(png|jpeg|webp|gif);base64,/i.test(url) ? url : '';
+  }
+  function remember(el) { if (el && !original.has(el)) original.set(el, el.innerHTML); }
+  function restore(el) { if (el && original.has(el)) el.innerHTML = original.get(el); }
+  function logo(el, url) {
+    if (!el) return;
+    remember(el); restore(el);
+    if (!url) return;
+    var img = document.createElement('img');
+    img.className = 'mp3-custom-logo'; img.alt = ''; img.src = url;
+    img.addEventListener('error', function () { restore(el); }, {once:true});
+    el.replaceChildren(img);
+  }
+  function set(selector, value) {
+    var el = document.querySelector(selector);
+    if (el && value !== undefined) el.textContent = String(value || '');
+  }
+  function brandRow(parent, before, name, url) {
+    if (!parent) return;
+    var old = parent.querySelector(':scope > .mp3-custom-brand'); if (old) old.remove();
+    if (!name && !url) return;
+    var row = document.createElement('div'); row.className = 'mp3-custom-brand';
+    if (url) { var img = document.createElement('img'); img.src = url; img.alt = ''; img.className = 'mp3-custom-logo'; img.onerror = function(){img.remove();if(!name)row.remove();}; row.appendChild(img); }
+    if (name) { var label = document.createElement('span'); label.textContent = name; label.title = name; row.appendChild(label); }
+    parent.insertBefore(row, before || null);
+  }
+  function apply(scope) {
+    var name = text(fields.brandName, '').trim(), url = imageUrl(fields.brandLogo);
+    if (scope) { var card = scope.querySelector('.event-card'); brandRow(card,card && card.querySelector('.card-frame'),name,url); return; }
+    var wordmark = document.querySelector('.xp-brand > span');
+    if (wordmark) { remember(wordmark); restore(wordmark); if(name){wordmark.textContent=name;wordmark.title=name;} }
+    logo(document.querySelector('.xp-brand > .xp-mark'),url);
+    var sceneTitle = document.querySelector('.xp-app-title > b');
+    if (sceneTitle) { remember(sceneTitle);restore(sceneTitle);if(name)sceneTitle.textContent=name+' · Shared sessions'; }
+    var chatWordmark = document.querySelector('.xp-chat-tools > b');
+    if (chatWordmark) { remember(chatWordmark);restore(chatWordmark);if(name && chatWordmark.firstChild)chatWordmark.firstChild.textContent=name+' ';logo(chatWordmark.querySelector('small'),url); }
+    var chatTitle = document.querySelector('.xp-chat-title > b');
+    if (chatTitle) { remember(chatTitle);restore(chatTitle);if(name)chatTitle.textContent='♫　'+name+' · Chat'; }
+    var classic = document.querySelector('.queue-window');
+    if (classic && !chatTitle) brandRow(classic,classic.querySelector('.queue-header'),name,url);
+    var goal = document.querySelector('.goal-panel');brandRow(goal,goal && goal.querySelector('.goal-body'),name,url);
+    var frameTitle = document.querySelector('.gf-title');
+    if(frameTitle){remember(frameTitle);restore(frameTitle);if(fields.windowTitle!==undefined)frameTitle.textContent=String(fields.windowTitle);if(name)frameTitle.textContent=name+' · '+text(fields.windowTitle,'now_playing.mp3');}
+    logo(document.querySelector('.gf-title-icon'),url);
+    ['media','artist','album'].forEach(function(section,index){
+      var node=document.querySelectorAll('.xp-sidebar section')[index];if(!node)return;
+      if(fields[section+'Heading']!==undefined)node.querySelector('h3').textContent=String(fields[section+'Heading']);
+      node.querySelectorAll('p').forEach(function(row,i){var key=section+'Row'+(i+1);if(fields[key]!==undefined)row.textContent=String(fields[key]);});
+    });
+    set('.library-title',fields.sessionHeading);
+    ['Quality','Name','Status','Type','Bitrate'].forEach(function(label,i){var node=document.querySelectorAll('.library-tabs > *')[i];var key='sessionColumn'+(i+1);if(node && fields[key]!==undefined)node.textContent=String(fields[key]);});
+    document.querySelectorAll('.library > .library-row').forEach(function(row,i){
+      ['strong','div','em','span:nth-last-child(2)','span:last-child'].forEach(function(selector,j){var key='sessionRow'+(i+1)+['Rating','Name','Status','Type','Bitrate'][j];var el=row.querySelector(selector);if(el&&fields[key]!==undefined)el.textContent=String(fields[key]);});
+    });
+    set('.library-footer > span:first-child',fields.sessionFooterLeft);
+    set('.library-footer > span:last-child',fields.sessionFooterRight);
+  }
+  window.addEventListener('onWidgetLoad',function(e){fields=e.detail&&e.detail.fieldData||{};apply();});
+  // Alert cards are created on demand; decorate each card before it is shown.
+  if(typeof buildEventCard==='function'){
+    var buildOriginal=buildEventCard;
+    buildEventCard=function(){var card=buildOriginal.apply(this,arguments);if(card)apply(card);return card;};
+  }
+}());
+</script><script>
+(() => {
+  const fields={"sceneTitle":"stream_starting_soon.mp3","sceneSubtitle":"Starting Soon","fileSizeText":"3.7 MB","statusMessages":"Connecting to peers…|Buffering 128 kbps…|Locating host…|Starting soon","cycleSeconds":4,"showProgress":"on","progressSeconds":45,"downloadsText":"Downloads: 1","uploadsText":"Uploads: 0 (0 KB/s)","showTaskbar":"on","showClock":"off","clock24h":"off","bgMode":"solid","bgColor":"#9bce3a","panelBg":"#eeeddb","textColor":"#315908","accentColor":"#73ae13","uiScale":1,"taskbarScale":1.5,"fontName":"","titleSize":70,"fontSize":20,"channelLabel":"SHARED SESSIONS","brandName":"","brandLogo":"","mediaHeading":"Media","mediaRow1":"♫　Audio (3)","mediaRow2":"▣　Programs","mediaRow3":"▸　Video","artistHeading":"Artist","artistRow2":"Independent sounds","artistRow3":"Bedroom sessions","artistRow4":"Late night radio","albumHeading":"Album","albumRow1":"The live collection","albumRow2":"Side A · Warming up","albumRow3":"Side B · Intermission","albumRow4":"Bonus · After hours","sessionHeading":"♫ Session playlist","sessionColumn1":"Quality","sessionColumn2":"Name","sessionColumn3":"Status","sessionColumn4":"Type","sessionColumn5":"Bitrate","sessionRow1Rating":"★★★★★","sessionRow1Name":"warmup_session.mp3","sessionRow1Status":"Connecting","sessionRow1Type":"mp3","sessionRow1Bitrate":"128","sessionRow2Rating":"★★★★★","sessionRow2Name":"intermission.mp3","sessionRow2Status":"Paused","sessionRow2Type":"mp3","sessionRow2Bitrate":"128","sessionRow3Rating":"★★★★★","sessionRow3Name":"after_hours.mp3","sessionRow3Status":"Shared","sessionRow3Type":"mp3","sessionRow3Bitrate":"128","sessionFooterLeft":"3 files in library","sessionFooterRight":"128 kbps · stereo","enable7tv":"off","enableBttv":"off","enableFfz":"off","pronouns":"off","autoFade":"off","soundEnabled":"off","showSheen":"off","followSoundUrl":"","subSoundUrl":"","tipSoundUrl":"","cheerSoundUrl":"","raidSoundUrl":""},part="starting",clock=window.__senergyClock;
+  let playing=false,tick=null,settle=null,counter=0,chatIndex=0;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const lines=[['PixelPal','hey everyone!'],['CozyCrew','this layout feels so good'],['NightOwl','one more round?'],['ByteBuddy','one more is always the plan'],['RetroFan','just got here — hi chat!'],['PixelPal','welcome in, we saved you a seat'],['CozyCrew','that was such a close finish'],['NightOwl','I brought snacks for the whole chat'],['ByteBuddy','the corner camera is perfect here'],['RetroFan','ggs! ✨']];
+  function dispatch(listener,event){window.dispatchEvent(new CustomEvent('onEventReceived',{detail:{listener,event}}));}
+  function init(){
+    if(typeof window.loadFontsViaLink==='function')window.loadFontsViaLink=()=>{};
+    window.dispatchEvent(new CustomEvent('onWidgetLoad',{detail:{fieldData:fields,channel:{username:'senergy_demo',id:'local-demo',providerId:'local-demo'},session:{data:{'follower-total':{count:42},'subscriber-total':{count:42}}}}}));
+  }
+  function chat(){const [who,text]=lines[chatIndex++%lines.length];dispatch('message',{data:{displayName:who,nick:who,userId:'demo-'+who,msgId:'canvas-'+(++counter),text,sanitized:'',badges:[],emotes:[]}});}
+  function alert(){dispatch(counter%3===2?'subscriber-latest':'follower-latest',{name:lines[counter%lines.length][0],displayName:lines[counter%lines.length][0],activityId:'canvas-alert-'+(++counter),amount:1});}
+  function goal(){if(typeof window.goalCurrent==='number'&&window.goalCurrent>=50)init();dispatch('follower-latest',{name:lines[counter%lines.length][0],displayName:lines[counter%lines.length][0],activityId:'canvas-goal-'+(++counter)});}
+  function freeze(){
+    // Offscreen iframes can defer their first paint. Settle entry animations so
+    // a paused style picker never presents an apparently empty chat/window.
+    document.getAnimations().forEach(animation=>{const name=animation.animationName||'';if(name&&!/out|blink|cursor/i.test(name)&&Number.isFinite(animation.effect?.getComputedTiming().endTime)){try{animation.finish();}catch{}}});
+    clock.pause();
+  }
+  function pause(){playing=false;clock.cancel(tick);clock.cancel(settle);tick=null;freeze();}
+  function step(){if(part==='chat')chat();else if(part==='alerts')alert();else if(part==='goal')goal();}
+  function queue(){clock.cancel(tick);if(!playing)return;tick=clock.later(()=>{if(!playing)return;step();queue();},part==='alerts'?6800:part==='goal'?2600:2100);}
+  function play(){playing=true;clock.cancel(settle);clock.resume();queue();}
+  function one(action){clock.cancel(settle);clock.resume();if(action==='chat'&&part==='chat')chat();if(action==='alert'&&part==='alerts'){
+    // A paused seed card must not hold new test events behind its frozen timer.
+    clock.clearPending();if(typeof window.resetAlerts==='function')window.resetAlerts();else{window.alertQueue=[];window.isShowing=false;const stage=document.querySelector('.alert-stage');if(stage)stage.replaceChildren();}alert();
+  }if(action==='goal'&&part==='goal')goal();if(!playing)settle=clock.later(freeze,reduced.matches?80:650);}
+  window.addEventListener('message',event=>{
+    if(event.source!==parent||event.data?.type!=='senergy-demo')return;
+    const action=event.data.action;
+    if(action==='play')play();else if(action==='pause')pause();else if(action==='reset')location.reload();else if(['chat','alert','goal'].includes(action))one(action);
+  });
+  reduced.addEventListener('change',pause);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+  init();
+  if(part==='chat')for(let i=0;i<9;i++)chat();
+  else if(part==='alerts')alert();
+  settle=clock.later(()=>{if(!playing)freeze();document.documentElement.dataset.demoReady='true';parent.postMessage({type:'senergy-demo-ready'},'*');},650);
+})();
+</script></body></html>

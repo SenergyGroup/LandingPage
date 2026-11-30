@@ -1,0 +1,4 @@
+
+# Keep the offline preview manifest reproducible on Windows and Linux.
+assets/stream-setup-demos/*.html text eol=lf
+assets/stream-setup-demos/manifest.json text eol=lf
