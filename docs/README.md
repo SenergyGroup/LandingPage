@@ -208,21 +208,25 @@ individual pieces; the badge and page description now derive from the price data
 
 The previous form only saved requests and logged them; it never sent an owner
 email. The repaired flow saves each request and its notification atomically, then
-forwards the details through [FormSubmit](https://formsubmit.co/) to the owner.
+the submitting browser forwards the details through [FormSubmit](https://formsubmit.co/) to the owner.
 It uses the free, no-registration AJAX endpoint; no payment method or API key is
 required. Activate the inbox once using FormSubmit's confirmation email for the
 canonical form URL before claiming that delivery works. Customer emails are used
 as Reply-To only; this does not subscribe customers to Kit or send them email.
 
-`commission_notifications` records pending, sending, accepted, awaiting_activation, failed, or uncertain
-outcomes. Accepted means the provider accepted the submission, not that Gmail
-delivered it. FormSubmit may hold submissions pending activation. Rejected sends
-that specifically require activation stay visible as `awaiting_activation` and
-are not resent; FormSubmit forwards them once the inbox activates the form. Other rejected sends
-retry with backoff, at most five attempts, including after restarts. Network timeouts
-or interrupted sends are uncertain and require an inbox check before retrying to
-avoid duplicates. The owner admin table shows status and errors. Local preview
-blocks submissions and never processes notifications.
+Live verification found that FormSubmit challenges Render's server-side requests
+with an HTML 403. Use the documented browser AJAX flow in `public/commission-submit.js`;
+do not restore background server sends. The delivery page has no analytics and is
+not cached. One-hour, hashed, single-use receipt tokens authorize a claim and a
+status callback only; they expose no lookup endpoint for saved customer details.
+
+`commission_notifications` records browser_pending, sending, accepted,
+awaiting_activation, failed, or uncertain outcomes. Accepted is a browser-reported
+provider acknowledgment, not proof of inbox delivery. A sending state that never
+finishes needs manual inbox review. There are no automatic retries after uncertain
+outcomes. Errors display a direct owner-email fallback and the saved request ID.
+JavaScript-disabled visitors receive the same saved-reference/email instructions.
+The owner admin table shows statuses. Local preview blocks all submissions.
 
 Inspect the live queue from Render Shell (read-only, no email):
 
@@ -230,14 +234,16 @@ Inspect the live queue from Render Shell (read-only, no email):
 node scripts/commission-notifications.mjs
 ```
 
-Recover a specific older submission after activation:
+Export a specific older submission for an explicitly authorized owner-email recovery
+(this prints private customer details; do not commit or share the output elsewhere):
 
 ```sh
-node scripts/commission-notifications.mjs --send REQUEST_ID
+node scripts/commission-notifications.mjs --export REQUEST_ID
 ```
 
-Already accepted notifications are not resent. Only after checking the inbox,
-use `--send REQUEST_ID --retry-uncertain` to retry an uncertain/failed notification.
+Check the owner inbox before recovery to avoid duplicates. The inspection/export
+script never sends email. After a manual recovery is verified in the inbox,
+record `delivered_verified` for that exact request in `commission_notifications`.
 Old submissions are never automatically emailed by a deployment. Preserve `/data`
 and `DB_PATH`; the new queue is an additive SQLite table, not a replacement database.
 Tests mock all outbound email requests and do not load production credentials.

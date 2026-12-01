@@ -17,7 +17,7 @@ const widgetId = 'sku-legacy-02-windowsxp';
 const kitId = 'sku-mk-kit-full';
 const kitListing = 'https://www.etsy.com/listing/4533131913/retro-bundle-streamelements-y2k-early';
 
-async function startFixture(external = false, preview = false, kitMock = '', phonePair = false, commissionMock = '') {
+async function startFixture(external = false, preview = false, kitMock = '', phonePair = false) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'senergy-buyer-flow-'));
   const zips = path.join(dir, 'zips');
   fs.mkdirSync(path.join(zips, widgetId), { recursive: true });
@@ -70,10 +70,6 @@ async function startFixture(external = false, preview = false, kitMock = '', pho
   source = source.replace(start, `
     const requests = [];
     globalThis.fetch = async (url, options) => {
-      if (${JSON.stringify(commissionMock)} && url === 'https://formsubmit.co/ajax/owner%40example.invalid') {
-        requests.push({url, method: options.method, body: JSON.parse(options.body)});
-        return Response.json({success:${commissionMock === 'success'}}, {status:${commissionMock === 'failure' ? 503 : 200}});
-      }
       if (!${JSON.stringify(kitMock)} || url !== 'https://api.kit.com/v3/forms/fixture-form/subscribe') throw new Error('External requests blocked in tests');
       requests.push({url, method: options.method, body: JSON.parse(options.body)});
       return new Response(JSON.stringify(${JSON.stringify(kitMock === 'success' ? { subscription: { subscriber: { id: 12345 } } } : {})}), {status:${kitMock === 'failure' ? 503 : 200}});
@@ -702,29 +698,49 @@ test('commission prices agree across the table, form and metadata, with calculat
   assert.ok(html.includes('Full custom kit from $425.'));
 });
 
-test('two valid commission submissions save and notify separately; invalid and bot requests send nothing', async t => {
-  const app=await startFixture(false,false,'',false,'success'); t.after(()=>app.close());
+test('two valid commission submissions save and authorize browser notifications separately; invalid and bot requests send nothing', async t => {
+  const app=await startFixture(); t.after(()=>app.close());
   const post=body=>fetch(app.base+'/custom',{method:'POST',body,redirect:'manual'});
   assert.equal((await post(commissionForm({email:'invalid'}))).status,400);
   assert.equal((await post(commissionForm({name:'   '}))).status,400);
   assert.equal((await post(commissionForm({website:'spam'}))).status,302);
   assert.equal((await app.state('__requests')).length,0);
   assert.equal((await app.state('__commissions')).length,0);
-  for(let i=0;i<2;i++) assert.equal((await post(commissionForm())).status,302);
-  // IPC runs on the child event loop after each mocked notification settles.
+  for(let i=0;i<2;i++) {
+    const response=await post(commissionForm());assert.equal(response.status,200);
+    assert.equal(response.headers.get('cache-control'),'no-store');
+    const html=await response.text();
+    assert.doesNotMatch(html,/googletagmanager/);
+    const config=JSON.parse(html.match(/id="commission-delivery">(.*?)<\/script>/s)[1]);
+    assert.equal(config.payload._replyto,'customer@example.invalid');
+    assert.equal(config.endpoint,'https://formsubmit.co/ajax/owner%40example.invalid');
+    const callback=(path,body)=>fetch(app.base+'/custom/notification/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    assert.equal((await callback('claim',{requestId:config.requestId,token:'invalid'})).status,409);
+    assert.equal((await callback('claim',config)).status,204);
+    assert.equal((await callback('claim',config)).status,409);
+    assert.equal((await callback('result',{...config,status:'accepted'})).status,204);
+    assert.equal((await callback('result',{...config,status:'failed'})).status,409);
+  }
   const rows=await app.state('__commissions');
   assert.equal(rows.length,2);
   assert.notEqual(rows[0].id,rows[1].id);
   assert.ok(rows.every(r=>r.email_status==='accepted'));
-  assert.equal((await app.state('__requests')).length,2);
+  assert.equal((await app.state('__requests')).length,0); // Render never contacts FormSubmit.
 });
 
-test('an email provider failure keeps the commission and a visible failure state', async t => {
-  const app=await startFixture(false,false,'',false,'failure'); t.after(()=>app.close());
-  const response=await fetch(app.base+'/custom',{method:'POST',body:commissionForm(),redirect:'manual'});
-  assert.equal(response.status,302);
+test('browser failure keeps the commission, while embedded scripts in user notes cannot escape the delivery data', async t => {
+  const app=await startFixture(); t.after(()=>app.close());
+  const notes='Purple stars </script><script>alert(1)</script>';
+  const response=await fetch(app.base+'/custom',{method:'POST',body:commissionForm({style_notes:notes}),redirect:'manual'});
+  assert.equal(response.status,200);
+  const html=await response.text();assert.ok(!html.includes(notes));
+  const config=JSON.parse(html.match(/id="commission-delivery">(.*?)<\/script>/s)[1]);
+  assert.equal(config.payload['Style notes'],notes);
+  for(const [path,body] of [['claim',config],['result',{...config,status:'uncertain'}]]) {
+    assert.equal((await fetch(app.base+'/custom/notification/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})).status,204);
+  }
   const rows=await app.state('__commissions');
   assert.equal(rows.length,1);
-  assert.equal(rows[0].style_notes,'Purple stars');
-  assert.equal(rows[0].email_status,'failed');
+  assert.equal(rows[0].style_notes,notes);
+  assert.equal(rows[0].email_status,'uncertain');
 });

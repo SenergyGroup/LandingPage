@@ -98,9 +98,6 @@ db.exec(`
 const commissionNotifier = createCommissionNotifier({
   db, recipient: COMMISSION_EMAIL, formUrl: COMMISSION_FORM_URL, pieces: CUSTOM_PIECES,
 });
-const flushCommissionNotifications = () => commissionNotifier.flush().catch(() => {
-  console.error("[commission-email] Queue processing failed; saved requests are retained.");
-});
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
@@ -662,6 +659,19 @@ const renderCustomThanksPage = (name) =>
   `
   );
 
+const renderCommissionDelivery = (delivery) => formatHtml('Sending your request', `
+  ${renderHeader('custom')}
+  <main class="container narrow">${win('sending_request.exe', `
+    <h1>Sending your request</h1>
+    <p id="delivery-status" role="status">Your request is saved. Please keep this page open while we send its email notification.</p>
+    <p>Reference: <strong>${escapeHtml(delivery.requestId)}</strong></p>
+    <p id="delivery-fallback" hidden><a class="primary-button" href="mailto:${escapeHtml(COMMISSION_EMAIL)}?subject=${encodeURIComponent('Commission request '+delivery.requestId)}">Email us about this request</a></p>
+    <noscript><p>Please enable JavaScript to send the email notification, or email <a href="mailto:${escapeHtml(COMMISSION_EMAIL)}">${escapeHtml(COMMISSION_EMAIL)}</a> with the reference above. Your request has been saved.</p></noscript>
+  `)}</main>
+  <script type="application/json" id="commission-delivery">${JSON.stringify(delivery).replace(/</g, '\\u003c')}</script>
+  <script type="module" src="/public/commission-submit.js"></script>
+`, '', true);
+
 /* ---------------------------------------------------------------------------
  * About
  * ------------------------------------------------------------------------ */
@@ -1041,7 +1051,7 @@ app.post("/custom", (req, res) => {
 
   const now = new Date().toISOString();
   const requestId = crypto.randomUUID();
-  db.transaction(() => {
+  const delivery = db.transaction(() => {
     db.prepare(
       `INSERT INTO custom_requests
         (id, name, email, channel_url, platform, pieces, style_notes, reference_links, status, ip_hash, created_at)
@@ -1050,12 +1060,22 @@ app.post("/custom", (req, res) => {
       requestId, name, email, channelUrl || null, platform || null,
       pieces.join(","), styleNotes, referenceLinks || null, ipHash, now
     );
-    commissionNotifier.enqueue(requestId);
+    return commissionNotifier.prepare(requestId);
   })();
 
   console.log(`[commission] Saved request ${requestId}`);
-  void flushCommissionNotifications();
-  res.redirect(`/custom/thanks?name=${encodeURIComponent(String(name).split(" ")[0] || "")}`);
+  res.set('Cache-Control','no-store');
+  res.set('X-Robots-Tag','noindex, nofollow');
+  res.send(renderCommissionDelivery(delivery));
+});
+
+app.post('/custom/notification/claim', (req,res) => {
+  res.set('Cache-Control','no-store');
+  res.sendStatus(commissionNotifier.claim(req.body.requestId,req.body.token) ? 204 : 409);
+});
+app.post('/custom/notification/result', (req,res) => {
+  res.set('Cache-Control','no-store');
+  res.sendStatus(commissionNotifier.complete(req.body.requestId,req.body.token,req.body.status) ? 204 : 409);
 });
 
 app.get("/custom/thanks", (req, res) => {
@@ -1320,7 +1340,5 @@ app.listen(PORT, LOCAL_PREVIEW ? "127.0.0.1" : undefined, () => {
   console.log(`Server running on http://${LOCAL_PREVIEW ? "127.0.0.1" : "localhost"}:${PORT}`);
   if (!LOCAL_PREVIEW) {
     if (!commissionNotifier.configured) console.error("[commission-email] Missing or invalid notification configuration.");
-    void flushCommissionNotifications();
-    setInterval(flushCommissionNotifications, 60000).unref();
   }
 });
