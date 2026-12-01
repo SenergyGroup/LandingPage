@@ -42,7 +42,7 @@ Beyond the existing Kit/claim settings:
 - `ADMIN_KEY` — secret for `/admin/requests`. Unset = admin view disabled.
 - `ETSY_SHOP_URL` — defaults to `https://www.etsy.com/shop/SenergyGroup`.
 - `COMMISSION_EMAIL` — owner inbox for commission alerts; defaults to `contact.senergy.group@gmail.com`.
-- `COMMISSION_FORM_URL` — canonical form URL used for FormSubmit activation; defaults to `https://www.senergygroup.org/custom`. Keep it stable after activation.
+- `COMMISSION_FORM_URL` — canonical form URL used for FormSubmit activation; defaults to `https://landingpage-yjg8.onrender.com/custom`. Keep it stable after activation. Live check on November 30 found `www.senergygroup.org/custom` routes to a Kit 404, so do not substitute that older documentation URL.
 
 ## Widget configuration
 

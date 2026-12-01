@@ -46,7 +46,7 @@ const ETSY_SHOP_URL = process.env.ETSY_SHOP_URL || "https://www.etsy.com/shop/Se
 // Gate for /admin/requests. Unset = admin view disabled entirely.
 const ADMIN_KEY = process.env.ADMIN_KEY || "";
 const COMMISSION_EMAIL = process.env.COMMISSION_EMAIL || "contact.senergy.group@gmail.com";
-const COMMISSION_FORM_URL = process.env.COMMISSION_FORM_URL || "https://www.senergygroup.org/custom";
+const COMMISSION_FORM_URL = process.env.COMMISSION_FORM_URL || "https://landingpage-yjg8.onrender.com/custom";
 
 // Custom commission intro pricing. Single source of truth for the /custom
 // pricing table AND the request-form checkboxes, so they can never drift.

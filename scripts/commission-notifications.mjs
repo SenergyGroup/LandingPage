@@ -24,7 +24,7 @@ try {
     if (!db.prepare('SELECT id FROM custom_requests WHERE id=?').get(id)) throw new Error('Request ID not found');
     const notifier = createCommissionNotifier({ db,
       recipient: process.env.COMMISSION_EMAIL || 'contact.senergy.group@gmail.com',
-      formUrl: process.env.COMMISSION_FORM_URL || 'https://www.senergygroup.org/custom', pieces: [] });
+      formUrl: process.env.COMMISSION_FORM_URL || 'https://landingpage-yjg8.onrender.com/custom', pieces: [] });
     if (!notifier.configured) throw new Error('Missing or invalid notification configuration');
     notifier.enqueue(id);
     if (args.includes('--retry-uncertain')) {
