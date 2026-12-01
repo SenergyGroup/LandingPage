@@ -11,6 +11,7 @@ import { renderStreamSetup } from "./stream-setup-page.mjs";
 import { exportCollection } from "./stream-setup-export.mjs";
 import { normalize as normalizeSetup } from "./public/stream-setup/layout.mjs";
 import { demoCatalog, renderProductDemo } from "./stream-setup-demos.mjs";
+import { createCommissionNotifier } from "./commission-notifications.mjs";
 
 const LOCAL_PREVIEW = process.env.LOCAL_PREVIEW === "1";
 if (!LOCAL_PREVIEW) {
@@ -44,18 +45,22 @@ const BRAND_NAME = process.env.BRAND_NAME || "SenergyGroup LLC";
 const ETSY_SHOP_URL = process.env.ETSY_SHOP_URL || "https://www.etsy.com/shop/SenergyGroup";
 // Gate for /admin/requests. Unset = admin view disabled entirely.
 const ADMIN_KEY = process.env.ADMIN_KEY || "";
+const COMMISSION_EMAIL = process.env.COMMISSION_EMAIL || "contact.senergy.group@gmail.com";
+const COMMISSION_FORM_URL = process.env.COMMISSION_FORM_URL || "https://www.senergygroup.org/custom";
 
 // Custom commission intro pricing. Single source of truth for the /custom
 // pricing table AND the request-form checkboxes, so they can never drift.
 const CUSTOM_PIECES = [
-  { key: "full-kit", label: "Full Custom Stream Kit", includes: "All 8 pieces below, one matching theme: chat, alerts, 3 scenes, goal bar, game frame, panels", price: 199, highlight: true },
-  { key: "chat", label: "Custom Chat Widget", includes: "Live chat overlay with your colors, fonts, and layout, fully coded, not a static image", price: 59 },
-  { key: "alerts", label: "Custom Alert Set", includes: "Follow / sub / tip / cheer / raid pop-ups in your style, one install", price: 59 },
-  { key: "scenes", label: "Custom Scene Set", includes: "Starting Soon + BRB + Stream Ending screens, animated and loop-safe", price: 89 },
-  { key: "goal", label: "Custom Goal Bar", includes: "Follower / sub / tip goal bar themed to match", price: 35 },
-  { key: "panels", label: "Custom Twitch Panels (set of 5)", includes: "About / Schedule / Donate / Rules / Socials banners", price: 35 },
-  { key: "frame", label: "Custom Game Frame", includes: "Webcam + gameplay border overlay", price: 39 },
+  { key: "full-kit", label: "Full Custom Stream Kit", includes: "All 8 pieces below, one matching theme: chat, alerts, 3 scenes, goal bar, game frame, panels", price: 425, highlight: true },
+  { key: "chat", label: "Custom Chat Widget", includes: "Live chat overlay with your colors, fonts, and layout, fully coded, not a static image", price: 125 },
+  { key: "alerts", label: "Custom Alert Set", includes: "Follow / sub / tip / cheer / raid pop-ups in your style, one install", price: 125 },
+  { key: "scenes", label: "Custom Scene Set", includes: "Starting Soon + BRB + Stream Ending screens, animated and loop-safe", price: 190 },
+  { key: "goal", label: "Custom Goal Bar", includes: "Follower / sub / tip goal bar themed to match", price: 75 },
+  { key: "panels", label: "Custom Twitch Panels (set of 5)", includes: "About / Schedule / Donate / Rules / Socials banners", price: 75 },
+  { key: "frame", label: "Custom Game Frame", includes: "Webcam + gameplay border overlay", price: 85 },
 ];
+const CUSTOM_KIT_PRICE = CUSTOM_PIECES.find(p => p.key === "full-kit").price;
+const CUSTOM_KIT_SAVINGS = CUSTOM_PIECES.filter(p => p.key !== "full-kit").reduce((sum, p) => sum + p.price, 0) - CUSTOM_KIT_PRICE;
 
 const db = new Database(DB_PATH);
 
@@ -89,6 +94,13 @@ db.exec(`
   );
   CREATE INDEX IF NOT EXISTS idx_custom_requests_created ON custom_requests(created_at);
 `);
+
+const commissionNotifier = createCommissionNotifier({
+  db, recipient: COMMISSION_EMAIL, formUrl: COMMISSION_FORM_URL, pieces: CUSTOM_PIECES,
+});
+const flushCommissionNotifications = () => commissionNotifier.flush().catch(() => {
+  console.error("[commission-email] Queue processing failed; saved requests are retained.");
+});
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
@@ -498,7 +510,7 @@ const renderCustomPage = (errorMessage = "", formValues = {}) => {
   const pricingRows = CUSTOM_PIECES.map(
     (p) => `
       <tr${p.highlight ? ' class="pricing-highlight"' : ""}>
-        <td><strong>${p.label}</strong>${p.highlight ? ' <span class="deal-tag">Save $117</span>' : ""}<div class="pricing-includes">${p.includes}</div></td>
+        <td><strong>${p.label}</strong>${p.highlight && CUSTOM_KIT_SAVINGS > 0 ? ` <span class="deal-tag">Save $${CUSTOM_KIT_SAVINGS}</span>` : ""}<div class="pricing-includes">${p.includes}</div></td>
         <td class="pricing-price">from $${p.price}</td>
       </tr>`
   ).join("\n");
@@ -621,7 +633,7 @@ const renderCustomPage = (errorMessage = "", formValues = {}) => {
     </main>
     ${renderFooter()}
   `,
-    "Commission a custom Twitch stream overlay: chat widget, alerts, scenes, goal bar, panels, coded for StreamLabs & StreamElements in your style. Full custom kit from $199."
+    `Commission a custom Twitch stream overlay: chat widget, alerts, scenes, goal bar, panels, coded for StreamLabs & StreamElements in your style. Full custom kit from $${CUSTOM_KIT_PRICE}.`
   );
 };
 
@@ -637,7 +649,7 @@ const renderCustomThanksPage = (name) =>
         <div class="success-icon">✓</div>
         <h1>Got it${name ? `, ${escapeHtml(name)}` : ""}!</h1>
         <p class="subhead">Your custom widget request is in the queue.</p>
-        <p>We'll reply from <strong>${SUPPORT_EMAIL}</strong> within 48 hours with a quote and
+        <p>We'll reply from <strong>${escapeHtml(COMMISSION_EMAIL)}</strong> within 48 hours with a quote and
           design direction. Add us to your contacts so we don't land in spam.</p>
         <div class="button-group">
           <a class="secondary-button" href="/store">Browse the store while you wait</a>
@@ -995,11 +1007,18 @@ app.get("/custom", (req, res) => {
 });
 
 app.post("/custom", (req, res) => {
-  const { name, email, channel_url: channelUrl, platform, style_notes: styleNotes, reference_links: referenceLinks, website } = req.body;
+  const field = (key, max) => typeof req.body[key] === "string" ? req.body[key].trim().slice(0, max) : "";
+  const name = field("name", 120);
+  const email = field("email", 254);
+  const channelUrl = field("channel_url", 300);
+  const platform = field("platform", 30);
+  const styleNotes = field("style_notes", 4000);
+  const referenceLinks = field("reference_links", 2000);
+  const website = req.body.website;
   let pieces = req.body.pieces || [];
   if (!Array.isArray(pieces)) pieces = [pieces];
   const validKeys = new Set(CUSTOM_PIECES.map((p) => p.key));
-  pieces = pieces.filter((p) => validKeys.has(p));
+  pieces = [...new Set(pieces.filter((p) => validKeys.has(p)))];
 
   // Honeypot: bots fill the hidden "website" field. Pretend success.
   if (website) {
@@ -1009,7 +1028,7 @@ app.post("/custom", (req, res) => {
 
   const formValues = { name, email, channel_url: channelUrl, platform, style_notes: styleNotes, reference_links: referenceLinks, pieces };
 
-  if (!name || !email || !styleNotes || pieces.length === 0) {
+  if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !styleNotes || pieces.length === 0) {
     res.status(400).send(renderCustomPage("Please fill in your name, email, style description, and pick at least one piece.", formValues));
     return;
   }
@@ -1021,24 +1040,21 @@ app.post("/custom", (req, res) => {
   }
 
   const now = new Date().toISOString();
-  db.prepare(
-    `INSERT INTO custom_requests
-      (id, name, email, channel_url, platform, pieces, style_notes, reference_links, status, ip_hash, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?)`
-  ).run(
-    crypto.randomUUID(),
-    String(name).slice(0, 120),
-    String(email).slice(0, 254),
-    channelUrl ? String(channelUrl).slice(0, 300) : null,
-    platform ? String(platform).slice(0, 30) : null,
-    pieces.join(","),
-    String(styleNotes).slice(0, 4000),
-    referenceLinks ? String(referenceLinks).slice(0, 2000) : null,
-    ipHash,
-    now
-  );
+  const requestId = crypto.randomUUID();
+  db.transaction(() => {
+    db.prepare(
+      `INSERT INTO custom_requests
+        (id, name, email, channel_url, platform, pieces, style_notes, reference_links, status, ip_hash, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?)`
+    ).run(
+      requestId, name, email, channelUrl || null, platform || null,
+      pieces.join(","), styleNotes, referenceLinks || null, ipHash, now
+    );
+    commissionNotifier.enqueue(requestId);
+  })();
 
-  console.log(`--- New custom request --- ${email} | pieces: ${pieces.join(",")}`);
+  console.log(`[commission] Saved request ${requestId}`);
+  void flushCommissionNotifications();
   res.redirect(`/custom/thanks?name=${encodeURIComponent(String(name).split(" ")[0] || "")}`);
 });
 
@@ -1054,11 +1070,13 @@ app.get("/admin/requests", (req, res) => {
     return;
   }
   const rows = db
-    .prepare("SELECT * FROM custom_requests ORDER BY created_at DESC LIMIT 200")
+    .prepare(`SELECT r.*, n.status AS email_status, n.last_error AS email_error
+      FROM custom_requests r LEFT JOIN commission_notifications n ON n.request_id=r.id
+      ORDER BY r.created_at DESC LIMIT 200`)
     .all();
   const table = rows.length
     ? `<div class="table-scroll"><table class="pricing-table admin-table">
-        <thead><tr><th>When</th><th>Name</th><th>Email</th><th>Channel</th><th>Platform</th><th>Pieces</th><th>Style notes</th><th>References</th></tr></thead>
+        <thead><tr><th>When</th><th>Name</th><th>Email</th><th>Channel</th><th>Platform</th><th>Pieces</th><th>Style notes</th><th>References</th><th>Notification</th></tr></thead>
         <tbody>
         ${rows
           .map(
@@ -1071,6 +1089,7 @@ app.get("/admin/requests", (req, res) => {
               <td>${escapeHtml(r.pieces)}</td>
               <td class="notes-cell">${escapeHtml(r.style_notes)}</td>
               <td class="notes-cell">${escapeHtml(r.reference_links || "")}</td>
+              <td>${escapeHtml(r.email_status || "not queued")}${r.email_error ? `<br>${escapeHtml(r.email_error)}` : ""}</td>
             </tr>`
           )
           .join("\n")}
@@ -1299,4 +1318,9 @@ app.use((req, res) => {
 
 app.listen(PORT, LOCAL_PREVIEW ? "127.0.0.1" : undefined, () => {
   console.log(`Server running on http://${LOCAL_PREVIEW ? "127.0.0.1" : "localhost"}:${PORT}`);
+  if (!LOCAL_PREVIEW) {
+    if (!commissionNotifier.configured) console.error("[commission-email] Missing or invalid notification configuration.");
+    void flushCommissionNotifications();
+    setInterval(flushCommissionNotifications, 60000).unref();
+  }
 });

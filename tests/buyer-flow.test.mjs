@@ -17,7 +17,7 @@ const widgetId = 'sku-legacy-02-windowsxp';
 const kitId = 'sku-mk-kit-full';
 const kitListing = 'https://www.etsy.com/listing/4533131913/retro-bundle-streamelements-y2k-early';
 
-async function startFixture(external = false, preview = false, kitMock = '', phonePair = false) {
+async function startFixture(external = false, preview = false, kitMock = '', phonePair = false, commissionMock = '') {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'senergy-buyer-flow-'));
   const zips = path.join(dir, 'zips');
   fs.mkdirSync(path.join(zips, widgetId), { recursive: true });
@@ -51,7 +51,7 @@ async function startFixture(external = false, preview = false, kitMock = '', pho
   let source = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
   assert.ok(source.includes('dotenv.config();'));
   source = source.replace('dotenv.config();', '/* Tests never load production secrets. */');
-  for (const localModule of ['stream-setup-page.mjs', 'stream-setup-export.mjs', 'public/stream-setup/layout.mjs', 'stream-setup-demos.mjs']) {
+  for (const localModule of ['stream-setup-page.mjs', 'stream-setup-export.mjs', 'public/stream-setup/layout.mjs', 'stream-setup-demos.mjs', 'commission-notifications.mjs']) {
     source = source.replace(`from "./${localModule}"`, `from ${JSON.stringify(pathToFileURL(path.join(root, localModule)).href)}`);
   }
   source = source.replace('from "./showroom.mjs"', `from ${JSON.stringify(pathToFileURL(path.join(root, 'showroom.mjs')).href)}`);
@@ -70,6 +70,10 @@ async function startFixture(external = false, preview = false, kitMock = '', pho
   source = source.replace(start, `
     const requests = [];
     globalThis.fetch = async (url, options) => {
+      if (${JSON.stringify(commissionMock)} && url === 'https://formsubmit.co/ajax/owner%40example.invalid') {
+        requests.push({url, method: options.method, body: JSON.parse(options.body)});
+        return Response.json({success:${commissionMock === 'success'}}, {status:${commissionMock === 'failure' ? 503 : 200}});
+      }
       if (!${JSON.stringify(kitMock)} || url !== 'https://api.kit.com/v3/forms/fixture-form/subscribe') throw new Error('External requests blocked in tests');
       requests.push({url, method: options.method, body: JSON.parse(options.body)});
       return new Response(JSON.stringify(${JSON.stringify(kitMock === 'success' ? { subscription: { subscriber: { id: 12345 } } } : {})}), {status:${kitMock === 'failure' ? 503 : 200}});
@@ -83,13 +87,13 @@ async function startFixture(external = false, preview = false, kitMock = '', pho
       db.prepare('INSERT INTO widget_claims (id,email,widget_id,status,claim_token,created_at) VALUES (?,?,?,?,?,?)')
         .run(id, 'fixture@example.invalid', widget, status, 'test-' + id, '2026-09-10T00:00:00Z');
     }
-    process.on('message', ({ id }) => process.send({ id, claim: id === '__requests' ? requests : id === '__claims' ? db.prepare('SELECT email, widget_id, status FROM widget_claims').all() : db.prepare('SELECT status, delivered_at FROM widget_claims WHERE id = ?').get(id) }));
+    process.on('message', ({ id }) => process.send({ id, claim: id === '__requests' ? requests : id === '__commissions' ? db.prepare('SELECT r.*, n.status AS email_status FROM custom_requests r LEFT JOIN commission_notifications n ON n.request_id=r.id').all() : id === '__claims' ? db.prepare('SELECT email, widget_id, status FROM widget_claims').all() : db.prepare('SELECT status, delivered_at FROM widget_claims WHERE id = ?').get(id) }));
     app.listen(0, '127.0.0.1', function () { process.send({ port: this.address().port }); });
   `);
   const file = path.join(dir, 'server.mjs');
   fs.writeFileSync(file, source);
   const child = fork(file, [], {
-    env: { ...process.env, LOCAL_PREVIEW: preview ? '1' : '0', DB_PATH: ':memory:', DOWNLOAD_BASE_URL: external ? 'https://downloads.example.invalid/files/' : '', KIT_API_KEY: kitMock ? 'fixture-key' : '', KIT_FORM_ID: kitMock ? 'fixture-form' : '', KIT_TAG_ID: '', KIT_CUSTOM_TOKEN_FIELD:'widget_claim_token', KIT_CUSTOM_WIDGET_FIELD:'widget_id', ADMIN_KEY: '' },
+    env: { ...process.env, LOCAL_PREVIEW: preview ? '1' : '0', DB_PATH: ':memory:', DOWNLOAD_BASE_URL: external ? 'https://downloads.example.invalid/files/' : '', KIT_API_KEY: kitMock ? 'fixture-key' : '', KIT_FORM_ID: kitMock ? 'fixture-form' : '', KIT_TAG_ID: '', KIT_CUSTOM_TOKEN_FIELD:'widget_claim_token', KIT_CUSTOM_WIDGET_FIELD:'widget_id', ADMIN_KEY: '', COMMISSION_EMAIL:'owner@example.invalid', COMMISSION_FORM_URL:'https://store.example.invalid/custom' },
     stdio: ['ignore', 'pipe', 'pipe', 'ipc']
   });
   let logs = '';
@@ -681,4 +685,46 @@ test('phone local confirmation previews cannot send email, create claims or unlo
   }
   assert.deepEqual(await fixture.state('__requests'),[]);
   assert.equal((await fixture.state('__claims')).length,6);
+});
+
+const commissionForm = (extra = {}) => new URLSearchParams({name:'Test Customer',email:'customer@example.invalid',pieces:'alerts',style_notes:'Purple stars',platform:'both',...extra});
+
+test('commission prices agree across the table, form and metadata, with calculated kit savings', async t => {
+  const app = await startFixture(); t.after(()=>app.close());
+  const html=await (await fetch(app.base+'/custom?embedded=1')).text();
+  for(const [label,price] of [['Full Custom Stream Kit',425],['Custom Chat Widget',125],['Custom Alert Set',125],['Custom Scene Set',190],['Custom Goal Bar',75],['Custom Twitch Panels (set of 5)',75],['Custom Game Frame',85]]) {
+    const labelAt=html.indexOf('<strong>'+label+'</strong>');
+    assert.ok(labelAt>=0);
+    assert.ok(html.slice(labelAt,html.indexOf('</tr>',labelAt)).includes('from $'+price));
+    assert.ok(html.includes(label+' <span class="check-price">from $'+price+'</span>'));
+  }
+  assert.ok(html.includes('Save $250'));
+  assert.ok(html.includes('Full custom kit from $425.'));
+});
+
+test('two valid commission submissions save and notify separately; invalid and bot requests send nothing', async t => {
+  const app=await startFixture(false,false,'',false,'success'); t.after(()=>app.close());
+  const post=body=>fetch(app.base+'/custom',{method:'POST',body,redirect:'manual'});
+  assert.equal((await post(commissionForm({email:'invalid'}))).status,400);
+  assert.equal((await post(commissionForm({name:'   '}))).status,400);
+  assert.equal((await post(commissionForm({website:'spam'}))).status,302);
+  assert.equal((await app.state('__requests')).length,0);
+  assert.equal((await app.state('__commissions')).length,0);
+  for(let i=0;i<2;i++) assert.equal((await post(commissionForm())).status,302);
+  // IPC runs on the child event loop after each mocked notification settles.
+  const rows=await app.state('__commissions');
+  assert.equal(rows.length,2);
+  assert.notEqual(rows[0].id,rows[1].id);
+  assert.ok(rows.every(r=>r.email_status==='accepted'));
+  assert.equal((await app.state('__requests')).length,2);
+});
+
+test('an email provider failure keeps the commission and a visible failure state', async t => {
+  const app=await startFixture(false,false,'',false,'failure'); t.after(()=>app.close());
+  const response=await fetch(app.base+'/custom',{method:'POST',body:commissionForm(),redirect:'manual'});
+  assert.equal(response.status,302);
+  const rows=await app.state('__commissions');
+  assert.equal(rows.length,1);
+  assert.equal(rows[0].style_notes,'Purple stars');
+  assert.equal(rows[0].email_status,'failed');
 });

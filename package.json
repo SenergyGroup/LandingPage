@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node server.js",
     "preview": "node scripts/preview.mjs",
-    "test": "node --test tests/buyer-flow.test.mjs tests/stream-setup.test.mjs tests/stream-setup-demos.test.mjs tests/canvas-layout.test.mjs"
+    "test": "node --test tests/buyer-flow.test.mjs tests/commission-notifications.test.mjs tests/stream-setup.test.mjs tests/stream-setup-demos.test.mjs tests/canvas-layout.test.mjs"
   },
   "dependencies": {
     "better-sqlite3": "^11.5.0",

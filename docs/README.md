@@ -41,6 +41,8 @@ Beyond the existing Kit/claim settings:
 
 - `ADMIN_KEY` — secret for `/admin/requests`. Unset = admin view disabled.
 - `ETSY_SHOP_URL` — defaults to `https://www.etsy.com/shop/SenergyGroup`.
+- `COMMISSION_EMAIL` — owner inbox for commission alerts; defaults to `contact.senergy.group@gmail.com`.
+- `COMMISSION_FORM_URL` — canonical form URL used for FormSubmit activation; defaults to `https://www.senergygroup.org/custom`. Keep it stable after activation.
 
 ## Widget configuration
 
@@ -196,6 +198,49 @@ The `/custom` pricing table and its request-form checkboxes both render from the
 Custom requests are stored in the `custom_requests` SQLite table. Review them at
 `/admin/requests?key=...` and reply by email; payment happens through a private
 Etsy listing you create per order.
+
+November 30, 2026 pricing: goal bar/panels $75, frame $85, chat/alerts $125,
+scene set $190, full kit $425. This scales the previous $35 entry level to $75,
+rounding the remaining prices to $5 increments. The kit saves $250 against the
+individual pieces; the badge and page description now derive from the price data.
+
+### Commission email notifications
+
+The previous form only saved requests and logged them; it never sent an owner
+email. The repaired flow saves each request and its notification atomically, then
+forwards the details through [FormSubmit](https://formsubmit.co/) to the owner.
+It uses the free, no-registration AJAX endpoint; no payment method or API key is
+required. Activate the inbox once using FormSubmit's confirmation email for the
+canonical form URL before claiming that delivery works. Customer emails are used
+as Reply-To only; this does not subscribe customers to Kit or send them email.
+
+`commission_notifications` records pending, sending, accepted, awaiting_activation, failed, or uncertain
+outcomes. Accepted means the provider accepted the submission, not that Gmail
+delivered it. FormSubmit may hold submissions pending activation. Rejected sends
+that specifically require activation stay visible as `awaiting_activation` and
+are not resent; FormSubmit forwards them once the inbox activates the form. Other rejected sends
+retry with backoff, at most five attempts, including after restarts. Network timeouts
+or interrupted sends are uncertain and require an inbox check before retrying to
+avoid duplicates. The owner admin table shows status and errors. Local preview
+blocks submissions and never processes notifications.
+
+Inspect the live queue from Render Shell (read-only, no email):
+
+```sh
+node scripts/commission-notifications.mjs
+```
+
+Recover a specific older submission after activation:
+
+```sh
+node scripts/commission-notifications.mjs --send REQUEST_ID
+```
+
+Already accepted notifications are not resent. Only after checking the inbox,
+use `--send REQUEST_ID --retry-uncertain` to retry an uncertain/failed notification.
+Old submissions are never automatically emailed by a deployment. Preserve `/data`
+and `DB_PATH`; the new queue is an additive SQLite table, not a replacement database.
+Tests mock all outbound email requests and do not load production credentials.
 
 ## Editing landing copy
 
