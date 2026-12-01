@@ -248,6 +248,16 @@ Old submissions are never automatically emailed by a deployment. Preserve `/data
 and `DB_PATH`; the new queue is an additive SQLite table, not a replacement database.
 Tests mock all outbound email requests and do not load production credentials.
 
+Live acceptance, November 30, 2026 (CST): commit `288a1119aad80c323f46f8d54fc3fa13d53442ac`
+deployed successfully on the existing Render service. All 64 automated tests pass.
+Two real browser submissions using the owner's address produced distinct emails,
+both verified in the Gmail Inbox; their database records are marked `test`.
+Both previously saved customer requests were recovered with owner approval and
+verified in the Inbox, with notification state `delivered_verified`. Their request
+status remains `new` for owner follow-up. No customer was contacted. Gmail's
+not-spam action was applied to the notification sender during activation, and the
+four final request emails arrived in Inbox. Live pricing matches the table above.
+
 ## Editing landing copy
 
 Homepage and Retro Messenger desktop-app copy live in `desktop-content.mjs`.
