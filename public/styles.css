@@ -99,6 +99,11 @@ a {
 .brand-icon {
   display: inline-block;
   margin-right: 0.25rem;
+  width: 32px;
+  height: 32px;
+  vertical-align: middle;
+  object-fit: contain;
+  border-radius: 3px;
 }
 
 .site-nav {

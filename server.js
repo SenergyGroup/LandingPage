@@ -102,6 +102,8 @@ const commissionNotifier = createCommissionNotifier({
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use("/public", express.static(ASSETS_DIR));
+// Conventional browser fallback, alongside the explicit versioned head links.
+app.get("/favicon.ico", (_req, res) => res.sendFile(path.join(ASSETS_DIR, "brand", "favicon.ico")));
 
 // Browsing preview never changes subscriber records, sends email or opens private files.
 if (LOCAL_PREVIEW) {
@@ -232,6 +234,10 @@ const formatHtml = (title, body, metaDescription = "", utility = false) => `<!do
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${title}</title>
+    <link rel="icon" href="/favicon.ico?v=sg-20261204" sizes="16x16 24x24 32x32 48x48 64x64 128x128 256x256" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/brand/favicon-32.png?v=sg-20261204" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/public/brand/favicon-16.png?v=sg-20261204" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/public/brand/apple-touch-icon.png?v=sg-20261204" />
     ${metaDescription ? `<meta name="description" content="${escapeHtml(metaDescription)}" />` : ""}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -271,7 +277,7 @@ const NAV_ITEMS = [
 
 const renderHeader = (active = "") => `
   <header class="site-header">
-    <a class="brand" href="/"><span class="brand-icon">▞</span> ${BRAND_NAME}</a>
+    <a class="brand" href="/"><img class="brand-icon" src="/public/brand/sg-logo-96.png" width="32" height="32" alt="" draggable="false"> ${BRAND_NAME}</a>
     <nav class="site-nav" aria-label="Main navigation">
       ${NAV_ITEMS.map(
         (item) =>

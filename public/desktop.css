@@ -1,4 +1,7 @@
 /* Original Windows-style desktop shell. */
+/* Use the approved raster logo at brand entry points, with its colors intact. */
+.desktop-shell .desktop-brand-icon{image-rendering:auto;object-fit:contain;border-radius:3px}
+.desktop-shell .desktop-icon.is-selected .desktop-brand-icon{filter:drop-shadow(1px 1px #003b3b)}
 body:has(.desktop-shell){height:100dvh;overflow:hidden;display:flex;flex-direction:column;background:#008080;background-image:none}
 .sg-preview-banner{flex:none;min-height:22px;padding:3px 8px;background:#c0c0c0;color:#333;border-bottom:1px solid #808080;text-align:center;font:11px/16px Tahoma,Arial,sans-serif}
 .desktop-shell{--teal:#008080;--desk-color:#008080;--out:inset -1px -1px #000,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf;--in:inset -1px -1px #fff,inset 1px 1px #808080,inset -2px -2px #dfdfdf,inset 2px 2px #000;position:relative;isolation:isolate;flex:1;min-height:0;font:13px/1.45 Tahoma,Arial,sans-serif;color:#000;background:var(--desk-color)}
