@@ -13,5 +13,5 @@ const paths = {
   readme: `<path fill="#000" d="M6 1h16l6 6v24H6z"/><path fill="#fff" d="M7 2h14v6h6v22H7z"/><path fill="#c0c0c0" d="M22 3l4 4h-4zM25 9h2v21h-2z"/><path fill="#000080" d="M10 11h13v2H10z"/><path fill="#808080" d="M10 16h12v1H10zM10 19h13v1H10zM10 22h10v1H10zM10 25h12v1H10z"/>`
 };
 export const pixelIcon = name => name === 'brand'
-  ? `<img class="desktop-pixel desktop-brand-icon" src="/public/brand/sg-logo-96.png" srcset="/public/brand/sg-logo-96.png 1x, /public/brand/sg-logo-192.png 2x" width="32" height="32" alt="" aria-hidden="true" draggable="false">`
+  ? `<img class="desktop-pixel desktop-brand-icon" src="/public/brand/sg-desktop.svg?v=sg-20261204b" width="32" height="32" alt="" aria-hidden="true" draggable="false">`
   : `<svg class="desktop-pixel" viewBox="0 0 32 32" width="32" height="32" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${paths[name]||paths.computer}</svg>`;

@@ -1,6 +1,6 @@
 /* Original Windows-style desktop shell. */
-/* Use the approved raster logo at brand entry points, with its colors intact. */
-.desktop-shell .desktop-brand-icon{image-rendering:auto;object-fit:contain;border-radius:3px}
+/* The SG mark shares the same hard pixel edges as the other desktop icons. */
+.desktop-shell .desktop-brand-icon{image-rendering:pixelated;object-fit:contain;border-radius:0}
 .desktop-shell .desktop-icon.is-selected .desktop-brand-icon{filter:drop-shadow(1px 1px #003b3b)}
 body:has(.desktop-shell){height:100dvh;overflow:hidden;display:flex;flex-direction:column;background:#008080;background-image:none}
 .sg-preview-banner{flex:none;min-height:22px;padding:3px 8px;background:#c0c0c0;color:#333;border-bottom:1px solid #808080;text-align:center;font:11px/16px Tahoma,Arial,sans-serif}

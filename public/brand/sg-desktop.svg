@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" shape-rendering="crispEdges">
+  <!-- The SG chat-window mark, fitted to the desktop's native 32-pixel grid. -->
+  <path fill="#d9e6df" d="M11 1h10v1h4v2h3v3h2v4h1v10h-1v4h-2v3h-3v2h-4v1H11v-1H7v-2H4v-3H2v-4H1V11h1V7h2V4h3V2h4z"/>
+  <path fill="#102968" d="M5 8h25v22H5z"/>
+  <path fill="#515565" d="M3 6h25v22H3z"/>
+  <path fill="#fff" d="M4 7h23v20H4z"/>
+  <path fill="#c0c0c0" d="M5 8h21v18H5z"/>
+  <path fill="#2947cc" d="M5 8h21v3H5z"/>
+  <path fill="#f4f0e3" d="M6 12h19v13H6z"/>
+  <path fill="#fff" d="M6 9h7v1H6zM23 8h2v2h-2z"/>
+  <path fill="#102968" d="M24 9h1v1h-1zM10 13h4v1h-4zM9 14h1v2H9zM10 16h3v1h-3zM13 17h1v2h-1zM9 19h4v1H9zM18 13h4v1h-4zM17 14h1v5h-1zM18 19h4v1h-4zM20 16h3v4h-1v-3h-2z"/>
+  <path fill="#2947cc" d="M8 21h15v3H12v1h-1v1h-1v-2H8z"/>
+  <path fill="#fff" d="M11 22h1v1h-1zM15 22h1v1h-1zM19 22h1v1h-1z"/>
+</svg>

@@ -103,7 +103,7 @@ a {
   height: 32px;
   vertical-align: middle;
   object-fit: contain;
-  border-radius: 3px;
+  image-rendering: pixelated;
 }
 
 .site-nav {
