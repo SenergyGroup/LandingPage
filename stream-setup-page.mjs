@@ -2,7 +2,7 @@ import {PRESETS,VARIANTS} from './public/stream-setup/layout.mjs';
 export function renderStreamSetup({widgets,addUtm,demoCatalog=[]}) {
   const catalog=demoCatalog.map(style=>{
     const product=widgets.find(w=>w.id===style.productId&&w.storeActive!==false);
-    const href=product?.etsyUrl&&/^https:\/\/(www\.)?etsy\.com\/listing\/\d+\//.test(product.etsyUrl)?addUtm(product.etsyUrl,{slug:product.id,content:'stream-setup-style'}):null;
+    const href=product?.etsyUrl&&/^https:\/\/(?:(?:www|senergygroup)\.)?etsy\.com\/listing\/[1-9]\d*(?:\/[A-Za-z0-9-]+)?\/?$/.test(product.etsyUrl)?addUtm(product.etsyUrl,{slug:product.id,content:'stream-setup-style'}):null;
     return {...style,href};
   });
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="description" content="Find a stream layout, make it yours, and export a free OBS scene."><title>Stream Setup Builder · SenergyGroup</title><link rel="stylesheet" href="/public/stream-setup/builder.css"></head>

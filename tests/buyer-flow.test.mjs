@@ -15,7 +15,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(path.join(root, 'package.json'));
 const widgetId = 'sku-legacy-02-windowsxp';
 const kitId = 'sku-mk-kit-full';
-const kitListing = 'https://www.etsy.com/listing/4533131913/retro-bundle-streamelements-y2k-early';
+const kitListing = 'https://senergygroup.etsy.com/listing/4533131913/retro-bundle-streamelements-y2k-early';
 
 async function startFixture(external = false, preview = false, kitMock = '', phonePair = false) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'senergy-buyer-flow-'));
@@ -28,6 +28,9 @@ async function startFixture(external = false, preview = false, kitMock = '', pho
     fs.mkdirSync(path.join(zips, id), {recursive:true});
     fs.writeFileSync(path.join(zips, id, 'guide.pdf'), '%PDF-1.4\nCafe fixture only');
   }
+  const cozy = 'sku-cozy-cafe-chat';
+  fs.mkdirSync(path.join(zips,cozy), {recursive:true});
+  fs.copyFileSync(path.join(root,'assets/zips',cozy,'setup-guide.pdf'),path.join(zips,cozy,'setup-guide.pdf'));
   const catalog = JSON.parse(fs.readFileSync(path.join(root, 'config/widgets.json'), 'utf8'));
   // Phone route tests use disposable assets; real PDF links are checked by widget_pair.py.
   const phoneImages = path.join(dir, 'phone-images');
@@ -250,9 +253,9 @@ test('local PDF access survives repeat downloads, confirmation return, and inter
     assert.match(store, /Chat supports Streamlabs or StreamElements/);
     assert.match(store, /type=bundle&amp;aesthetic=y2k/);
     assert.equal((store.match(/class="widget-card store-card kit-store-card"/g) || []).length, 4);
-    assert.ok(store.includes('https://www.etsy.com/listing/4572959296/win95-retro-stream-kit-overlays-for?utm_source=senergy-landing'));
+    assert.ok(store.includes('https://senergygroup.etsy.com/listing/4572959296/win95-retro-stream-kit-overlays-for?utm_source=senergy-landing'));
     const xpCard = store.slice(store.indexOf('id="sku-xp-kit-full"'), store.indexOf('id="sku-w95-kit-full"'));
-    assert.ok(xpCard.includes('https://www.etsy.com/listing/4573470064/xp-inspired-stream-kit-for-twitch-8?utm_source=senergy-landing'));
+    assert.ok(xpCard.includes('https://senergygroup.etsy.com/listing/4573470064/xp-inspired-stream-kit-for-twitch-8?utm_source=senergy-landing'));
     assert.match(xpCard, /Buy on Etsy/);
     assert.doesNotMatch(xpCard, /Visit Etsy shop|Etsy listing coming soon/);
     const claim = await (await fetch(`${fixture.base}/claim?embedded=1`)).text();
@@ -319,7 +322,7 @@ test('Messenger showroom routes, assets and exact checkout destinations work', a
   const expected = { 'sku-legacy-17-retro-messenger':'/listing/4469875012/', 'sku-mk-kit-full':'/listing/4533131913/' };
   for (const [,id,href] of links) {
     const url = new URL(href.replaceAll('&amp;','&'));
-    assert.equal(url.hostname,'www.etsy.com');
+    assert.equal(url.hostname,'senergygroup.etsy.com');
     assert.ok(url.pathname.startsWith(expected[id]));
     assert.equal(url.searchParams.get('utm_campaign'),id);
     assert.equal(url.searchParams.get('utm_source'),'senergy-landing');
@@ -376,17 +379,29 @@ test('store and Panel Maker have desktop entry routes and working embedded tools
 });
 
 
-test('paid catalog matches all 31 active Etsy listings and preserves free-widget eligibility', async t => {
+test('paid catalog keeps the 31 audited Etsy listings and checks later additions and preserves free-widget eligibility', async t => {
   const fixture=await startFixture(false,true,'',true);t.after(()=>fixture.close());
   // Explicitly paired after the October paid-catalog audit; other added listings stay paid-only.
   const pairedFreebies = new Set(['sku-41-flip-phone-sms']);
   const audit=JSON.parse(fs.readFileSync(path.join(root,'docs/etsy-catalog-audit-2026-10-25.json'),'utf8'));
   const entries=JSON.parse(fs.readFileSync(path.join(root,'config/widgets.json'),'utf8'));
   const active=entries.filter(w=>w.etsyUrl&&w.storeActive!==false);
-  assert.equal(active.length,31);
-  assert.deepEqual(active.map(w=>w.etsyListingId).sort(),audit.listings.map(w=>w.id).sort());
+  const additions=active.filter(w=>!audit.listings.some(listing=>listing.id===w.etsyListingId));
+  assert.equal(audit.listings.length,31);
+  assert.equal(active.length,31+additions.length);
+  for (const row of active) {
+    const url=new URL(row.etsyUrl);
+    assert.equal(url.origin,'https://senergygroup.etsy.com');
+    assert.match(url.pathname,/^\/listing\/[1-9]\d*(?:\/[a-zA-Z0-9-]+)?\/?$/);
+  }
+  assert.equal(new Set(active.map(w=>new URL(w.etsyUrl).pathname.split('/')[2])).size,active.length);
+  assert.deepEqual(active.filter(w=>!additions.includes(w)).map(w=>w.etsyListingId).sort(),audit.listings.map(w=>w.id).sort());
   const all=await(await fetch(fixture.base+'/store?view=listings&embedded=1')).text();
-  assert.equal((all.match(/class="widget-card store-card/g)||[]).length,31);
+  assert.equal((all.match(/class="widget-card store-card/g)||[]).length,31+additions.length);
+  for(const entry of additions){
+    const card=all.slice(all.indexOf(`id="${entry.id}"`)).split('class="widget-card store-card')[0];
+    assert.ok(card.includes(entry.etsyUrl+'?utm_source=senergy-landing'),entry.id);
+  }
   for(const listing of audit.listings){
     const entry=active.find(w=>w.etsyListingId===listing.id);
     assert.equal(entry.price,listing.price,listing.title);
@@ -395,7 +410,7 @@ test('paid catalog matches all 31 active Etsy listings and preserves free-widget
     assert.ok(card.includes('$'+listing.price.toFixed(2)),entry.id);
   }
   const grouped=await(await fetch(fixture.base+'/store?embedded=1')).text();
-  assert.equal((grouped.match(/class="widget-card store-card/g)||[]).length,28);
+  assert.equal((grouped.match(/class="widget-card store-card/g)||[]).length,28+additions.length);
   assert.match(grouped,/Buy once: every listing includes all four themes/);
   for(const listing of audit.listings)assert.ok(grouped.includes('/listing/'+listing.id+'/'),listing.id);
   for(const removed of audit.removedFromPaidStore){assert.ok(!grouped.includes('/listing/'+removed.id+'/'));assert.ok(entries.find(w=>w.id===removed.sku));}
@@ -641,6 +656,31 @@ test('phone guide routes preserve matching selection, platform labels and browse
     const image=await fetch(fixture.base+`/public/images/${id}/preview.png`);
     assert.equal(image.status,200); assert.match(image.headers.get('content-type'),/image\/png/);
   }
+});
+
+test('Cozy store card, Kit signup and confirmed free guide stay paired', async t=>{
+  const fixture=await startFixture(false,false,'success'); t.after(()=>fixture.close());
+  const id='sku-cozy-cafe-chat';
+  const store=await(await fetch(fixture.base+'/store?view=listings&embedded=1')).text();
+  const card=store.slice(store.indexOf('id="'+id+'"')).split('class="widget-card store-card')[0];
+  assert.ok(card.includes('/public/images/'+id+'/preview.png'));
+  assert.ok(card.includes('https://senergygroup.etsy.com/listing/4635899872/'));
+  const html=await(await fetch(fixture.base+'/claim?widget='+id+'&embedded=1')).text();
+  assert.match(html,/value="sku-cozy-cafe-chat"[^>]+checked/);
+  assert.doesNotMatch(html,/assets\/zips|setup-guide\.pdf/);
+  const response=await submitClaim(fixture,{email:'cozy@example.invalid',widget_id:id});
+  assert.equal(response.status,302);
+  const request=(await fixture.state('__requests')).at(-1);
+  assert.equal(request.body.fields.widget_id,id);
+  const token=request.body.fields.widget_claim_token;
+  assert.equal((await fetch(fixture.base+'/download/'+token)).status,403);
+  const confirm=await(await fetch(fixture.base+'/confirmed?token='+token+'&embedded=1')).text();
+  assert.ok(confirm.includes('href="/download/'+token+'" download'));
+  const download=await fetch(fixture.base+'/download/'+token);
+  assert.equal(download.status,200);
+  assert.deepEqual(Buffer.from(await download.arrayBuffer()),fs.readFileSync(path.join(root,'assets/zips',id,'setup-guide.pdf')));
+  const stream=await(await fetch(fixture.base+'/stream-setup?embedded=1')).text();
+  assert.ok(stream.includes('senergygroup.etsy.com/listing/'));
 });
 
 test('phone confirmation delivers the selected guide twice while unknown and unconfirmed tokens stay blocked', async t => {

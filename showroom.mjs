@@ -19,7 +19,7 @@ const assetPath = part => part.image.startsWith('/') ? part.image : `${A}/${part
 const checkout = (widgets, id, label, addUtm, content, cls='sg-button') => {
   const product = widgets.find(w => w.id === id);
   // A missing exact offer must not silently turn into a shop-homepage link.
-  if (!product?.etsyUrl || product.etsyLinkType === 'shop' || !/^https:\/\/(www\.)?etsy\.com\/listing\/\d+\//.test(product.etsyUrl)) {
+  if (!product?.etsyUrl || product.etsyLinkType === 'shop' || !/^https:\/\/(?:(?:www|senergygroup)\.)?etsy\.com\/listing\/[1-9]\d*(?:\/[A-Za-z0-9-]+)?\/?$/.test(product.etsyUrl)) {
     return '<span class="sg-offer-unavailable">This offer is being updated.</span>';
   }
   return `<a class="${cls}" data-product-id="${escape(id)}" href="${escape(addUtm(product.etsyUrl,{slug:id,content}))}" target="_blank" rel="noopener noreferrer">${label} <span aria-hidden="true">↗</span></a>`;
