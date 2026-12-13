@@ -932,7 +932,7 @@
   },
   {
     "id": "sku-retro-pink-chat",
-    "storeActive": false,
+    "storeActive": true,
     "name": "Retro Pink Chat",
     "description": "Retro Pink Chat chat widget.",
     "category": "chat",
@@ -943,6 +943,7 @@
       "streamelements"
     ],
     "aesthetic": "retro",
-    "matchingSet": "sku-retro-pink-alert"
+    "matchingSet": "sku-retro-pink-alert",
+    "etsyUrl": "https://senergygroup.etsy.com/listing/4639105644"
   }
 ]
