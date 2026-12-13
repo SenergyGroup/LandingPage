@@ -478,7 +478,7 @@ const renderStorePage = (widgets, activeAesthetic, activeType, embedded = false,
 
   const filterBar = `
     <nav class="filter-bar" aria-label="Filter by product type">
-      ${[[null, "All products"], ["bundle", "Stream Kits & Bundles"], ["chat", "Chat Widgets"]].map(([type, label]) => `<a href="${storeUrl(type, null)}" class="filter-btn${activeType === type ? " filter-active" : ""}"${activeType === type ? ' aria-current="page"' : ""}>${escapeHtml(label)}</a>`).join("\n      ")}
+      ${[[null, "All products"], ["bundle", "Stream Kits & Bundles"], ["chat", "Chat Widgets"], ["alert", "Alert Widgets"]].map(([type, label]) => `<a href="${storeUrl(type, null)}" class="filter-btn${activeType === type ? " filter-active" : ""}"${activeType === type ? ' aria-current="page"' : ""}>${escapeHtml(label)}</a>`).join("\n      ")}
     </nav>
     <nav class="filter-bar" aria-label="Filter by aesthetic">
       <a href="${storeUrl(activeType, null)}" class="filter-btn${!activeAesthetic ? " filter-active" : ""}">All styles</a>
@@ -493,7 +493,7 @@ const renderStorePage = (widgets, activeAesthetic, activeType, embedded = false,
   return formatHtml(`Widget Store | ${BRAND_NAME}`, `
     <main class="catalog-app">
       <div class="catalog-address"><span>Address</span><b>C:\\SenergyGroup\\Widget Store</b><a href="/looks/retro-messenger">Preview Retro Messenger</a></div>
-      <header class="catalog-heading"><h1>${activeType === "bundle" ? "Stream Kits & Chat Bundles" : "Widget Store"}</h1><p>Pick your look. Chat widgets for Streamlabs &amp; StreamElements. Purchases and digital delivery happen on Etsy.</p><p><strong>No coding needed.</strong> Follow the install links in your PDF setup guide, then add the browser source to OBS.</p><div class="catalog-summary"><b>${published.length} active Etsy listings</b><span>${groupStoreListings(published).length} products · USD prices</span><a href="/store${allListings ? '' : '?view=listings'}">${allListings ? 'Group matching listings' : 'Show all Etsy listings'}</a></div></header>
+      <header class="catalog-heading"><h1>${activeType === "bundle" ? "Stream Kits & Chat Bundles" : "Widget Store"}</h1><p>Pick your look. Chat widgets support Streamlabs &amp; StreamElements; standalone alerts use StreamElements. Purchases and digital delivery happen on Etsy.</p><p><strong>No coding needed.</strong> Follow the install links in your PDF setup guide, then add the browser source to OBS.</p><div class="catalog-summary"><b>${published.length} active Etsy listings</b><span>${groupStoreListings(published).length} products · USD prices</span><a href="/store${allListings ? '' : '?view=listings'}">${allListings ? 'Group matching listings' : 'Show all Etsy listings'}</a></div></header>
       <div class="catalog-layout"><aside class="catalog-filters"><h2>Browse folders</h2>${filterBar}<hr><a class="catalog-side-link" href="/panel-maker/retro-messenger">Open Panel Maker →</a><a class="catalog-side-link" href="/custom">Custom orders →</a></aside>
       <section class="catalog-results" aria-label="Products"><div class="widget-grid">${filtered.map(w=>renderStoreCard(w,'store-cta')).join('')}</div>${filtered.length?'':'<p class="notice">No products in this style yet. <a href="/store">Browse all products</a>.</p>'}</section></div>
       <footer class="catalog-status">${filtered.length} ${filtered.length === 1 ? "item" : "items"} · Digital products · Setup guide included · Etsy opens in a new tab</footer>
@@ -1000,7 +1000,7 @@ app.get("/looks/retro-messenger", (req, res) => {
 
 app.get("/store", (req, res) => {
   const aesthetic = typeof req.query.aesthetic === "string" ? req.query.aesthetic : null;
-  const type = ["bundle", "chat"].includes(req.query.type) ? req.query.type : null;
+  const type = ["bundle", "chat", "alert"].includes(req.query.type) ? req.query.type : null;
   res.send(renderStorePage(loadWidgets(), aesthetic, type, req.query.embedded === "1", req.query.view === "listings", req.originalUrl));
 });
 

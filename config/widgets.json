@@ -918,7 +918,7 @@
   },
   {
     "id": "sku-retro-pink-alert",
-    "storeActive": false,
+    "storeActive": true,
     "name": "Retro Pink Alert",
     "description": "Retro Pink Alert alert widget.",
     "category": "alert",
@@ -928,7 +928,8 @@
       "streamelements"
     ],
     "aesthetic": "retro",
-    "matchingSet": "sku-retro-pink-alert"
+    "matchingSet": "sku-retro-pink-alert",
+    "etsyUrl": "https://senergygroup.etsy.com/listing/4639104078"
   },
   {
     "id": "sku-retro-pink-chat",
