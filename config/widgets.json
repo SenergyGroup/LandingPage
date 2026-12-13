@@ -915,5 +915,19 @@
     "aesthetic": "cozy",
     "matchingSet": "sku-cc-internet-cafe-order-ticket",
     "etsyUrl": "https://senergygroup.etsy.com/listing/4635899872/cozy-cafe-twitch-chat-box-animated"
+  },
+  {
+    "id": "sku-retro-pink-alert",
+    "storeActive": false,
+    "name": "Retro Pink Alert",
+    "description": "Retro Pink Alert alert widget.",
+    "category": "alert",
+    "productType": "alert",
+    "freebie": true,
+    "claimPlatforms": [
+      "streamelements"
+    ],
+    "aesthetic": "retro",
+    "matchingSet": "sku-retro-pink-alert"
   }
 ]
