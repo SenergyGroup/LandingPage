@@ -1260,6 +1260,42 @@ if (LOCAL_PREVIEW) {
   });
 }
 
+// Studio verifies the selected free guide without creating or consuming a claim.
+// The normal download handler below also uses this destination.
+const widgetDownloadPath = (widget) => path.join(ZIPS_ROOT, widget.zip);
+app.get("/claim/guide-check", async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  const { widget: slug, challenge } = req.query;
+  if (typeof slug !== "string" || slug.length > 100 || !/^sku-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)
+      || typeof challenge !== "string" || !/^[a-f0-9]{32}$/.test(challenge)) return res.sendStatus(400);
+  // A local file cannot prove what a separately hosted download serves.
+  if (DOWNLOAD_BASE_URL) return res.sendStatus(409);
+  try {
+    const widget = findWidget(loadWidgets(), slug);
+    if (!widget || widget.id !== slug || widget.freebie !== true || !widget.downloadAvailable
+        || !widget.zip.startsWith(slug + "/") || !/^[a-zA-Z0-9_.-]+\.pdf$/.test(widget.zip.slice(slug.length + 1)))
+      return res.sendStatus(404);
+    // Render only in memory. No customer identifiers, links or tokens leave the server.
+    const confirmation = renderConfirmedPage({claim_token: challenge}, widget);
+    if (!confirmation.includes('class="primary-button confirmed-download" href="/download/' + challenge + '" download'))
+      return res.sendStatus(422);
+    const file = widgetDownloadPath(widget);
+    const stat = await fs.promises.lstat(file);
+    if (!stat.isFile() || stat.size < 5 || stat.size > 25000000) return res.sendStatus(422);
+    const hash = crypto.createHash("sha256");
+    let bytes = 0, prefix = Buffer.alloc(0);
+    for await (const chunk of fs.createReadStream(file, {end: stat.size - 1})) {
+      if (prefix.length < 5) prefix = Buffer.concat([prefix, chunk.subarray(0, 5 - prefix.length)]);
+      bytes += chunk.length;
+      hash.update(chunk);
+    }
+    if (bytes !== stat.size || prefix.toString("ascii") !== "%PDF-") return res.sendStatus(422);
+    return res.json({version: 1, widget: slug, challenge, bytes, sha256: hash.digest("hex")});
+  } catch {
+    return res.sendStatus(503);
+  }
+});
+
 app.get("/download/:token", (req, res) => {
   const token = req.params.token;
   const claim = db.prepare("SELECT * FROM widget_claims WHERE claim_token = ?").get(token);
@@ -1288,7 +1324,7 @@ app.get("/download/:token", (req, res) => {
     return;
   }
 
-  const zipPath = path.join(ZIPS_ROOT, widget.zip);
+  const zipPath = widgetDownloadPath(widget);
   const downloadName = path.basename(widget.zip);
   res.download(zipPath, downloadName, (err) => {
     if (err) {

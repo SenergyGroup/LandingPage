@@ -929,5 +929,20 @@
     ],
     "aesthetic": "retro",
     "matchingSet": "sku-retro-pink-alert"
+  },
+  {
+    "id": "sku-retro-pink-chat",
+    "storeActive": false,
+    "name": "Retro Pink Chat",
+    "description": "Retro Pink Chat chat widget.",
+    "category": "chat",
+    "productType": "chat",
+    "freebie": true,
+    "claimPlatforms": [
+      "streamlabs",
+      "streamelements"
+    ],
+    "aesthetic": "retro",
+    "matchingSet": "sku-retro-pink-alert"
   }
 ]
