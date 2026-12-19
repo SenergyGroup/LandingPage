@@ -946,5 +946,19 @@
     "aesthetic": "retro",
     "matchingSet": "sku-retro-pink-alert",
     "etsyUrl": "https://senergygroup.etsy.com/listing/4639105644"
+  },
+  {
+    "id": "sku-personal-notepad-alert",
+    "storeActive": false,
+    "name": "Personal Notepad Alert",
+    "description": "Personal Notepad Alert alert widget.",
+    "category": "alert",
+    "productType": "alert",
+    "freebie": true,
+    "claimPlatforms": [
+      "streamelements"
+    ],
+    "aesthetic": "retro",
+    "matchingSet": "sku-legacy-07-notepad"
   }
 ]
